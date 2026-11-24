@@ -7,6 +7,7 @@ import org.hibernate.annotations.SQLDelete;
 import java.time.LocalDate;
 
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_candidato_documento", columnNames = { "tipo_doc", "nro_doc" }))
 @SQLDelete(sql = "UPDATE candidato SET eliminado = true WHERE nro = ?")
 @Data
 @NoArgsConstructor
