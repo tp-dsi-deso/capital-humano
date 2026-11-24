@@ -2,12 +2,14 @@ package com.sorbeterebanado.capital_humano.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLDelete;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "puesto")
+@SQLDelete(sql = "UPDATE puesto SET eliminado = true WHERE id = ?")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -25,6 +27,10 @@ public class Puesto {
 
     @Column(length = 1000)
     private String descripcion;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean eliminado = false;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "empresa_codigo", nullable = false)

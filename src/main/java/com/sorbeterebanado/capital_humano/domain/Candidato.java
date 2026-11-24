@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "candidato")
-@SQLDelete(sql = "UPDATE candidato SET eliminado = true WHERE nro_candidato = ?")
+@SQLDelete(sql = "UPDATE candidato SET eliminado = true WHERE nro = ?")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -16,8 +16,8 @@ import java.time.LocalDate;
 public class Candidato {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "nro_candidato")
-    private Long nroCandidato;
+    @Column(name = "nro")
+    private Long nro;
 
     @Column(nullable = false, length = 100)
     private String apellido;
@@ -25,11 +25,11 @@ public class Candidato {
     @Column(nullable = false, length = 100)
     private String nombre;
 
-    @Column(name = "tipo_documento", nullable = false, length = 20)
-    private String tipoDocumento;
+    @Column(name = "tipo_doc", nullable = false, length = 20)
+    private String tipoDoc;
 
-    @Column(name = "numero_documento", nullable = false, length = 20)
-    private String numeroDocumento;
+    @Column(name = "nro_doc", nullable = false, length = 20)
+    private String nroDoc;
 
     @Column(name = "fecha_nacimiento")
     private LocalDate fechaNacimiento;

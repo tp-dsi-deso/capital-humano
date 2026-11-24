@@ -6,7 +6,7 @@ import org.hibernate.annotations.SQLDelete;
 
 @Entity
 @Table(name = "pregunta")
-@SQLDelete(sql = "UPDATE pregunta SET eliminada = true WHERE id = ?")
+@SQLDelete(sql = "UPDATE pregunta SET eliminado = true WHERE id = ?")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -19,15 +19,15 @@ public class Pregunta {
     @Column(nullable = false, length = 150)
     private String nombre;
 
-    @Column(name = "texto_pregunta", nullable = false, length = 1000)
-    private String textoPregunta;
+    @Column(name = "enunciado", nullable = false, length = 1000)
+    private String enunciado;
 
     @Column(length = 1000)
     private String descripcion;
 
     @Column(nullable = false)
     @Builder.Default
-    private boolean eliminada = false;
+    private boolean eliminado = false;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "factor_id", nullable = false)

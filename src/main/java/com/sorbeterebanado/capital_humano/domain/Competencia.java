@@ -9,7 +9,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "competencia")
-@SQLDelete(sql = "UPDATE competencia SET eliminada = true WHERE id = ?")
+@SQLDelete(sql = "UPDATE competencia SET eliminado = true WHERE id = ?")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -30,7 +30,7 @@ public class Competencia {
 
     @Column(nullable = false)
     @Builder.Default
-    private boolean eliminada = false;
+    private boolean eliminado = false;
 
     @OneToMany(mappedBy = "competencia", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("nroOrden ASC")

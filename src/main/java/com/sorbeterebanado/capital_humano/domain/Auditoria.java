@@ -19,8 +19,8 @@ public class Auditoria {
     @Column(name = "fecha_hora", nullable = false, updatable = false)
     private LocalDateTime fechaHora;
 
-    @Column(name = "usuario_legajo", nullable = false, updatable = false)
-    private int usuarioLegajo;
+    @Column(name = "usuario_id_ldap", nullable = false, updatable = false)
+    private String usuarioIdLdap;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false, length = 20)

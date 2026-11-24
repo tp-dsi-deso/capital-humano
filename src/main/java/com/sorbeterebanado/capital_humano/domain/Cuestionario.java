@@ -25,18 +25,24 @@ public class Cuestionario {
     @Builder.Default
     private EstadoCuestionario estado = EstadoCuestionario.ACTIVO;
 
-    @Column(name = "fecha_hora_inicio")
-    private LocalDateTime fechaHoraInicio;
+    @Column(name = "fecha_creacion")
+    private LocalDateTime fechaCreacion;
 
-    @Column(name = "fecha_hora_fin")
-    private LocalDateTime fechaHoraFin;
+    @Column(name = "fecha_primer_ingreso")
+    private LocalDateTime fechaPrimerIngreso;
+
+    @Column(name = "fecha_ultimo_ingreso")
+    private LocalDateTime fechaUltimoIngreso;
+
+    @Column(name = "fecha_hora_finalizacion")
+    private LocalDateTime fechaHoraFinalizacion;
 
     @Column(name = "clave_ingreso", nullable = false, unique = true, updatable = false, length = 8)
     private String claveIngreso;
 
-    @Column(name = "cantidad_accesos", nullable = false)
+    @Column(name = "cant_accesos", nullable = false)
     @Builder.Default
-    private int cantidadAccesos = 0;
+    private int cantAccesos = 0;
 
     @Column(name = "puntaje_obtenido", precision = 8, scale = 2)
     private BigDecimal puntajeObtenido;
