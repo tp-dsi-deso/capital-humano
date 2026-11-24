@@ -2,6 +2,10 @@ package com.sorbeterebanado.capital_humano.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import org.hibernate.annotations.SQLDelete;
 
 @Entity
@@ -35,9 +39,10 @@ public class Pregunta {
     @EqualsAndHashCode.Exclude
     private Factor factor;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "opcion_respuesta_id", nullable = false)
+    @OneToMany(mappedBy = "pregunta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("ordenVisualizacion ASC")
+    @Builder.Default
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    private OpcionRespuesta opcionRespuesta;
+    private List<Opcion> opciones = new ArrayList<>();
 }

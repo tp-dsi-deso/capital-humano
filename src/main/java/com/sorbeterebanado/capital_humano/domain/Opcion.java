@@ -24,8 +24,9 @@ public class Opcion {
     private Integer ponderacion;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "opcion_respuesta_id", nullable = false)
+    @JoinColumn(name = "pregunta_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    private OpcionRespuesta opcionRespuesta;
+    private Pregunta pregunta;
+
 }
