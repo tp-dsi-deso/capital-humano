@@ -18,9 +18,6 @@ public class Puesto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 20)
-    private String codigo;
-
     @Column(nullable = false, length = 150)
     private String nombre;
 
@@ -32,7 +29,7 @@ public class Puesto {
     private boolean eliminado = false;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "empresa_codigo", nullable = false)
+    @JoinColumn(name = "empresa_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Empresa empresa;

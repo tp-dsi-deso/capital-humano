@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 public class Auditoria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int codigo;
+    private Long id;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime fechaHora;
