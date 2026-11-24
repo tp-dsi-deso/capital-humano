@@ -14,7 +14,7 @@ public class Opcion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "orden_visualizacion", nullable = false)
+    @Column(nullable = false)
     private Integer ordenVisualizacion;
 
     @Column(nullable = false, length = 300)

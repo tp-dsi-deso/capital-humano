@@ -32,6 +32,6 @@ public class PuestoCompetencia {
 
     @Min(0)
     @Max(10)
-    @Column(name = "puntaje_minimo", nullable = false)
+    @Column(nullable = false)
     private Integer puntajeMinimo;
 }

@@ -16,7 +16,6 @@ import java.time.LocalDate;
 public class Candidato {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "nro")
     private Long nro;
 
     @Column(nullable = false, length = 100)
@@ -25,13 +24,12 @@ public class Candidato {
     @Column(nullable = false, length = 100)
     private String nombre;
 
-    @Column(name = "tipo_doc", nullable = false, length = 20)
+    @Column(nullable = false, length = 20)
     private String tipoDoc;
 
-    @Column(name = "nro_doc", nullable = false, length = 20)
+    @Column(nullable = false, length = 20)
     private String nroDoc;
 
-    @Column(name = "fecha_nacimiento")
     private LocalDate fechaNacimiento;
 
     @Column(length = 30)

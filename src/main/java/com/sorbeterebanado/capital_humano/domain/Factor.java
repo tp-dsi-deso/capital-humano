@@ -28,7 +28,7 @@ public class Factor {
     @Column(length = 1000)
     private String descripcion;
 
-    @Column(name = "nro_orden", nullable = false)
+    @Column(nullable = false)
     private Integer nroOrden;
 
     @Column(nullable = false)
@@ -41,8 +41,9 @@ public class Factor {
     @EqualsAndHashCode.Exclude
     private Competencia competencia;
 
-    // Sin REMOVE ni orphanRemoval, porque dar de baja un factor no debe borrar físicamente sus preguntas.
-    @OneToMany(mappedBy = "factor", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    // Sin REMOVE ni orphanRemoval, porque dar de baja un factor no debe borrar
+    // físicamente sus preguntas.
+    @OneToMany(mappedBy = "factor", cascade = { CascadeType.PERSIST, CascadeType.MERGE })
     @Builder.Default
     @ToString.Exclude
     @EqualsAndHashCode.Exclude

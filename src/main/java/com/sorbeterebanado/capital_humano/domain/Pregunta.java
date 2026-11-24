@@ -19,7 +19,7 @@ public class Pregunta {
     @Column(nullable = false, length = 150)
     private String nombre;
 
-    @Column(name = "enunciado", nullable = false, length = 1000)
+    @Column(nullable = false, length = 1000)
     private String enunciado;
 
     @Column(length = 1000)
