@@ -55,8 +55,14 @@ public class Cuestionario {
     private Puesto puesto;
 
     @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("numeroBloque ASC")
     @Builder.Default
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    private List<CuestionarioPregunta> preguntas = new ArrayList<>();
+    private List<BloquePreguntas> bloques = new ArrayList<>();
+    @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<Respuesta> respuestas = new ArrayList<>();
 }
