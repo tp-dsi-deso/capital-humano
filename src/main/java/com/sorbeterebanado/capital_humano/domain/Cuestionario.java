@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "cuestionario")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

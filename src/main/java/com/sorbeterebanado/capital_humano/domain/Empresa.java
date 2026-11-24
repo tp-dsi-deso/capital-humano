@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "empresa")
 @SQLDelete(sql = "UPDATE empresa SET eliminado = true WHERE codigo = ?")
 @Data
 @NoArgsConstructor

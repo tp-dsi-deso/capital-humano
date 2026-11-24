@@ -9,7 +9,6 @@ import java.util.List;
 import org.hibernate.annotations.SQLDelete;
 
 @Entity
-@Table(name = "pregunta")
 @SQLDelete(sql = "UPDATE pregunta SET eliminado = true WHERE id = ?")
 @Data
 @NoArgsConstructor

@@ -7,7 +7,6 @@ import lombok.*;
 import org.hibernate.annotations.Check;
 
 @Entity
-@Table(name = "puesto_competencia")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

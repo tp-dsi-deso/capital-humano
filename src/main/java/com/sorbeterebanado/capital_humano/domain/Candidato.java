@@ -7,7 +7,6 @@ import org.hibernate.annotations.SQLDelete;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "candidato")
 @SQLDelete(sql = "UPDATE candidato SET eliminado = true WHERE nro = ?")
 @Data
 @NoArgsConstructor
