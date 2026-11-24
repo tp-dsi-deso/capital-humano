@@ -6,6 +6,12 @@ import lombok.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Agrupación secuencial de preguntas presentadas en un paso del cuestionario.
+ * Garantiza el orden determinista del examen y evita retroceder sobre bloques
+ * completados.
+ */
+
 @Entity
 @Getter
 @Setter

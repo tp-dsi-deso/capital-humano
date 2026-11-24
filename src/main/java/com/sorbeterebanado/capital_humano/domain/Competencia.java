@@ -7,6 +7,11 @@ import org.hibernate.annotations.SQLDelete;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Característica requerida por un puesto y evaluada mediante factores
+ * asociados.
+ */
+
 @Entity
 @SQLDelete(sql = "UPDATE competencia SET eliminado = true WHERE id = ?")
 @Data

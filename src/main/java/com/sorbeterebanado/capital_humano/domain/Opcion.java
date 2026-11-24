@@ -3,6 +3,11 @@ package com.sorbeterebanado.capital_humano.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
+/**
+ * Alternativa de respuesta perteneciente exclusivamente a una pregunta.
+ * Contiene una ponderación numérica y un orden determinista de visualización.
+ */
+
 @Entity
 @Data
 @NoArgsConstructor

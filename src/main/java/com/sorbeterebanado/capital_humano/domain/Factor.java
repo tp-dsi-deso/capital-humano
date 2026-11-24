@@ -7,6 +7,11 @@ import org.hibernate.annotations.SQLDelete;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Subdivisión medible de una competencia que agrupa preguntas.
+ * Para ser evaluable en un puesto debe poseer al menos 2 preguntas activas.
+ */
+
 @Entity
 @SQLDelete(sql = "UPDATE factor SET eliminado = true WHERE id = ?")
 @Data

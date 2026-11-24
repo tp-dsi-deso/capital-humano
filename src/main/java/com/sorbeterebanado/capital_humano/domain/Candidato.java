@@ -6,6 +6,12 @@ import org.hibernate.annotations.SQLDelete;
 
 import java.time.LocalDate;
 
+/**
+ * Representa a un postulante importado desde un archivo externo el sistema para
+ * participar
+ * en procesos de evaluación.
+ */
+
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(name = "uk_candidato_documento", columnNames = { "tipo_doc", "nro_doc" }))
 @SQLDelete(sql = "UPDATE candidato SET eliminado = true WHERE id = ?")

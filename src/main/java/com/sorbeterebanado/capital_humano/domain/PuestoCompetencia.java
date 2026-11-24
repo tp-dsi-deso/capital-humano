@@ -6,6 +6,11 @@ import jakarta.validation.constraints.Min;
 import lombok.*;
 import org.hibernate.annotations.Check;
 
+/**
+ * Asociación que especifica el puntaje mínimo exigido en una competencia para
+ * un puesto determinado.
+ */
+
 @Entity
 @Data
 @NoArgsConstructor

@@ -8,6 +8,13 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Sesión de examen asignada a un candidato para un puesto específico.
+ * Gestiona el ciclo de vida del test (ACTIVO, EN_PROCESO, COMPLETO, INCOMPLETO,
+ * SIN_CONTESTAR)
+ * y su acceso seguro mediante clave de ingreso única para cada candidato.
+ */
+
 @Entity
 @Data
 @NoArgsConstructor

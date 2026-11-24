@@ -7,6 +7,11 @@ import org.hibernate.annotations.SQLDelete;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Función o perfil laboral solicitado por una empresa que define el puntaje
+ * mínimo requerido por competencia para los candidatos evaluados.
+ */
+
 @Entity
 @SQLDelete(sql = "UPDATE puesto SET eliminado = true WHERE id = ?")
 @Data

@@ -5,6 +5,12 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+/**
+ * Registra eventos sobre operaciones de entidades clave (FACTOR, COMPETENCIA,
+ * PREGUNTA, PUESTO)
+ * (ALTA, MODIFICACION, BAJA) realizadas por consultores en el sistema.
+ */
+
 @Entity
 @Data
 @NoArgsConstructor

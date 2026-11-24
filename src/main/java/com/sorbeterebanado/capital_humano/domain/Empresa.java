@@ -7,6 +7,11 @@ import org.hibernate.annotations.SQLDelete;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Organización cliente de la consultora que solicita perfiles para cubrir
+ * puestos de trabajo vacantes TICs.
+ */
+
 @Entity
 @SQLDelete(sql = "UPDATE empresa SET eliminado = true WHERE id = ?")
 @Data

@@ -8,6 +8,11 @@ import java.util.List;
 
 import org.hibernate.annotations.SQLDelete;
 
+/**
+ * Ítem de evaluación cerrado de opción de selección única asociado a un factor
+ * de competencia.
+ */
+
 @Entity
 @SQLDelete(sql = "UPDATE pregunta SET eliminado = true WHERE id = ?")
 @Data

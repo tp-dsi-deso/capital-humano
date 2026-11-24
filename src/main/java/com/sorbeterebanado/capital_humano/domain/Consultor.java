@@ -3,6 +3,11 @@ package com.sorbeterebanado.capital_humano.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
+/**
+ * Usuario operador del sistema con permisos para gestionar entidades clave,
+ * crear evaluaciones y emitir reportes de orden de mérito.
+ */
+
 @Entity
 @Data
 @NoArgsConstructor
