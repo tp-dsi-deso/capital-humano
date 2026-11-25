@@ -22,7 +22,8 @@ public class Auditoria {
     private Long id;
 
     @Column(nullable = false, updatable = false)
-    private LocalDateTime fechaHora;
+    @Builder.Default
+    private LocalDateTime fechaHora = LocalDateTime.now();
 
     @Column(nullable = false, updatable = false)
     private String usuarioIdLdap;
@@ -36,5 +37,5 @@ public class Auditoria {
     private EntidadAuditable entidadAfectada;
 
     @Column(nullable = false, updatable = false)
-    private int codigoEntidadAfectada;
+    private Long codigoEntidadAfectada;
 }

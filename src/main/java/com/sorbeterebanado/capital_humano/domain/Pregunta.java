@@ -49,4 +49,26 @@ public class Pregunta {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<Opcion> opciones = new ArrayList<>();
+
+    /**
+     * Crea y asocia una nueva opción a la pregunta manteniendo sincronizada la
+     * relación bidireccional.
+     */
+    public void agregarOpcion(Integer ordenVisualizacion, String descripcion, Integer ponderacion) {
+        Opcion opcion = Opcion.builder()
+                .ordenVisualizacion(ordenVisualizacion)
+                .descripcion(descripcion)
+                .ponderacion(ponderacion)
+                .pregunta(this)
+                .build();
+        this.opciones.add(opcion);
+    }
+
+    /**
+     * Vacía la colección de opciones manteniendo la misma instancia de lista
+     * para evitar errores de Hibernate con orphanRemoval.
+     */
+    public void limpiarOpciones() {
+        this.opciones.clear();
+    }
 }

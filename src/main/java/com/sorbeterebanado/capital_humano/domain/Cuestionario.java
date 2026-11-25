@@ -20,6 +20,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_evaluacion_candidato", columnNames = { "evaluacion_id",
+        "candidato_id" }))
 public class Cuestionario {
 
     @Id
@@ -31,7 +33,9 @@ public class Cuestionario {
     @Builder.Default
     private EstadoCuestionario estado = EstadoCuestionario.ACTIVO;
 
-    private LocalDateTime fechaCreacion;
+    @Column(nullable = false, updatable = false)
+    @Builder.Default
+    private LocalDateTime fechaCreacion = LocalDateTime.now();
 
     private LocalDateTime fechaPrimerIngreso;
 
@@ -56,10 +60,10 @@ public class Cuestionario {
     private Candidato candidato;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "puesto_id", nullable = false)
+    @JoinColumn(name = "evaluacion_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    private Puesto puesto;
+    private Evaluacion evaluacion;
 
     @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("numeroBloque ASC")
