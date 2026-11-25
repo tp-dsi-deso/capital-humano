@@ -1,3 +1,12 @@
+import com.sorbeterebanado.capital_humano.domain.Opcion;
+
+import com.sorbeterebanado.capital_humano.dto.PreguntaDetalleDTO;
+import com.sorbeterebanado.capital_humano.dto.OpcionPonderadaDTO;
+
+import com.sorbeterebanado.capital_humano.exception.RecursoNoEncontradoException;
+import com.sorbeterebanado.capital_humano.exception.ValidacionNegocioException;
+
+import java.util.Comparator;
 
 package com.sorbeterebanado.capital_humano.service;
 
@@ -153,4 +162,86 @@ public class GestorPregunta {
 
         return EstadoUsoPregunta.BLOQUEADA;
     }
+    
+    //Consultar detalle de una pregunta
+
+    @Transactional(readOnly = true)
+    public PreguntaDetalleDTO buscarPorId(int id) {
+
+        if (id <= 0) {
+            throw new ValidacionNegocioException(
+                    "El codigo de pregunta no es valido."
+            );
+        }
+
+        Pregunta pregunta = preguntaDAO.buscarPorId(id);
+
+        if (pregunta == null || pregunta.isEliminado()) {
+            throw new RecursoNoEncontradoException(
+                    "No se encontro la pregunta solicitada."
+            );
+        }
+
+        return armarPreguntaDetalleDTO(pregunta);
+    }
+
+    // Convierte una entidad Pregunta en PreguntaDetalleDTO
+
+    private PreguntaDetalleDTO armarPreguntaDetalleDTO(
+            Pregunta pregunta) {
+
+        Factor factor = pregunta.getFactor();
+
+        if (factor == null || factor.getCompetencia() == null) {
+            throw new IllegalStateException(
+                    "La pregunta no tiene un factor o competencia asociado."
+            );
+        }
+
+        List<OpcionPonderadaDTO> opcionesDTO = new ArrayList<>();
+
+        if (pregunta.getOpciones() != null) {
+
+            for (Opcion opcion : pregunta.getOpciones()) {
+
+                if (opcion == null) {
+                    continue;
+                }
+
+                OpcionPonderadaDTO opcionDTO =
+                        new OpcionPonderadaDTO(
+                                opcion.getOrdenVisualizacion(),
+                                opcion.getDescripcion(),
+                                opcion.getPonderacion()
+                        );
+
+                opcionesDTO.add(opcionDTO);
+            }
+        }
+
+        opcionesDTO.sort(
+                Comparator.comparing(OpcionPonderadaDTO::orden)
+        );
+
+        EstadoUsoPregunta estadoUso =
+                calcularEstadoUso(pregunta);
+
+        boolean editable =
+                estadoUso == EstadoUsoPregunta.LIBRE;
+
+        return new PreguntaDetalleDTO(
+                pregunta.getId(),
+                factor.getCompetencia().getId(),
+                factor.getCompetencia().getNombre(),
+                factor.getId(),
+                factor.getNombre(),
+                pregunta.getNombre(),
+                pregunta.getEnunciado(),
+                pregunta.getDescripcion(),
+                estadoUso,
+                editable,
+                opcionesDTO
+        );
+    }
+
 }
