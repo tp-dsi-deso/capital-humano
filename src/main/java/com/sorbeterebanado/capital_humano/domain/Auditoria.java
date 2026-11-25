@@ -5,8 +5,13 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+/**
+ * Registra eventos sobre operaciones de entidades clave (FACTOR, COMPETENCIA,
+ * PREGUNTA, PUESTO)
+ * (ALTA, MODIFICACION, BAJA) realizadas por consultores en el sistema.
+ */
+
 @Entity
-@Table(name = "auditoria")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -14,22 +19,22 @@ import java.time.LocalDateTime;
 public class Auditoria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int codigo;
+    private Long id;
 
-    @Column(name = "fecha_hora", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime fechaHora;
 
-    @Column(name = "usuario_legajo", nullable = false, updatable = false)
-    private int usuarioLegajo;
+    @Column(nullable = false, updatable = false)
+    private String usuarioIdLdap;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false, length = 20)
     private TipoOperacionAuditoria operacion;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "entidad_afectada", nullable = false, updatable = false, length = 20)
+    @Column(nullable = false, updatable = false, length = 20)
     private EntidadAuditable entidadAfectada;
 
-    @Column(name = "codigo_entidad_afectada", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     private int codigoEntidadAfectada;
 }

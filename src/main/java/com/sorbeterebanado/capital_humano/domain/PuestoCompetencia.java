@@ -6,8 +6,12 @@ import jakarta.validation.constraints.Min;
 import lombok.*;
 import org.hibernate.annotations.Check;
 
+/**
+ * Asociación que especifica el puntaje mínimo exigido en una competencia para
+ * un puesto determinado.
+ */
+
 @Entity
-@Table(name = "puesto_competencia")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -33,5 +37,5 @@ public class PuestoCompetencia {
     @Min(0)
     @Max(10)
     @Column(nullable = false)
-    private Integer ponderacion;
+    private Integer puntajeMinimo;
 }

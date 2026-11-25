@@ -8,8 +8,14 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Sesión de examen asignada a un candidato para un puesto específico.
+ * Gestiona el ciclo de vida del test (ACTIVO, EN_PROCESO, COMPLETO, INCOMPLETO,
+ * SIN_CONTESTAR)
+ * y su acceso seguro mediante clave de ingreso única para cada candidato.
+ */
+
 @Entity
-@Table(name = "cuestionario")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -25,20 +31,22 @@ public class Cuestionario {
     @Builder.Default
     private EstadoCuestionario estado = EstadoCuestionario.ACTIVO;
 
-    @Column(name = "fecha_hora_inicio")
-    private LocalDateTime fechaHoraInicio;
+    private LocalDateTime fechaCreacion;
 
-    @Column(name = "fecha_hora_fin")
-    private LocalDateTime fechaHoraFin;
+    private LocalDateTime fechaPrimerIngreso;
 
-    @Column(name = "clave_ingreso", nullable = false, unique = true, updatable = false, length = 8)
+    private LocalDateTime fechaUltimoIngreso;
+
+    private LocalDateTime fechaHoraFinalizacion;
+
+    @Column(nullable = false, unique = true, updatable = false, length = 8)
     private String claveIngreso;
 
-    @Column(name = "cantidad_accesos", nullable = false)
+    @Column(nullable = false)
     @Builder.Default
-    private int cantidadAccesos = 0;
+    private int cantAccesos = 0;
 
-    @Column(name = "puntaje_obtenido", precision = 8, scale = 2)
+    @Column(precision = 8, scale = 2)
     private BigDecimal puntajeObtenido;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -54,8 +62,14 @@ public class Cuestionario {
     private Puesto puesto;
 
     @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("numeroBloque ASC")
     @Builder.Default
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    private List<CuestionarioPregunta> preguntas = new ArrayList<>();
+    private List<BloquePreguntas> bloques = new ArrayList<>();
+    @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<Respuesta> respuestas = new ArrayList<>();
 }
