@@ -54,6 +54,12 @@ public class Pregunta {
      * Crea y asocia una nueva opción a la pregunta manteniendo sincronizada la
      * relación bidireccional.
      */
+    @ManyToMany(mappedBy = "preguntas", fetch = FetchType.LAZY)
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<BloquePreguntas> bloques = new ArrayList<>();
+
     public void agregarOpcion(Integer ordenVisualizacion, String descripcion, Integer ponderacion) {
         Opcion opcion = Opcion.builder()
                 .ordenVisualizacion(ordenVisualizacion)
