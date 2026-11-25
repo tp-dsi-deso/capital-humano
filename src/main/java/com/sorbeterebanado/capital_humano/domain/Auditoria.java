@@ -36,5 +36,5 @@ public class Auditoria {
     private EntidadAuditable entidadAfectada;
 
     @Column(nullable = false, updatable = false)
-    private int codigoEntidadAfectada;
+    private Long codigoEntidadAfectada;
 }
