@@ -401,7 +401,7 @@ public class GestorPregunta {
         return texto.trim().toLowerCase(Locale.ROOT);
     }
     
-    // CU021 - Registrar una pregunta
+    // Registrar una pregunta
 
     @Transactional
     public ResultadoCreacionPreguntaDTO registrar(
@@ -511,6 +511,144 @@ public class GestorPregunta {
                 null
         );
 
+    }
+
+    // Modificar una pregunta
+
+    @Transactional
+    public boolean modificar(int id, PreguntaModificacionDTO datos) {
+
+        // 1. Validar los datos recibidos.
+
+        if (id <= 0) {
+            throw new ValidacionNegocioException(
+                    "El codigo de pregunta no es valido."
+            );
+        }
+
+        if (datos == null) {
+            throw new ValidacionNegocioException(
+                    "Los datos de modificacion son obligatorios."
+            );
+        }
+
+        // 2. Buscar la pregunta.
+
+        Pregunta pregunta = preguntaDAO.buscarPorId(id);
+
+        if (pregunta == null || pregunta.isEliminado()) {
+            throw new RecursoNoEncontradoException(
+                    "No se encontro la pregunta solicitada."
+            );
+        }
+
+        if (pregunta.getFactor() == null) {
+            throw new IllegalStateException(
+                    "La pregunta no tiene un factor asociado."
+            );
+        }
+
+        // 3. Comprobar que la pregunta pueda modificarse.
+
+        EstadoUsoPregunta estadoUso = calcularEstadoUso(pregunta);
+
+        if (estadoUso != EstadoUsoPregunta.LIBRE) {
+            throw new ReglaNegocioException(
+                    "PREGUNTA_NO_MODIFICABLE",
+                    "La pregunta esta en uso o posee historial en evaluaciones y no puede modificarse."
+            );
+        }
+
+        // 4. Validar los datos de modificacion.
+
+        validarDatosModificacion(datos, pregunta);
+
+        // 5. Buscar las preguntas existentes del mismo factor.
+
+        int factorId = Math.toIntExact(pregunta.getFactor().getId());
+
+        List<Pregunta> preguntasExistentes =
+                preguntaDAO.buscarPorFactor(factorId);
+
+        // 6. Comprobar que no existan duplicados.
+
+        MotivoFalloPregunta motivo =
+                validarDuplicadosModificacion(
+                        pregunta,
+                        datos,
+                        preguntasExistentes
+                );
+
+        if (motivo != null) {
+
+            String mensaje = switch (motivo) {
+                case NOMBRE_DUPLICADO ->
+                        "Ya existe otra pregunta con el mismo nombre en el factor.";
+
+                case ENUNCIADO_DUPLICADO ->
+                        "Ya existe otra pregunta con el mismo enunciado en el factor.";
+
+                case NOMBRE_Y_ENUNCIADO_DUPLICADOS ->
+                        "Ya existe otra pregunta con el mismo nombre y enunciado en el factor.";
+            };
+
+            throw new ReglaNegocioException(
+                    "PREGUNTA_DUPLICADA",
+                    mensaje
+            );
+        }
+
+        // 7. Actualizar las ponderaciones de las opciones existentes.
+
+        for (OpcionPonderadaDTO opcionDTO : datos.opciones()) {
+
+            boolean encontrada = false;
+
+            for (Opcion opcion : pregunta.getOpciones()) {
+
+                if (Objects.equals(
+                        opcion.getOrdenVisualizacion(),
+                        opcionDTO.orden())) {
+
+                    opcion.setPonderacion(opcionDTO.ponderacion());
+                    encontrada = true;
+                    break;
+                }
+            }
+
+            if (!encontrada) {
+                throw new ReglaNegocioException(
+                        "OPCION_NO_ENCONTRADA",
+                        "No se encontro una de las opciones originales de la pregunta."
+                );
+            }
+        }
+
+        // 8. Actualizar los campos editables de la pregunta.
+
+        pregunta.setNombre(datos.nombre().trim());
+        pregunta.setEnunciado(datos.enunciado().trim());
+
+        pregunta.setDescripcion(
+                datos.descripcion() == null
+                        ? null
+                        : datos.descripcion().trim()
+        );
+
+        // 9. Guardar los cambios.
+
+        boolean actualizada = preguntaDAO.actualizar(pregunta);
+
+        if (!actualizada) {
+            throw new ReglaNegocioException(
+                    "ERROR_MODIFICACION_PREGUNTA",
+                    "No se pudo modificar la pregunta."
+            );
+        }
+
+        // 10. Confirmar la operacion.
+
+        return true;
     }
     
     // Dar de baja una pregunta
