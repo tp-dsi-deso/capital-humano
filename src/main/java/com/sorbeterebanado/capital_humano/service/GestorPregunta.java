@@ -22,6 +22,7 @@ import com.sorbeterebanado.capital_humano.dto.PreguntaDetalleDTO;
 import com.sorbeterebanado.capital_humano.dto.PreguntaAltaDTO;
 import com.sorbeterebanado.capital_humano.dto.OpcionPonderadaDTO;
 import com.sorbeterebanado.capital_humano.dto.ResultadoCreacionPreguntaDTO;
+import com.sorbeterebanado.capital_humano.dto.PreguntaModificacionDTO;
 
 import com.sorbeterebanado.capital_humano.exception.ValidacionNegocioException;
 import com.sorbeterebanado.capital_humano.exception.RecursoNoEncontradoException;
@@ -587,6 +588,244 @@ public class GestorPregunta {
         // 7. Confirmar la operacion.
 
         return true;
+    }
+    
+    // Validar datos para la modificacion de una pregunta
+    
+    private void validarDatosModificacion(
+            PreguntaModificacionDTO datos,
+            Pregunta pregunta) {
+    
+        List<String> errores = new ArrayList<>();
+    
+        if (datos == null) {
+            throw new ValidacionNegocioException(
+                    "Los datos de la modificacion son obligatorios."
+            );
+        }
+    
+        if (pregunta == null) {
+            throw new IllegalStateException(
+                    "La pregunta a modificar no puede ser nula."
+            );
+        }
+    
+        // Validar nombre.
+    
+        if (datos.nombre() == null || datos.nombre().isBlank()) {
+            errores.add("El nombre de la pregunta es obligatorio.");
+        } else if (datos.nombre().length() > 150) {
+            errores.add("El nombre de la pregunta no puede superar los 150 caracteres.");
+        }
+    
+        // Validar enunciado.
+    
+        if (datos.enunciado() == null || datos.enunciado().isBlank()) {
+            errores.add("El enunciado de la pregunta es obligatorio.");
+        } else if (datos.enunciado().length() > 1000) {
+            errores.add("El enunciado no puede superar los 1000 caracteres.");
+        }
+    
+        // Validar descripcion.
+    
+        if (datos.descripcion() != null &&
+                datos.descripcion().length() > 1000) {
+            errores.add("La descripcion no puede superar los 1000 caracteres.");
+        }
+    
+        // Validar opciones.
+    
+        List<OpcionPonderadaDTO> opcionesRecibidas = datos.opciones();
+        List<Opcion> opcionesActuales = pregunta.getOpciones();
+    
+        if (opcionesRecibidas == null || opcionesRecibidas.size() < 2) {
+    
+            errores.add("La pregunta debe tener al menos dos opciones.");
+    
+        } else {
+    
+            if (opcionesActuales == null ||
+                    opcionesActuales.size() != opcionesRecibidas.size()) {
+                errores.add("No se pueden agregar ni eliminar opciones durante la modificacion.");
+            }
+    
+            Set<Integer> ordenes = new HashSet<>();
+            int totalPonderaciones = 0;
+            boolean ponderacionesValidas = true;
+    
+            for (OpcionPonderadaDTO opcion : opcionesRecibidas) {
+    
+                if (opcion == null) {
+                    errores.add("Existe una opcion sin datos.");
+                    ponderacionesValidas = false;
+                    continue;
+                }
+    
+                // Validar orden.
+    
+                if (opcion.orden() == null || opcion.orden() < 1) {
+    
+                    errores.add("El orden de las opciones debe ser mayor a cero.");
+    
+                } else if (!ordenes.add(opcion.orden())) {
+    
+                    errores.add("No puede haber dos opciones con el mismo orden.");
+    
+                } else if (opcionesActuales != null) {
+    
+                    // Comprobar que la opcion corresponda a una existente.
+    
+                    boolean coincideConOriginal = false;
+    
+                    for (Opcion existente : opcionesActuales) {
+    
+                        if (existente != null &&
+                                Objects.equals(
+                                        existente.getOrdenVisualizacion(),
+                                        opcion.orden())) {
+    
+                            coincideConOriginal = true;
+    
+                            if (!Objects.equals(
+                                    existente.getDescripcion(),
+                                    opcion.descripcion())) {
+    
+                                errores.add(
+                                        "No se permite modificar el orden ni la descripcion de las opciones."
+                                );
+                            }
+    
+                            break;
+                        }
+                    }
+    
+                    if (!coincideConOriginal) {
+                        errores.add(
+                                "Las opciones recibidas no corresponden con las opciones originales."
+                        );
+                    }
+                }
+    
+                // Validar descripcion de la opcion.
+    
+                if (opcion.descripcion() == null ||
+                        opcion.descripcion().isBlank()) {
+    
+                    errores.add("Todas las opciones deben tener una descripcion.");
+    
+                } else if (opcion.descripcion().length() > 300) {
+    
+                    errores.add("La descripcion de una opcion no puede superar los 300 caracteres.");
+                }
+    
+                // Validar ponderacion.
+    
+                if (opcion.ponderacion() == null) {
+    
+                    errores.add("Todas las opciones deben tener una ponderacion.");
+                    ponderacionesValidas = false;
+    
+                } else if (opcion.ponderacion() < 0 ||
+                        opcion.ponderacion() > 10) {
+    
+                    errores.add("Las ponderaciones deben estar entre 0 y 10.");
+                    ponderacionesValidas = false;
+    
+                } else {
+    
+                    totalPonderaciones += opcion.ponderacion();
+                }
+            }
+    
+            if (ponderacionesValidas && totalPonderaciones != 10) {
+                errores.add("La suma de las ponderaciones debe ser exactamente 10.");
+            }
+        }
+    
+        if (!errores.isEmpty()) {
+            throw new ValidacionNegocioException(
+                    "Los datos de la modificacion no son validos.",
+                    errores
+            );
+        }
+    }
+    
+    // Validar duplicados durante la modificacion de una pregunta
+
+    private MotivoFalloPregunta validarDuplicadosModificacion(
+            Pregunta preguntaActual,
+            PreguntaModificacionDTO datos,
+            List<Pregunta> preguntasExistentes) {
+    
+        if (preguntaActual == null || datos == null) {
+            throw new ValidacionNegocioException(
+                    "No se pudo validar la pregunta a modificar."
+            );
+        }
+    
+        if (preguntasExistentes == null) {
+            throw new ReglaNegocioException(
+                    "ERROR_BUSQUEDA_PREGUNTAS",
+                    "No se pudieron consultar las preguntas existentes."
+            );
+        }
+    
+        if (preguntaActual.getFactor() == null) {
+            throw new IllegalStateException(
+                    "La pregunta no tiene un factor asociado."
+            );
+        }
+    
+        boolean nombreDuplicado = false;
+        boolean enunciadoDuplicado = false;
+    
+        for (Pregunta existente : preguntasExistentes) {
+    
+            if (existente == null || existente.isEliminado()) {
+                continue;
+            }
+    
+            // Excluir la propia pregunta.
+    
+            if (Objects.equals(existente.getId(), preguntaActual.getId())) {
+                continue;
+            }
+    
+            // Comparar solamente preguntas del mismo factor.
+    
+            if (existente.getFactor() == null ||
+                    !Objects.equals(
+                            existente.getFactor().getId(),
+                            preguntaActual.getFactor().getId())) {
+                continue;
+            }
+    
+            if (normalizar(existente.getNombre()).equals(
+                    normalizar(datos.nombre()))) {
+    
+                nombreDuplicado = true;
+            }
+    
+            if (normalizar(existente.getEnunciado()).equals(
+                    normalizar(datos.enunciado()))) {
+    
+                enunciadoDuplicado = true;
+            }
+        }
+    
+        if (nombreDuplicado && enunciadoDuplicado) {
+            return MotivoFalloPregunta.NOMBRE_Y_ENUNCIADO_DUPLICADOS;
+        }
+    
+        if (nombreDuplicado) {
+            return MotivoFalloPregunta.NOMBRE_DUPLICADO;
+        }
+    
+        if (enunciadoDuplicado) {
+            return MotivoFalloPregunta.ENUNCIADO_DUPLICADO;
+        }
+    
+        return null;
     }
 
 
