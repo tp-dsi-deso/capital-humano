@@ -563,9 +563,9 @@ public class GestorPregunta {
             };
 
             throw new ReglaNegocioException(
-                    "PREGUNTA_DUPLICADA",
-                    mensaje);
-        }
+                    motivo.name(),
+                    mensaje
+            );
 
         // 8. Reemplazar las opciones de pregunta.
 
