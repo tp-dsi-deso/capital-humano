@@ -516,9 +516,17 @@ public class GestorPregunta {
     // Modificar una pregunta
 
     @Transactional
-    public boolean modificar(int id, PreguntaModificacionDTO datos) {
+    public boolean modificar(int id, PreguntaModificacionDTO datos, String usuarioIdLdap) {
 
-        // 1. Validar los datos recibidos.
+        // 1. validar al usuario
+        
+        if (usuarioIdLdap == null || usuarioIdLdap.isBlank()) {
+            throw new ValidacionNegocioException(
+                "No se pudo identificar al usuario que realiza la modificacion."
+            );
+        }
+
+        // 2. Validar los datos recibidos.
 
         if (id <= 0) {
             throw new ValidacionNegocioException(
@@ -532,7 +540,7 @@ public class GestorPregunta {
             );
         }
 
-        // 2. Buscar la pregunta.
+        // 3. Buscar la pregunta.
 
         Pregunta pregunta = preguntaDAO.buscarPorId(id);
 
@@ -548,7 +556,7 @@ public class GestorPregunta {
             );
         }
 
-        // 3. Comprobar que la pregunta pueda modificarse.
+        // 4. Comprobar que la pregunta pueda modificarse.
 
         EstadoUsoPregunta estadoUso = calcularEstadoUso(pregunta);
 
@@ -559,18 +567,18 @@ public class GestorPregunta {
             );
         }
 
-        // 4. Validar los datos de modificacion.
+        // 5. Validar los datos de modificacion.
 
         validarDatosModificacion(datos, pregunta);
 
-        // 5. Buscar las preguntas existentes del mismo factor.
+        // 6. Buscar las preguntas existentes del mismo factor.
 
         int factorId = Math.toIntExact(pregunta.getFactor().getId());
 
         List<Pregunta> preguntasExistentes =
                 preguntaDAO.buscarPorFactor(factorId);
 
-        // 6. Comprobar que no existan duplicados.
+        // 7. Comprobar que no existan duplicados.
 
         MotivoFalloPregunta motivo =
                 validarDuplicadosModificacion(
@@ -598,7 +606,7 @@ public class GestorPregunta {
             );
         }
 
-        // 7. Actualizar las ponderaciones de las opciones existentes.
+        // 8. Actualizar las ponderaciones de las opciones existentes.
 
         for (OpcionPonderadaDTO opcionDTO : datos.opciones()) {
 
@@ -624,7 +632,7 @@ public class GestorPregunta {
             }
         }
 
-        // 8. Actualizar los campos editables de la pregunta.
+        // 9. Actualizar los campos editables de la pregunta.
 
         pregunta.setNombre(datos.nombre().trim());
         pregunta.setEnunciado(datos.enunciado().trim());
@@ -635,7 +643,7 @@ public class GestorPregunta {
                         : datos.descripcion().trim()
         );
 
-        // 9. Guardar los cambios.
+        // 10. Guardar los cambios.
 
         boolean actualizada = preguntaDAO.actualizar(pregunta);
 
@@ -646,8 +654,29 @@ public class GestorPregunta {
             );
         }
 
-        // 10. Confirmar la operacion.
+        // 11. Crear el registro de auditoria.
 
+        Auditoria auditoria = Auditoria.builder()
+                .fechaHora(LocalDateTime.now())
+                .usuarioIdLdap(usuarioIdLdap)
+                .operacion(TipoOperacionAuditoria.MODIFICACION)
+                .entidadAfectada(EntidadAuditable.PREGUNTA)
+                .codigoEntidadAfectada(pregunta.getId())
+                .build();
+        
+        // 12. Guardar la auditoria.
+        
+        boolean auditoriaInsertada = auditoriaDAO.insertar(auditoria);
+        
+        if (!auditoriaInsertada) {
+            throw new ReglaNegocioException(
+                    "ERROR_AUDITORIA",
+                    "No se pudo registrar la auditoria de la modificacion de la pregunta."
+            );
+        }
+        
+        // 13. Confirmar la operacion.
+        
         return true;
     }
     
