@@ -13,6 +13,9 @@ import com.sorbeterebanado.capital_humano.domain.Cuestionario;
 import com.sorbeterebanado.capital_humano.domain.EstadoCuestionario;
 import com.sorbeterebanado.capital_humano.domain.EstadoUsoPregunta;
 import com.sorbeterebanado.capital_humano.domain.MotivoFalloPregunta;
+import com.sorbeterebanado.capital_humano.domain.Auditoria;
+import com.sorbeterebanado.capital_humano.domain.TipoOperacionAuditoria;
+import com.sorbeterebanado.capital_humano.domain.EntidadAuditable;
 
 import com.sorbeterebanado.capital_humano.dto.PreguntaBusquedaDTO;
 import com.sorbeterebanado.capital_humano.dto.PreguntaDetalleDTO;
@@ -34,6 +37,8 @@ import java.util.Set;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Comparator;
+
+import java.time.LocalDateTime;
 
 @Service
 public class GestorPregunta {
@@ -401,6 +406,13 @@ public class GestorPregunta {
     public ResultadoCreacionPreguntaDTO registrar(
             PreguntaAltaDTO datos,
             String usuarioIdLdap) {
+        // Comprobar que se haya identificado al usuario.
+
+        if (usuarioIdLdap == null || usuarioIdLdap.isBlank()) {
+            throw new ValidacionNegocioException(
+                    "No se pudo identificar al usuario que realiza el alta."
+            );
+        }
 
         // 1. Validar los datos recibidos.
         validarDatosAlta(datos);
@@ -468,12 +480,36 @@ public class GestorPregunta {
             );
         }
 
-        // 9. Devolver el resultado del alta.
+
+        // 9. Crear el registro de auditoría.
+
+        Auditoria auditoria = Auditoria.builder()
+                .fechaHora(LocalDateTime.now())
+                .usuarioIdLdap(usuarioIdLdap)
+                .operacion(TipoOperacionAuditoria.ALTA)
+                .entidadAfectada(EntidadAuditable.PREGUNTA)
+                .codigoEntidadAfectada(nuevaPregunta.getId())
+                .build();
+
+        // 10. Guardar la auditoría.
+
+        boolean auditoriaInsertada = auditoriaDAO.insertar(auditoria);
+
+        if (!auditoriaInsertada) {
+            throw new ReglaNegocioException(
+                    "ERROR_AUDITORIA",
+                    "No se pudo registrar la auditoria del alta de la pregunta."
+            );
+        }
+
+        // 11. Devolver el resultado del alta.
+
         return new ResultadoCreacionPreguntaDTO(
                 true,
                 Math.toIntExact(nuevaPregunta.getId()),
                 null
         );
+
     }
 
 }
