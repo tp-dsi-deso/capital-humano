@@ -1,9 +1,9 @@
 
 package com.sorbeterebanado.capital_humano.service;
 
-import com.sorbeterebanado.capital_humano.dao.PreguntaDAO;
-import com.sorbeterebanado.capital_humano.dao.FactorDAO;
-import com.sorbeterebanado.capital_humano.dao.AuditoriaDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.PreguntaDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.FactorDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.AuditoriaDAO;
 
 import com.sorbeterebanado.capital_humano.domain.Pregunta;
 import com.sorbeterebanado.capital_humano.domain.Factor;
@@ -22,6 +22,7 @@ import com.sorbeterebanado.capital_humano.dto.PreguntaDetalleDTO;
 import com.sorbeterebanado.capital_humano.dto.PreguntaAltaDTO;
 import com.sorbeterebanado.capital_humano.dto.OpcionPonderadaDTO;
 import com.sorbeterebanado.capital_humano.dto.ResultadoCreacionPreguntaDTO;
+import com.sorbeterebanado.capital_humano.dto.PreguntaModificacionDTO;
 
 import com.sorbeterebanado.capital_humano.exception.ValidacionNegocioException;
 import com.sorbeterebanado.capital_humano.exception.RecursoNoEncontradoException;
@@ -57,7 +58,7 @@ public class GestorPregunta {
         this.auditoriaDAO = auditoriaDAO;
     }
 
-    // CU020 - Buscar preguntas
+    // Buscar preguntas
 
     @Transactional(readOnly = true)
     public List<PreguntaBusquedaDTO> buscarPreguntas(
@@ -66,20 +67,14 @@ public class GestorPregunta {
             String nombrePregunta,
             List<EstadoUsoPregunta> estadosUso) {
 
-        List<EstadoUsoPregunta> filtrosEstado;
-
-        if (estadosUso == null) {
-            filtrosEstado = List.of();
-        } else {
-            filtrosEstado = estadosUso;
-        }
-
-        List<Pregunta> preguntas = preguntaDAO.buscarPreguntas(
+        Set<EstadoUsoPregunta> filtrosEstado = (estadosUso == null)
+                ? Set.of()
+                : new HashSet<>(estadosUso);
+        Set<Pregunta> preguntas = preguntaDAO.buscarPreguntas(
                 nombreCompetencia,
                 nombreFactor,
                 nombrePregunta,
-                filtrosEstado
-        );
+                filtrosEstado);
 
         if (preguntas == null || preguntas.isEmpty()) {
             return List.of();
@@ -90,8 +85,7 @@ public class GestorPregunta {
 
     // Convierte las entidades Pregunta en DTOs de búsqueda
 
-    private List<PreguntaBusquedaDTO> armarPreguntasBusquedaDTO(
-            List<Pregunta> preguntas) {
+    private List<PreguntaBusquedaDTO> armarPreguntasBusquedaDTO(Set<Pregunta> preguntas) {
 
         List<PreguntaBusquedaDTO> resultados = new ArrayList<>();
 
@@ -105,31 +99,25 @@ public class GestorPregunta {
 
             if (factor == null || factor.getCompetencia() == null) {
                 throw new IllegalStateException(
-                        "La pregunta no tiene un factor o competencia asociado."
-                );
+                        "La pregunta no tiene un factor o competencia asociado.");
             }
 
-            String nombreCompetencia =
-                    factor.getCompetencia().getNombre();
+            String nombreCompetencia = factor.getCompetencia().getNombre();
 
             String nombreFactor = factor.getNombre();
 
-            EstadoUsoPregunta estadoUso =
-                    calcularEstadoUso(pregunta);
+            EstadoUsoPregunta estadoUso = calcularEstadoUso(pregunta);
 
-            boolean editable =
-                    estadoUso == EstadoUsoPregunta.LIBRE;
+            boolean editable = estadoUso == EstadoUsoPregunta.LIBRE;
 
-            PreguntaBusquedaDTO preguntaDTO =
-                    new PreguntaBusquedaDTO(
-                            pregunta.getId(),
-                            nombreCompetencia,
-                            nombreFactor,
-                            pregunta.getNombre(),
-                            pregunta.getEnunciado(),
-                            estadoUso,
-                            editable
-                    );
+            PreguntaBusquedaDTO preguntaDTO = new PreguntaBusquedaDTO(
+                    pregunta.getId(),
+                    nombreCompetencia,
+                    nombreFactor,
+                    pregunta.getNombre(),
+                    pregunta.getEnunciado(),
+                    estadoUso,
+                    editable);
 
             resultados.add(preguntaDTO);
         }
@@ -173,24 +161,22 @@ public class GestorPregunta {
 
         return EstadoUsoPregunta.BLOQUEADA;
     }
-    
-    //Consultar detalle de una pregunta
+
+    // Consultar detalle de una pregunta
 
     @Transactional(readOnly = true)
     public PreguntaDetalleDTO buscarPorId(int id) {
 
         if (id <= 0) {
             throw new ValidacionNegocioException(
-                    "El codigo de pregunta no es valido."
-            );
+                    "El codigo de pregunta no es valido.");
         }
 
         Pregunta pregunta = preguntaDAO.buscarPorId(id);
 
         if (pregunta == null || pregunta.isEliminado()) {
             throw new RecursoNoEncontradoException(
-                    "No se encontro la pregunta solicitada."
-            );
+                    "No se encontro la pregunta solicitada.");
         }
 
         return armarPreguntaDetalleDTO(pregunta);
@@ -205,8 +191,7 @@ public class GestorPregunta {
 
         if (factor == null || factor.getCompetencia() == null) {
             throw new IllegalStateException(
-                    "La pregunta no tiene un factor o competencia asociado."
-            );
+                    "La pregunta no tiene un factor o competencia asociado.");
         }
 
         List<OpcionPonderadaDTO> opcionesDTO = new ArrayList<>();
@@ -219,26 +204,21 @@ public class GestorPregunta {
                     continue;
                 }
 
-                OpcionPonderadaDTO opcionDTO =
-                        new OpcionPonderadaDTO(
-                                opcion.getOrdenVisualizacion(),
-                                opcion.getDescripcion(),
-                                opcion.getPonderacion()
-                        );
+                OpcionPonderadaDTO opcionDTO = new OpcionPonderadaDTO(
+                        opcion.getOrdenVisualizacion(),
+                        opcion.getDescripcion(),
+                        opcion.getPonderacion());
 
                 opcionesDTO.add(opcionDTO);
             }
         }
 
         opcionesDTO.sort(
-                Comparator.comparing(OpcionPonderadaDTO::orden)
-        );
+                Comparator.comparing(OpcionPonderadaDTO::orden));
 
-        EstadoUsoPregunta estadoUso =
-                calcularEstadoUso(pregunta);
+        EstadoUsoPregunta estadoUso = calcularEstadoUso(pregunta);
 
-        boolean editable =
-                estadoUso == EstadoUsoPregunta.LIBRE;
+        boolean editable = estadoUso == EstadoUsoPregunta.LIBRE;
 
         return new PreguntaDetalleDTO(
                 pregunta.getId(),
@@ -251,11 +231,10 @@ public class GestorPregunta {
                 pregunta.getDescripcion(),
                 estadoUso,
                 editable,
-                opcionesDTO
-        );
+                opcionesDTO);
     }
-    
-    //Validar datos para el alta de una pregunta
+
+    // Validar datos para el alta de una pregunta
 
     private void validarDatosAlta(PreguntaAltaDTO datos) {
 
@@ -263,8 +242,7 @@ public class GestorPregunta {
 
         if (datos == null) {
             throw new ValidacionNegocioException(
-                    "Los datos de la pregunta son obligatorios."
-            );
+                    "Los datos de la pregunta son obligatorios.");
         }
 
         if (datos.factorId() == null || datos.factorId() <= 0) {
@@ -330,8 +308,7 @@ public class GestorPregunta {
         if (!errores.isEmpty()) {
             throw new ValidacionNegocioException(
                     "Los datos de la pregunta no son validos.",
-                    errores
-            );
+                    errores);
         }
     }
 
@@ -339,7 +316,7 @@ public class GestorPregunta {
 
     private MotivoFalloPregunta validarDuplicados(
             PreguntaAltaDTO pregunta,
-            List<Pregunta> preguntasExistentes) {
+            Set<Pregunta> preguntasExistentes) {
 
         if (preguntasExistentes == null || pregunta == null) {
             return null;
@@ -399,8 +376,8 @@ public class GestorPregunta {
 
         return texto.trim().toLowerCase(Locale.ROOT);
     }
-    
-    // CU021 - Registrar una pregunta
+
+    // Registrar una pregunta
 
     @Transactional
     public ResultadoCreacionPreguntaDTO registrar(
@@ -410,8 +387,7 @@ public class GestorPregunta {
 
         if (usuarioIdLdap == null || usuarioIdLdap.isBlank()) {
             throw new ValidacionNegocioException(
-                    "No se pudo identificar al usuario que realiza el alta."
-            );
+                    "No se pudo identificar al usuario que realiza el alta.");
         }
 
         // 1. Validar los datos recibidos.
@@ -424,24 +400,20 @@ public class GestorPregunta {
 
         if (factor == null || factor.isEliminado()) {
             throw new RecursoNoEncontradoException(
-                    "No se encontro el factor seleccionado."
-            );
+                    "No se encontro el factor seleccionado.");
         }
 
         // 3. Buscar las preguntas existentes del factor.
-        List<Pregunta> preguntasExistentes =
-                preguntaDAO.buscarPorFactor(factorId);
+        Set<Pregunta> preguntasExistentes = preguntaDAO.buscarPorFactor(factorId);
 
         // 4. Comprobar si existen duplicados.
-        MotivoFalloPregunta motivo =
-                validarDuplicados(datos, preguntasExistentes);
+        MotivoFalloPregunta motivo = validarDuplicados(datos, preguntasExistentes);
 
         if (motivo != null) {
             return new ResultadoCreacionPreguntaDTO(
                     false,
                     0,
-                    motivo
-            );
+                    motivo);
         }
 
         // 5. Construir la nueva pregunta.
@@ -458,8 +430,7 @@ public class GestorPregunta {
             nuevaPregunta.agregarOpcion(
                     opcion.orden(),
                     opcion.descripcion().trim(),
-                    opcion.ponderacion()
-            );
+                    opcion.ponderacion());
         }
 
         // 7. Guardar la pregunta.
@@ -468,18 +439,15 @@ public class GestorPregunta {
         if (!insertada) {
             throw new ReglaNegocioException(
                     "ERROR_ALTA_PREGUNTA",
-                    "No se pudo registrar la pregunta."
-            );
+                    "No se pudo registrar la pregunta.");
         }
 
         // 8. Comprobar que se haya generado el identificador.
         if (nuevaPregunta.getId() == null) {
             throw new ReglaNegocioException(
                     "ERROR_ID_PREGUNTA",
-                    "No se pudo obtener el codigo generado."
-            );
+                    "No se pudo obtener el codigo generado.");
         }
-
 
         // 9. Crear el registro de auditoría.
 
@@ -498,8 +466,7 @@ public class GestorPregunta {
         if (!auditoriaInsertada) {
             throw new ReglaNegocioException(
                     "ERROR_AUDITORIA",
-                    "No se pudo registrar la auditoria del alta de la pregunta."
-            );
+                    "No se pudo registrar la auditoria del alta de la pregunta.");
         }
 
         // 11. Devolver el resultado del alta.
@@ -507,11 +474,146 @@ public class GestorPregunta {
         return new ResultadoCreacionPreguntaDTO(
                 true,
                 Math.toIntExact(nuevaPregunta.getId()),
-                null
-        );
+                null);
 
     }
-    
+
+    // Modificar una pregunta
+
+    @Transactional
+    public boolean modificar(int id, PreguntaModificacionDTO datos, String usuarioIdLdap) {
+
+        // 1. validar al usuario
+
+        if (usuarioIdLdap == null || usuarioIdLdap.isBlank()) {
+            throw new ValidacionNegocioException(
+                    "No se pudo identificar al usuario que realiza la modificacion.");
+        }
+
+        // 2. Validar los datos recibidos.
+
+        if (id <= 0) {
+            throw new ValidacionNegocioException(
+                    "El codigo de pregunta no es valido.");
+        }
+
+        if (datos == null) {
+            throw new ValidacionNegocioException(
+                    "Los datos de modificacion son obligatorios.");
+        }
+
+        // 3. Buscar la pregunta.
+
+        Pregunta pregunta = preguntaDAO.buscarPorId(id);
+
+        if (pregunta == null || pregunta.isEliminado()) {
+            throw new RecursoNoEncontradoException(
+                    "No se encontro la pregunta solicitada.");
+        }
+
+        if (pregunta.getFactor() == null) {
+            throw new IllegalStateException(
+                    "La pregunta no tiene un factor asociado.");
+        }
+
+        // 4. Comprobar que la pregunta pueda modificarse.
+
+        EstadoUsoPregunta estadoUso = calcularEstadoUso(pregunta);
+
+        if (estadoUso != EstadoUsoPregunta.LIBRE) {
+            throw new ReglaNegocioException(
+                    "PREGUNTA_NO_MODIFICABLE",
+                    "La pregunta esta en uso o posee historial en evaluaciones y no puede modificarse.");
+        }
+
+        // 5. Validar los datos de modificacion.
+
+        validarDatosModificacion(datos, pregunta);
+
+        // 6. Buscar las preguntas existentes del mismo factor.
+
+        int factorId = Math.toIntExact(pregunta.getFactor().getId());
+
+        Set<Pregunta> preguntasExistentes = preguntaDAO.buscarPorFactor(factorId);
+
+        // 7. Comprobar que no existan duplicados.
+
+        MotivoFalloPregunta motivo = validarDuplicadosModificacion(
+                pregunta,
+                datos,
+                preguntasExistentes);
+
+        if (motivo != null) {
+
+            String mensaje = switch (motivo) {
+                case NOMBRE_DUPLICADO ->
+                    "Ya existe otra pregunta con el mismo nombre en el factor.";
+
+                case ENUNCIADO_DUPLICADO ->
+                    "Ya existe otra pregunta con el mismo enunciado en el factor.";
+
+                case NOMBRE_Y_ENUNCIADO_DUPLICADOS ->
+                    "Ya existe otra pregunta con el mismo nombre y enunciado en el factor.";
+            };
+
+            throw new ReglaNegocioException(
+                    motivo.name(),
+                    mensaje);
+
+        }
+
+        // 8. Reemplazar las opciones de pregunta.
+
+        pregunta.limpiarOpciones();
+        for (OpcionPonderadaDTO opcionDTO : datos.opciones()) {
+            pregunta.agregarOpcion(
+                    opcionDTO.orden(),
+                    opcionDTO.descripcion().trim(),
+                    opcionDTO.ponderacion());
+        }
+
+        // 9. Actualizar los campos editables de la pregunta.
+
+        pregunta.setNombre(datos.nombre().trim());
+        pregunta.setEnunciado(datos.enunciado().trim());
+
+        pregunta.setDescripcion(datos.descripcion() == null ? null : datos.descripcion().trim());
+
+        // 10. Guardar los cambios.
+
+        boolean actualizada = preguntaDAO.actualizar(pregunta);
+
+        if (!actualizada) {
+            throw new ReglaNegocioException(
+                    "ERROR_MODIFICACION_PREGUNTA",
+                    "No se pudo modificar la pregunta.");
+        }
+
+        // 11. Crear el registro de auditoria.
+
+        Auditoria auditoria = Auditoria.builder()
+                .fechaHora(LocalDateTime.now())
+                .usuarioIdLdap(usuarioIdLdap)
+                .operacion(TipoOperacionAuditoria.MODIFICACION)
+                .entidadAfectada(EntidadAuditable.PREGUNTA)
+                .codigoEntidadAfectada(pregunta.getId())
+                .build();
+
+        // 12. Guardar la auditoria.
+
+        boolean auditoriaInsertada = auditoriaDAO.insertar(auditoria);
+
+        if (!auditoriaInsertada) {
+            throw new ReglaNegocioException(
+                    "ERROR_AUDITORIA",
+                    "No se pudo registrar la auditoria de la modificacion de la pregunta.");
+        }
+
+        // 13. Confirmar la operacion.
+
+        return true;
+    }
+
     // Dar de baja una pregunta
 
     @Transactional
@@ -521,14 +623,12 @@ public class GestorPregunta {
 
         if (id <= 0) {
             throw new ValidacionNegocioException(
-                    "El codigo de pregunta no es valido."
-            );
+                    "El codigo de pregunta no es valido.");
         }
 
         if (usuarioIdLdap == null || usuarioIdLdap.isBlank()) {
             throw new ValidacionNegocioException(
-                    "No se pudo identificar al usuario que realiza la baja."
-            );
+                    "No se pudo identificar al usuario que realiza la baja.");
         }
 
         // 2. Buscar la pregunta.
@@ -537,8 +637,7 @@ public class GestorPregunta {
 
         if (pregunta == null || pregunta.isEliminado()) {
             throw new RecursoNoEncontradoException(
-                    "No se encontro la pregunta solicitada."
-            );
+                    "No se encontro la pregunta solicitada.");
         }
 
         // 3. Comprobar que la pregunta pueda eliminarse.
@@ -548,8 +647,7 @@ public class GestorPregunta {
         if (estadoUso != EstadoUsoPregunta.LIBRE) {
             throw new ReglaNegocioException(
                     "PREGUNTA_NO_ELIMINABLE",
-                    "La pregunta esta en uso o posee historial en evaluaciones y no puede eliminarse."
-            );
+                    "La pregunta esta en uso o posee historial en evaluaciones y no puede eliminarse.");
         }
 
         // 4. Realizar la baja logica.
@@ -559,8 +657,7 @@ public class GestorPregunta {
         if (!eliminada) {
             throw new ReglaNegocioException(
                     "ERROR_BAJA_PREGUNTA",
-                    "No se pudo eliminar la pregunta."
-            );
+                    "No se pudo eliminar la pregunta.");
         }
 
         // 5. Crear el registro de auditoria.
@@ -580,8 +677,7 @@ public class GestorPregunta {
         if (!auditoriaInsertada) {
             throw new ReglaNegocioException(
                     "ERROR_AUDITORIA",
-                    "No se pudo registrar la auditoria de la baja de la pregunta."
-            );
+                    "No se pudo registrar la auditoria de la baja de la pregunta.");
         }
 
         // 7. Confirmar la operacion.
@@ -589,5 +685,197 @@ public class GestorPregunta {
         return true;
     }
 
+    // Validar datos para la modificacion de una pregunta
+
+    private void validarDatosModificacion(
+            PreguntaModificacionDTO datos,
+            Pregunta pregunta) {
+
+        List<String> errores = new ArrayList<>();
+
+        if (datos == null) {
+            throw new ValidacionNegocioException(
+                    "Los datos de la modificacion son obligatorios.");
+        }
+
+        if (pregunta == null) {
+            throw new IllegalStateException(
+                    "La pregunta a modificar no puede ser nula.");
+        }
+
+        // Validar nombre.
+
+        if (datos.nombre() == null || datos.nombre().isBlank()) {
+            errores.add("El nombre de la pregunta es obligatorio.");
+        } else if (datos.nombre().length() > 150) {
+            errores.add("El nombre de la pregunta no puede superar los 150 caracteres.");
+        }
+
+        // Validar enunciado.
+
+        if (datos.enunciado() == null || datos.enunciado().isBlank()) {
+            errores.add("El enunciado de la pregunta es obligatorio.");
+        } else if (datos.enunciado().length() > 1000) {
+            errores.add("El enunciado no puede superar los 1000 caracteres.");
+        }
+
+        // Validar descripcion.
+
+        if (datos.descripcion() != null &&
+                datos.descripcion().length() > 1000) {
+            errores.add("La descripcion no puede superar los 1000 caracteres.");
+        }
+
+        // Validar opciones.
+
+        List<OpcionPonderadaDTO> opcionesRecibidas = datos.opciones();
+
+        if (opcionesRecibidas == null || opcionesRecibidas.size() < 2) {
+
+            errores.add("La pregunta debe tener al menos dos opciones.");
+
+        } else {
+
+            Set<Integer> ordenes = new HashSet<>();
+            int totalPonderaciones = 0;
+            boolean ponderacionesValidas = true;
+
+            for (OpcionPonderadaDTO opcion : opcionesRecibidas) {
+
+                if (opcion == null) {
+                    errores.add("Existe una opcion sin datos.");
+                    ponderacionesValidas = false;
+                    continue;
+                }
+
+                // Validar orden.
+
+                if (opcion.orden() == null || opcion.orden() < 1) {
+
+                    errores.add("El orden de las opciones debe ser mayor a cero.");
+
+                } else if (!ordenes.add(opcion.orden())) {
+
+                    errores.add("No puede haber dos opciones con el mismo orden.");
+
+                }
+
+                // Validar descripcion de la opcion.
+
+                if (opcion.descripcion() == null ||
+                        opcion.descripcion().isBlank()) {
+
+                    errores.add("Todas las opciones deben tener una descripcion.");
+
+                } else if (opcion.descripcion().length() > 300) {
+
+                    errores.add("La descripcion de una opcion no puede superar los 300 caracteres.");
+                }
+
+                // Validar ponderacion.
+
+                if (opcion.ponderacion() == null) {
+
+                    errores.add("Todas las opciones deben tener una ponderacion.");
+                    ponderacionesValidas = false;
+
+                } else if (opcion.ponderacion() < 0 ||
+                        opcion.ponderacion() > 10) {
+
+                    errores.add("Las ponderaciones deben estar entre 0 y 10.");
+                    ponderacionesValidas = false;
+
+                } else {
+
+                    totalPonderaciones += opcion.ponderacion();
+                }
+            }
+
+            if (ponderacionesValidas && totalPonderaciones != 10) {
+                errores.add("La suma de las ponderaciones debe ser exactamente 10.");
+            }
+        }
+
+        if (!errores.isEmpty()) {
+            throw new ValidacionNegocioException(
+                    "Los datos de la modificacion no son validos.",
+                    errores);
+        }
+    }
+
+    // Validar duplicados durante la modificacion de una pregunta
+
+    private MotivoFalloPregunta validarDuplicadosModificacion(
+            Pregunta preguntaActual,
+            PreguntaModificacionDTO datos,
+            Set<Pregunta> preguntasExistentes) {
+
+        if (preguntaActual == null || datos == null) {
+            throw new ValidacionNegocioException(
+                    "No se pudo validar la pregunta a modificar.");
+        }
+
+        if (preguntasExistentes == null) {
+            throw new ReglaNegocioException(
+                    "ERROR_BUSQUEDA_PREGUNTAS",
+                    "No se pudieron consultar las preguntas existentes.");
+        }
+
+        if (preguntaActual.getFactor() == null) {
+            throw new IllegalStateException(
+                    "La pregunta no tiene un factor asociado.");
+        }
+
+        boolean nombreDuplicado = false;
+        boolean enunciadoDuplicado = false;
+
+        for (Pregunta existente : preguntasExistentes) {
+
+            if (existente == null || existente.isEliminado()) {
+                continue;
+            }
+
+            // Excluir la propia pregunta.
+
+            if (Objects.equals(existente.getId(), preguntaActual.getId())) {
+                continue;
+            }
+
+            // Comparar solamente preguntas del mismo factor.
+
+            if (existente.getFactor() == null ||
+                    !Objects.equals(
+                            existente.getFactor().getId(),
+                            preguntaActual.getFactor().getId())) {
+                continue;
+            }
+
+            if (normalizar(existente.getNombre()).equals(
+                    normalizar(datos.nombre()))) {
+
+                nombreDuplicado = true;
+            }
+
+            if (normalizar(existente.getEnunciado()).equals(
+                    normalizar(datos.enunciado()))) {
+
+                enunciadoDuplicado = true;
+            }
+        }
+
+        if (nombreDuplicado && enunciadoDuplicado) {
+            return MotivoFalloPregunta.NOMBRE_Y_ENUNCIADO_DUPLICADOS;
+        }
+
+        if (nombreDuplicado) {
+            return MotivoFalloPregunta.NOMBRE_DUPLICADO;
+        }
+
+        if (enunciadoDuplicado) {
+            return MotivoFalloPregunta.ENUNCIADO_DUPLICADO;
+        }
+
+        return null;
+    }
 
 }

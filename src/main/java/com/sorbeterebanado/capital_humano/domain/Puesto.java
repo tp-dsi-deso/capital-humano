@@ -71,4 +71,15 @@ public class Puesto {
                         && pc.getCompetencia() != null
                         && pc.getCompetencia().tieneFactoresValidos());
     }
+
+    public PuestoCompetencia agregarCompetencia(Competencia competencia, Integer puntajeMinimo) {
+        var requisito = PuestoCompetencia.builder()
+                .id(new PuestoCompetenciaId(this.id, competencia.getId()))
+                .puesto(this)
+                .competencia(competencia)
+                .puntajeMinimo(puntajeMinimo)
+                .build();
+        competencias.add(requisito);
+        return requisito;
+    }
 }
