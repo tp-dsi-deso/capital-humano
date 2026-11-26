@@ -318,8 +318,15 @@ public class GestorPregunta {
             PreguntaAltaDTO pregunta,
             Set<Pregunta> preguntasExistentes) {
 
-        if (preguntasExistentes == null || pregunta == null) {
-            return null;
+        if (pregunta == null) {
+            throw new ValidacionNegocioException(
+                    "Los datos de la pregunta son obligatorios.");
+        }
+        
+        if (preguntasExistentes == null) {
+            throw new ReglaNegocioException(
+                    "ERROR_BUSQUEDA_PREGUNTAS",
+                    "No se pudieron consultar las preguntas existentes.");
         }
 
         boolean nombreDuplicado = false;
