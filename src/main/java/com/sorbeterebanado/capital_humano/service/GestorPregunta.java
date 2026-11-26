@@ -1,9 +1,9 @@
 
 package com.sorbeterebanado.capital_humano.service;
 
-import com.sorbeterebanado.capital_humano.dao.PreguntaDAO;
-import com.sorbeterebanado.capital_humano.dao.FactorDAO;
-import com.sorbeterebanado.capital_humano.dao.AuditoriaDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.PreguntaDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.FactorDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.AuditoriaDAO;
 
 import com.sorbeterebanado.capital_humano.domain.Pregunta;
 import com.sorbeterebanado.capital_humano.domain.Factor;
@@ -58,7 +58,7 @@ public class GestorPregunta {
         this.auditoriaDAO = auditoriaDAO;
     }
 
-    // CU020 - Buscar preguntas
+    // Buscar preguntas
 
     @Transactional(readOnly = true)
     public List<PreguntaBusquedaDTO> buscarPreguntas(
@@ -67,15 +67,10 @@ public class GestorPregunta {
             String nombrePregunta,
             List<EstadoUsoPregunta> estadosUso) {
 
-        List<EstadoUsoPregunta> filtrosEstado;
-
-        if (estadosUso == null) {
-            filtrosEstado = List.of();
-        } else {
-            filtrosEstado = estadosUso;
-        }
-
-        List<Pregunta> preguntas = preguntaDAO.buscarPreguntas(
+        Set<EstadoUsoPregunta> filtrosEstado = (estadosUso == null)
+                ? Set.of()
+                : new HashSet<>(estadosUso);
+        Set<Pregunta> preguntas = preguntaDAO.buscarPreguntas(
                 nombreCompetencia,
                 nombreFactor,
                 nombrePregunta,
@@ -90,8 +85,7 @@ public class GestorPregunta {
 
     // Convierte las entidades Pregunta en DTOs de búsqueda
 
-    private List<PreguntaBusquedaDTO> armarPreguntasBusquedaDTO(
-            List<Pregunta> preguntas) {
+    private List<PreguntaBusquedaDTO> armarPreguntasBusquedaDTO(Set<Pregunta> preguntas) {
 
         List<PreguntaBusquedaDTO> resultados = new ArrayList<>();
 
@@ -322,7 +316,7 @@ public class GestorPregunta {
 
     private MotivoFalloPregunta validarDuplicados(
             PreguntaAltaDTO pregunta,
-            List<Pregunta> preguntasExistentes) {
+            Set<Pregunta> preguntasExistentes) {
 
         if (preguntasExistentes == null || pregunta == null) {
             return null;
@@ -410,7 +404,7 @@ public class GestorPregunta {
         }
 
         // 3. Buscar las preguntas existentes del factor.
-        List<Pregunta> preguntasExistentes = preguntaDAO.buscarPorFactor(factorId);
+        Set<Pregunta> preguntasExistentes = preguntaDAO.buscarPorFactor(factorId);
 
         // 4. Comprobar si existen duplicados.
         MotivoFalloPregunta motivo = validarDuplicados(datos, preguntasExistentes);
@@ -540,7 +534,7 @@ public class GestorPregunta {
 
         int factorId = Math.toIntExact(pregunta.getFactor().getId());
 
-        List<Pregunta> preguntasExistentes = preguntaDAO.buscarPorFactor(factorId);
+        Set<Pregunta> preguntasExistentes = preguntaDAO.buscarPorFactor(factorId);
 
         // 7. Comprobar que no existan duplicados.
 
@@ -564,8 +558,9 @@ public class GestorPregunta {
 
             throw new ReglaNegocioException(
                     motivo.name(),
-                    mensaje
-            );
+                    mensaje);
+
+        }
 
         // 8. Reemplazar las opciones de pregunta.
 
@@ -582,10 +577,7 @@ public class GestorPregunta {
         pregunta.setNombre(datos.nombre().trim());
         pregunta.setEnunciado(datos.enunciado().trim());
 
-        pregunta.setDescripcion(
-                datos.descripcion() == null
-                        ? null
-                        : datos.descripcion().trim());
+        pregunta.setDescripcion(datos.descripcion() == null ? null : datos.descripcion().trim());
 
         // 10. Guardar los cambios.
 
@@ -816,7 +808,7 @@ public class GestorPregunta {
     private MotivoFalloPregunta validarDuplicadosModificacion(
             Pregunta preguntaActual,
             PreguntaModificacionDTO datos,
-            List<Pregunta> preguntasExistentes) {
+            Set<Pregunta> preguntasExistentes) {
 
         if (preguntaActual == null || datos == null) {
             throw new ValidacionNegocioException(
