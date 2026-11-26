@@ -7,7 +7,7 @@ import org.hibernate.annotations.SQLDelete;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "candidato")
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_candidato_documento", columnNames = { "tipo_doc", "nro_doc" }))
 @SQLDelete(sql = "UPDATE candidato SET eliminado = true WHERE nro_candidato = ?")
 @Data
 @NoArgsConstructor
@@ -15,8 +15,8 @@ import java.time.LocalDate;
 @Builder
 public class Candidato {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "nro_candidato")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "candidato_seq")
+    @SequenceGenerator(name = "candidato_seq", sequenceName = "candidato_seq", allocationSize = 50)
     private Long nroCandidato;
 
     @Column(nullable = false, length = 100)
