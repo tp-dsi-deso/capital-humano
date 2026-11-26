@@ -1,3 +1,15 @@
+import com.sorbeterebanado.capital_humano.domain.MotivoFalloPregunta;
+
+import com.sorbeterebanado.capital_humano.dto.PreguntaAltaDTO;
+import com.sorbeterebanado.capital_humano.dto.OpcionPonderadaDTO;
+
+import com.sorbeterebanado.capital_humano.exception.ValidacionNegocioException;
+
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
+
 import com.sorbeterebanado.capital_humano.domain.Opcion;
 
 import com.sorbeterebanado.capital_humano.dto.PreguntaDetalleDTO;
@@ -242,6 +254,151 @@ public class GestorPregunta {
                 editable,
                 opcionesDTO
         );
+    }
+    
+    //Validar datos para el alta de una pregunta
+
+    private void validarDatosAlta(PreguntaAltaDTO datos) {
+
+        List<String> errores = new ArrayList<>();
+
+        if (datos == null) {
+            throw new ValidacionNegocioException(
+                    "Los datos de la pregunta son obligatorios."
+            );
+        }
+
+        if (datos.factorId() == null || datos.factorId() <= 0) {
+            errores.add("Debe seleccionar un factor valido.");
+        }
+
+        if (datos.nombre() == null || datos.nombre().isBlank()) {
+            errores.add("El nombre de la pregunta es obligatorio.");
+        }
+
+        if (datos.enunciado() == null || datos.enunciado().isBlank()) {
+            errores.add("El enunciado de la pregunta es obligatorio.");
+        }
+
+        if (datos.opciones() == null || datos.opciones().size() < 2) {
+            errores.add("La pregunta debe tener al menos dos opciones.");
+        } else {
+
+            Set<Integer> ordenes = new HashSet<>();
+            int totalPonderaciones = 0;
+            boolean ponderacionesValidas = true;
+
+            for (OpcionPonderadaDTO opcion : datos.opciones()) {
+
+                if (opcion == null) {
+                    errores.add("Existe una opcion sin datos.");
+                    ponderacionesValidas = false;
+                    continue;
+                }
+
+                if (opcion.orden() == null || opcion.orden() < 1) {
+                    errores.add("El orden de las opciones debe ser mayor a cero.");
+                } else if (!ordenes.add(opcion.orden())) {
+                    errores.add("No puede haber dos opciones con el mismo orden.");
+                }
+
+                if (opcion.descripcion() == null ||
+                        opcion.descripcion().isBlank()) {
+                    errores.add("Todas las opciones deben tener una descripcion.");
+                }
+
+                if (opcion.ponderacion() == null) {
+
+                    errores.add("Todas las opciones deben tener una ponderacion.");
+                    ponderacionesValidas = false;
+
+                } else if (opcion.ponderacion() < 0 ||
+                        opcion.ponderacion() > 10) {
+
+                    errores.add("Las ponderaciones deben estar entre 0 y 10.");
+                    ponderacionesValidas = false;
+
+                } else {
+                    totalPonderaciones += opcion.ponderacion();
+                }
+            }
+
+            if (ponderacionesValidas && totalPonderaciones != 10) {
+                errores.add("La suma de las ponderaciones debe ser exactamente 10.");
+            }
+        }
+
+        if (!errores.isEmpty()) {
+            throw new ValidacionNegocioException(
+                    "Los datos de la pregunta no son validos.",
+                    errores
+            );
+        }
+    }
+
+    // Validar preguntas duplicadas dentro de un factor
+
+    private MotivoFalloPregunta validarDuplicados(
+            PreguntaAltaDTO pregunta,
+            List<Pregunta> preguntasExistentes) {
+
+        if (preguntasExistentes == null || pregunta == null) {
+            return null;
+        }
+
+        boolean nombreDuplicado = false;
+        boolean enunciadoDuplicado = false;
+
+        for (Pregunta existente : preguntasExistentes) {
+
+            if (existente == null || existente.isEliminado()) {
+                continue;
+            }
+
+            if (existente.getFactor() == null ||
+                    !Objects.equals(
+                            existente.getFactor().getId(),
+                            pregunta.factorId())) {
+                continue;
+            }
+
+            if (normalizar(existente.getNombre()).equals(
+                    normalizar(pregunta.nombre()))) {
+
+                nombreDuplicado = true;
+            }
+
+            if (normalizar(existente.getEnunciado()).equals(
+                    normalizar(pregunta.enunciado()))) {
+
+                enunciadoDuplicado = true;
+            }
+        }
+
+        if (nombreDuplicado && enunciadoDuplicado) {
+            return MotivoFalloPregunta.NOMBRE_Y_ENUNCIADO_DUPLICADOS;
+        }
+
+        if (nombreDuplicado) {
+            return MotivoFalloPregunta.NOMBRE_DUPLICADO;
+        }
+
+        if (enunciadoDuplicado) {
+            return MotivoFalloPregunta.ENUNCIADO_DUPLICADO;
+        }
+
+        return null;
+    }
+
+    // Normaliza los textos para comparar nombres y enunciados
+
+    private String normalizar(String texto) {
+
+        if (texto == null) {
+            return "";
+        }
+
+        return texto.trim().toLowerCase(Locale.ROOT);
     }
 
 }
