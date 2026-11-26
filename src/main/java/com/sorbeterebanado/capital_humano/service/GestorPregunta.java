@@ -707,23 +707,12 @@ public class GestorPregunta {
 
         if (datos.nombre() == null || datos.nombre().isBlank()) {
             errores.add("El nombre de la pregunta es obligatorio.");
-        } else if (datos.nombre().length() > 150) {
-            errores.add("El nombre de la pregunta no puede superar los 150 caracteres.");
         }
 
         // Validar enunciado.
 
         if (datos.enunciado() == null || datos.enunciado().isBlank()) {
             errores.add("El enunciado de la pregunta es obligatorio.");
-        } else if (datos.enunciado().length() > 1000) {
-            errores.add("El enunciado no puede superar los 1000 caracteres.");
-        }
-
-        // Validar descripcion.
-
-        if (datos.descripcion() != null &&
-                datos.descripcion().length() > 1000) {
-            errores.add("La descripcion no puede superar los 1000 caracteres.");
         }
 
         // Validar opciones.
@@ -762,16 +751,11 @@ public class GestorPregunta {
 
                 // Validar descripcion de la opcion.
 
-                if (opcion.descripcion() == null ||
-                        opcion.descripcion().isBlank()) {
-
+                if (opcion.descripcion() == null || opcion.descripcion().isBlank()) {
+                
                     errores.add("Todas las opciones deben tener una descripcion.");
-
-                } else if (opcion.descripcion().length() > 300) {
-
-                    errores.add("La descripcion de una opcion no puede superar los 300 caracteres.");
                 }
-
+                
                 // Validar ponderacion.
 
                 if (opcion.ponderacion() == null) {
