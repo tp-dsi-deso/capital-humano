@@ -1,24 +1,3 @@
-import com.sorbeterebanado.capital_humano.domain.MotivoFalloPregunta;
-
-import com.sorbeterebanado.capital_humano.dto.PreguntaAltaDTO;
-import com.sorbeterebanado.capital_humano.dto.OpcionPonderadaDTO;
-
-import com.sorbeterebanado.capital_humano.exception.ValidacionNegocioException;
-
-import java.util.HashSet;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.Set;
-
-import com.sorbeterebanado.capital_humano.domain.Opcion;
-
-import com.sorbeterebanado.capital_humano.dto.PreguntaDetalleDTO;
-import com.sorbeterebanado.capital_humano.dto.OpcionPonderadaDTO;
-
-import com.sorbeterebanado.capital_humano.exception.RecursoNoEncontradoException;
-import com.sorbeterebanado.capital_humano.exception.ValidacionNegocioException;
-
-import java.util.Comparator;
 
 package com.sorbeterebanado.capital_humano.service;
 
@@ -28,18 +7,33 @@ import com.sorbeterebanado.capital_humano.dao.AuditoriaDAO;
 
 import com.sorbeterebanado.capital_humano.domain.Pregunta;
 import com.sorbeterebanado.capital_humano.domain.Factor;
+import com.sorbeterebanado.capital_humano.domain.Opcion;
 import com.sorbeterebanado.capital_humano.domain.BloquePreguntas;
 import com.sorbeterebanado.capital_humano.domain.Cuestionario;
 import com.sorbeterebanado.capital_humano.domain.EstadoCuestionario;
 import com.sorbeterebanado.capital_humano.domain.EstadoUsoPregunta;
+import com.sorbeterebanado.capital_humano.domain.MotivoFalloPregunta;
 
 import com.sorbeterebanado.capital_humano.dto.PreguntaBusquedaDTO;
+import com.sorbeterebanado.capital_humano.dto.PreguntaDetalleDTO;
+import com.sorbeterebanado.capital_humano.dto.PreguntaAltaDTO;
+import com.sorbeterebanado.capital_humano.dto.OpcionPonderadaDTO;
+import com.sorbeterebanado.capital_humano.dto.ResultadoCreacionPreguntaDTO;
+
+import com.sorbeterebanado.capital_humano.exception.ValidacionNegocioException;
+import com.sorbeterebanado.capital_humano.exception.RecursoNoEncontradoException;
+import com.sorbeterebanado.capital_humano.exception.ReglaNegocioException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Comparator;
 
 @Service
 public class GestorPregunta {
@@ -399,6 +393,87 @@ public class GestorPregunta {
         }
 
         return texto.trim().toLowerCase(Locale.ROOT);
+    }
+    
+    // CU021 - Registrar una pregunta
+
+    @Transactional
+    public ResultadoCreacionPreguntaDTO registrar(
+            PreguntaAltaDTO datos,
+            String usuarioIdLdap) {
+
+        // 1. Validar los datos recibidos.
+        validarDatosAlta(datos);
+
+        // 2. Buscar el factor seleccionado.
+        int factorId = Math.toIntExact(datos.factorId());
+
+        Factor factor = factorDAO.buscarPorId(factorId);
+
+        if (factor == null || factor.isEliminado()) {
+            throw new RecursoNoEncontradoException(
+                    "No se encontro el factor seleccionado."
+            );
+        }
+
+        // 3. Buscar las preguntas existentes del factor.
+        List<Pregunta> preguntasExistentes =
+                preguntaDAO.buscarPorFactor(factorId);
+
+        // 4. Comprobar si existen duplicados.
+        MotivoFalloPregunta motivo =
+                validarDuplicados(datos, preguntasExistentes);
+
+        if (motivo != null) {
+            return new ResultadoCreacionPreguntaDTO(
+                    false,
+                    0,
+                    motivo
+            );
+        }
+
+        // 5. Construir la nueva pregunta.
+        Pregunta nuevaPregunta = Pregunta.builder()
+                .nombre(datos.nombre().trim())
+                .enunciado(datos.enunciado().trim())
+                .descripcion(datos.descripcion())
+                .factor(factor)
+                .build();
+
+        // 6. Agregar las opciones a la pregunta.
+        for (OpcionPonderadaDTO opcion : datos.opciones()) {
+
+            nuevaPregunta.agregarOpcion(
+                    opcion.orden(),
+                    opcion.descripcion().trim(),
+                    opcion.ponderacion()
+            );
+        }
+
+        // 7. Guardar la pregunta.
+        boolean insertada = preguntaDAO.insertar(nuevaPregunta);
+
+        if (!insertada) {
+            throw new ReglaNegocioException(
+                    "ERROR_ALTA_PREGUNTA",
+                    "No se pudo registrar la pregunta."
+            );
+        }
+
+        // 8. Comprobar que se haya generado el identificador.
+        if (nuevaPregunta.getId() == null) {
+            throw new ReglaNegocioException(
+                    "ERROR_ID_PREGUNTA",
+                    "No se pudo obtener el codigo generado."
+            );
+        }
+
+        // 9. Devolver el resultado del alta.
+        return new ResultadoCreacionPreguntaDTO(
+                true,
+                Math.toIntExact(nuevaPregunta.getId()),
+                null
+        );
     }
 
 }
