@@ -11,7 +11,6 @@ import java.util.List;
  * Función o perfil laboral solicitado por una empresa que define el puntaje
  * mínimo requerido por competencia para los candidatos evaluados.
  */
-
 @Entity
 @SQLDelete(sql = "UPDATE puesto SET eliminado = true WHERE id = ?")
 @Data
@@ -44,4 +43,32 @@ public class Puesto {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<PuestoCompetencia> competencias = new ArrayList<>();
+
+    /**
+     * Devuelve las competencias requeridas por el puesto que no cumplen las
+     * condiciones mínimas para ser evaluadas.
+     */
+    public List<Competencia> obtenerCompetenciasNoEvaluables() {
+        if (this.competencias == null) {
+            return List.of();
+        }
+        return this.competencias.stream()
+                .map(PuestoCompetencia::getCompetencia)
+                .filter(c -> c != null && !c.tieneFactoresValidos())
+                .toList();
+    }
+
+    /**
+     * Indica si el puesto está activo, tiene al menos una competencia requerida
+     * y todas ellas son evaluables.
+     */
+    public boolean esEvaluable() {
+        if (this.eliminado || this.competencias == null || this.competencias.isEmpty()) {
+            return false;
+        }
+        return this.competencias.stream()
+                .allMatch(pc -> pc != null
+                        && pc.getCompetencia() != null
+                        && pc.getCompetencia().tieneFactoresValidos());
+    }
 }
