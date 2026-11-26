@@ -2,11 +2,19 @@ package com.sorbeterebanado.capital_humano.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import org.hibernate.annotations.SQLDelete;
 
+/**
+ * Ítem de evaluación cerrado de opción de selección única asociado a un factor
+ * de competencia.
+ */
+
 @Entity
-@Table(name = "pregunta")
-@SQLDelete(sql = "UPDATE pregunta SET eliminada = true WHERE id = ?")
+@SQLDelete(sql = "UPDATE pregunta SET eliminado = true WHERE id = ?")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -19,15 +27,15 @@ public class Pregunta {
     @Column(nullable = false, length = 150)
     private String nombre;
 
-    @Column(name = "texto_pregunta", nullable = false, length = 1000)
-    private String textoPregunta;
+    @Column(nullable = false, length = 1000)
+    private String enunciado;
 
     @Column(length = 1000)
     private String descripcion;
 
     @Column(nullable = false)
     @Builder.Default
-    private boolean eliminada = false;
+    private boolean eliminado = false;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "factor_id", nullable = false)
@@ -35,9 +43,38 @@ public class Pregunta {
     @EqualsAndHashCode.Exclude
     private Factor factor;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "opcion_respuesta_id", nullable = false)
+    @OneToMany(mappedBy = "pregunta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("ordenVisualizacion ASC")
+    @Builder.Default
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    private OpcionRespuesta opcionRespuesta;
+    private List<Opcion> opciones = new ArrayList<>();
+
+    /**
+     * Crea y asocia una nueva opción a la pregunta manteniendo sincronizada la
+     * relación bidireccional.
+     */
+    @ManyToMany(mappedBy = "preguntas", fetch = FetchType.LAZY)
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<BloquePreguntas> bloques = new ArrayList<>();
+
+    public void agregarOpcion(Integer ordenVisualizacion, String descripcion, Integer ponderacion) {
+        Opcion opcion = Opcion.builder()
+                .ordenVisualizacion(ordenVisualizacion)
+                .descripcion(descripcion)
+                .ponderacion(ponderacion)
+                .pregunta(this)
+                .build();
+        this.opciones.add(opcion);
+    }
+
+    /**
+     * Vacía la colección de opciones manteniendo la misma instancia de lista
+     * para evitar errores de Hibernate con orphanRemoval.
+     */
+    public void limpiarOpciones() {
+        this.opciones.clear();
+    }
 }

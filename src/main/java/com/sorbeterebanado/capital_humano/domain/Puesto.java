@@ -2,12 +2,18 @@ package com.sorbeterebanado.capital_humano.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLDelete;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Función o perfil laboral solicitado por una empresa que define el puntaje
+ * mínimo requerido por competencia para los candidatos evaluados.
+ */
+
 @Entity
-@Table(name = "puesto")
+@SQLDelete(sql = "UPDATE puesto SET eliminado = true WHERE id = ?")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -17,17 +23,18 @@ public class Puesto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 20)
-    private String codigo;
-
     @Column(nullable = false, length = 150)
     private String nombre;
 
     @Column(length = 1000)
     private String descripcion;
 
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean eliminado = false;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "empresa_codigo", nullable = false)
+    @JoinColumn(name = "empresa_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Empresa empresa;

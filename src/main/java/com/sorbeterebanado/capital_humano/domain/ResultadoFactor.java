@@ -5,9 +5,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 
-/**
- * Puntaje calculado de un factor dentro de un {@link ResultadoCompetencia}.
- */
+// Puntaje calculado de un factor dentro de un {@link ResultadoCompetencia}.
 
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(name = "uk_resultado_factor_competencia", columnNames = {"resultado_competencia_id", "factor_id" }))

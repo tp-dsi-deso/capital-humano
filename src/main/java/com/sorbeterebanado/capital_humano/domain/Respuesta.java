@@ -5,6 +5,13 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+/**
+ * Registro de la opción elegida por el candidato para una pregunta del
+ * cuestionario.
+ * Almacena la marca temporal de confirmación y asegura una única respuesta por
+ * pregunta.
+ */
+
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(name = "uk_cuestionario_pregunta_respuesta", columnNames = {"cuestionario_id", "pregunta_id" }))
 @Getter

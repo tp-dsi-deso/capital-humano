@@ -6,6 +6,12 @@ import lombok.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Agrupación secuencial de preguntas presentadas en un paso del cuestionario.
+ * Garantiza el orden determinista del examen y evita retroceder sobre bloques
+ * completados.
+ */
+
 @Entity
 @Getter
 @Setter
@@ -13,6 +19,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class BloquePreguntas {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -37,4 +44,24 @@ public class BloquePreguntas {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<Pregunta> preguntas = new ArrayList<>();
+    
+    public void agregarPregunta(Pregunta pregunta) {
+    
+        if (pregunta == null) {
+            return;
+        }
+    
+        if (!this.preguntas.contains(pregunta)) {
+            this.preguntas.add(pregunta);
+        }
+    
+        if (pregunta.getBloques() == null) {
+            pregunta.setBloques(new ArrayList<>());
+        }
+    
+        if (!pregunta.getBloques().contains(this)) {
+            pregunta.getBloques().add(this);
+        }
+    }
+
 }

@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+//Puntaje obtenido por un cuestionario en una competencia, calculado al finalizar el cuestionario como el promedio de los puntajes de sus factores
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(name = "uk_resultado_competencia_cuestionario", columnNames = {
         "cuestionario_id", "competencia_id" }))
@@ -42,8 +43,9 @@ public class ResultadoCompetencia {
     @EqualsAndHashCode.Exclude
     private List<ResultadoFactor> resultadosFactor = new ArrayList<>();
 
-    public void agregarResultadoFactor(ResultadoFactor resultado) {
-        resultado.setResultadoCompetencia(this);
-        resultadosFactor.add(resultado);
+
+    public void agregarResultadoFactor(ResultadoFactor resultadoFactor) {
+        resultadoFactor.setResultadoCompetencia(this);
+        this.resultadosFactor.add(resultadoFactor);
     }
 }

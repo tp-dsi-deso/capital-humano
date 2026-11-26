@@ -3,8 +3,12 @@ package com.sorbeterebanado.capital_humano.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
+/**
+ * Alternativa de respuesta perteneciente exclusivamente a una pregunta.
+ * Contiene una ponderación numérica y un orden determinista de visualización.
+ */
+
 @Entity
-@Table(name = "opcion")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -14,7 +18,7 @@ public class Opcion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "orden_visualizacion", nullable = false)
+    @Column(nullable = false)
     private Integer ordenVisualizacion;
 
     @Column(nullable = false, length = 300)
@@ -24,8 +28,9 @@ public class Opcion {
     private Integer ponderacion;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "opcion_respuesta_id", nullable = false)
+    @JoinColumn(name = "pregunta_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    private OpcionRespuesta opcionRespuesta;
+    private Pregunta pregunta;
+
 }

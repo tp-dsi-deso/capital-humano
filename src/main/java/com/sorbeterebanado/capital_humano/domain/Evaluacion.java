@@ -7,6 +7,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Proceso de evaluación generado por un consultor para un puesto específico,
+ * que agrupa los cuestionarios individuales asignados a uno o más candidatos.
+ */
 @Entity
 @Getter
 @Setter
@@ -39,4 +43,15 @@ public class Evaluacion {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<Cuestionario> cuestionarios = new ArrayList<>();
+  
+    public Cuestionario agregarCuestionario(Candidato candidato, String claveIngreso) {
+        Cuestionario cuestionario = Cuestionario.builder()
+                .candidato(candidato)
+                .claveIngreso(claveIngreso)
+                .fechaCreacion(this.fechaCreacion)
+                .evaluacion(this)
+                .build();
+        this.cuestionarios.add(cuestionario);
+        return cuestionario;
+    }
 }

@@ -8,12 +8,20 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Sesión de examen asignada a un candidato para un puesto específico.
+ * Gestiona el ciclo de vida del test (ACTIVO, EN_PROCESO, COMPLETO, INCOMPLETO,
+ * SIN_CONTESTAR)
+ * y su acceso seguro mediante clave de ingreso única para cada candidato.
+ */
+
 @Entity
-@Table(name = "cuestionario")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_evaluacion_candidato", columnNames = { "evaluacion_id",
+        "candidato_id" }))
 public class Cuestionario {
 
     @Id
@@ -25,20 +33,24 @@ public class Cuestionario {
     @Builder.Default
     private EstadoCuestionario estado = EstadoCuestionario.ACTIVO;
 
-    @Column(name = "fecha_hora_inicio")
-    private LocalDateTime fechaHoraInicio;
+    @Column(nullable = false, updatable = false)
+    @Builder.Default
+    private LocalDateTime fechaCreacion = LocalDateTime.now();
 
-    @Column(name = "fecha_hora_fin")
-    private LocalDateTime fechaHoraFin;
+    private LocalDateTime fechaPrimerIngreso;
 
-    @Column(name = "clave_ingreso", nullable = false, unique = true, updatable = false, length = 8)
+    private LocalDateTime fechaUltimoIngreso;
+
+    private LocalDateTime fechaHoraFinalizacion;
+
+    @Column(nullable = false, unique = true, updatable = false, length = 8)
     private String claveIngreso;
 
-    @Column(name = "cantidad_accesos", nullable = false)
+    @Column(nullable = false)
     @Builder.Default
-    private int cantidadAccesos = 0;
+    private int cantAccesos = 0;
 
-    @Column(name = "puntaje_obtenido", precision = 8, scale = 2)
+    @Column(precision = 8, scale = 2)
     private BigDecimal puntajeObtenido;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -48,11 +60,17 @@ public class Cuestionario {
     private Candidato candidato;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "puesto_id", nullable = false)
+    @JoinColumn(name = "evaluacion_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    private Puesto puesto;
+    private Evaluacion evaluacion;
 
+    @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("numeroBloque ASC")
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<BloquePreguntas> bloques = new ArrayList<>();
     @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     @ToString.Exclude

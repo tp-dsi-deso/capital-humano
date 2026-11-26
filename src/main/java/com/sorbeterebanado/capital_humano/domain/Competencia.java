@@ -7,9 +7,13 @@ import org.hibernate.annotations.SQLDelete;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Característica requerida por un puesto y evaluada mediante factores
+ * asociados.
+ */
+
 @Entity
-@Table(name = "competencia")
-@SQLDelete(sql = "UPDATE competencia SET eliminada = true WHERE id = ?")
+@SQLDelete(sql = "UPDATE competencia SET eliminado = true WHERE id = ?")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -19,9 +23,6 @@ public class Competencia {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 20)
-    private String codigo;
-
     @Column(nullable = false, length = 150)
     private String nombre;
 
@@ -30,7 +31,7 @@ public class Competencia {
 
     @Column(nullable = false)
     @Builder.Default
-    private boolean eliminada = false;
+    private boolean eliminado = false;
 
     @OneToMany(mappedBy = "competencia", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("nroOrden ASC")
