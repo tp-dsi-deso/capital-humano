@@ -44,4 +44,15 @@ public class Puesto {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<PuestoCompetencia> competencias = new ArrayList<>();
+
+    public PuestoCompetencia agregarCompetencia(Competencia competencia, Integer puntajeMinimo) {
+        var requisito = PuestoCompetencia.builder()
+                .id(new PuestoCompetenciaId(this.id, competencia.getId()))
+                .puesto(this)
+                .competencia(competencia)
+                .puntajeMinimo(puntajeMinimo)
+                .build();
+        competencias.add(requisito);
+        return requisito;
+    }
 }
