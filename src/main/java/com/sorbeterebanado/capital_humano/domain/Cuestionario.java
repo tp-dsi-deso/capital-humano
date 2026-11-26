@@ -75,5 +75,29 @@ public class Cuestionario {
     @Builder.Default
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
+    private List<CuestionarioPregunta> preguntas = new ArrayList<>();
+
+    @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("numeroBloque ASC")
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<BloquePreguntas> bloques = new ArrayList<>();
+    @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Respuesta> respuestas = new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "evaluacion_id", nullable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Evaluacion evaluacion;
+
+    @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<ResultadoCompetencia> resultadosCompetencia = new ArrayList<>();
 }

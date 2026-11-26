@@ -18,7 +18,6 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class Evaluacion {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -28,17 +27,23 @@ public class Evaluacion {
     private LocalDateTime fechaCreacion = LocalDateTime.now();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "puesto_id", nullable = false)
-    private Puesto puesto;
+    @JoinColumn(name = "consultor_id", nullable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Consultor consultor;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "consultor_id", nullable = false)
-    private Consultor consultor;
+    @JoinColumn(name = "puesto_id", nullable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Puesto puesto;
 
     @OneToMany(mappedBy = "evaluacion", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Cuestionario> cuestionarios = new ArrayList<>();
-
+  
     public Cuestionario agregarCuestionario(Candidato candidato, String claveIngreso) {
         Cuestionario cuestionario = Cuestionario.builder()
                 .candidato(candidato)

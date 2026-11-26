@@ -17,12 +17,12 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class ResultadoCompetencia {
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "resultado_competencia_seq")
+    @SequenceGenerator(name = "resultado_competencia_seq", sequenceName = "resultado_competencia_seq", allocationSize = 50)
     private Long id;
 
-    @Column(nullable = false, precision = 5, scale = 2)
+    @Column(nullable = false, precision = 8, scale = 2)
     private BigDecimal puntaje;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -13,17 +13,16 @@ import java.time.LocalDateTime;
  */
 
 @Entity
-@Table(uniqueConstraints = @UniqueConstraint(name = "uk_cuestionario_pregunta_respuesta", columnNames = {
-        "cuestionario_id", "pregunta_id" }))
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_cuestionario_pregunta_respuesta", columnNames = {"cuestionario_id", "pregunta_id" }))
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class Respuesta {
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "respuesta_seq")
+    @SequenceGenerator(name = "respuesta_seq", sequenceName = "respuesta_seq", allocationSize = 50)
     private Long id;
 
     @Column(nullable = false)
