@@ -511,5 +511,83 @@ public class GestorPregunta {
         );
 
     }
+    
+    // Dar de baja una pregunta
+
+    @Transactional
+    public boolean eliminar(int id, String usuarioIdLdap) {
+
+        // 1. Validar los datos recibidos.
+
+        if (id <= 0) {
+            throw new ValidacionNegocioException(
+                    "El codigo de pregunta no es valido."
+            );
+        }
+
+        if (usuarioIdLdap == null || usuarioIdLdap.isBlank()) {
+            throw new ValidacionNegocioException(
+                    "No se pudo identificar al usuario que realiza la baja."
+            );
+        }
+
+        // 2. Buscar la pregunta.
+
+        Pregunta pregunta = preguntaDAO.buscarPorId(id);
+
+        if (pregunta == null || pregunta.isEliminado()) {
+            throw new RecursoNoEncontradoException(
+                    "No se encontro la pregunta solicitada."
+            );
+        }
+
+        // 3. Comprobar que la pregunta pueda eliminarse.
+
+        EstadoUsoPregunta estadoUso = calcularEstadoUso(pregunta);
+
+        if (estadoUso != EstadoUsoPregunta.LIBRE) {
+            throw new ReglaNegocioException(
+                    "PREGUNTA_NO_ELIMINABLE",
+                    "La pregunta esta en uso o posee historial en evaluaciones y no puede eliminarse."
+            );
+        }
+
+        // 4. Realizar la baja logica.
+
+        boolean eliminada = preguntaDAO.borrar(id);
+
+        if (!eliminada) {
+            throw new ReglaNegocioException(
+                    "ERROR_BAJA_PREGUNTA",
+                    "No se pudo eliminar la pregunta."
+            );
+        }
+
+        // 5. Crear el registro de auditoria.
+
+        Auditoria auditoria = Auditoria.builder()
+                .fechaHora(LocalDateTime.now())
+                .usuarioIdLdap(usuarioIdLdap)
+                .operacion(TipoOperacionAuditoria.BAJA)
+                .entidadAfectada(EntidadAuditable.PREGUNTA)
+                .codigoEntidadAfectada(pregunta.getId())
+                .build();
+
+        // 6. Guardar la auditoria.
+
+        boolean auditoriaInsertada = auditoriaDAO.insertar(auditoria);
+
+        if (!auditoriaInsertada) {
+            throw new ReglaNegocioException(
+                    "ERROR_AUDITORIA",
+                    "No se pudo registrar la auditoria de la baja de la pregunta."
+            );
+        }
+
+        // 7. Confirmar la operacion.
+
+        return true;
+    }
+
 
 }
