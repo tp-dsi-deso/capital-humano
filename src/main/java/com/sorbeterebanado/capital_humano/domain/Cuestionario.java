@@ -65,6 +65,12 @@ public class Cuestionario {
     @EqualsAndHashCode.Exclude
     private Evaluacion evaluacion;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "configuracion_id", nullable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private ConfiguracionGeneral configuracion;
+
     @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("numeroBloque ASC")
     @Builder.Default

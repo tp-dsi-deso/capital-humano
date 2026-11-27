@@ -48,7 +48,7 @@ public interface CuestionarioRepository extends JpaRepository<Cuestionario, Long
          */
         @Query("""
                         select c from Cuestionario c
-                        join fetch c.candidato join fetch c.evaluacion e join fetch e.puesto
+                        join fetch c.candidato join fetch c.evaluacion e join fetch e.puesto join fetch c.configuracion
                         left join fetch c.bloques b left join fetch b.preguntas
                         where c.id = :id
                         """)
