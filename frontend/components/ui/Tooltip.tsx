@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export type TooltipVariant = "default" | "warning";
 
@@ -21,12 +22,15 @@ const VARIANT_BG: Record<TooltipVariant, string> = {
 };
 
 const EDGE_MARGIN_PX = 12;
+const GAP_PX = 8;
 
 /**
  * Tooltip estilizado del UI Kit Capital Humano.
- * - Solo monta el nodo del cartel mientras está visible (sin sobrecargar el DOM).
- * - Aplica ancho máximo multilínea y ajusta su posición directamente sobre el DOM
- *   antes del pintado (`useLayoutEffect`) sin re-renders adicionales.
+ * - Se renderiza mediante Portal sobre `document.body` con posicionamiento `fixed`,
+ *   evitando cualquier recorte por contenedores con `overflow-x-auto` u `overflow-hidden`
+ *   (tablas, tarjetas, modales).
+ * - Calcula su posición y el desplazamiento de la flecha antes del pintado (`useLayoutEffect`)
+ *   sin salirse del viewport.
  */
 export function Tooltip({
   content,
@@ -42,6 +46,10 @@ export function Tooltip({
   const tooltipRef = useRef<HTMLSpanElement | null>(null);
   const arrowRef = useRef<HTMLSpanElement | null>(null);
 
+  useEffect(() => {
+    if (!enabled) setVisible(false);
+  }, [enabled]);
+
   useLayoutEffect(() => {
     if (!visible) return;
 
@@ -56,51 +64,52 @@ export function Tooltip({
       const tooltipHeight = tooltipEl.offsetHeight;
 
       const triggerCenterX = triggerRect.left + triggerRect.width / 2;
-      const idealLeft = triggerCenterX - tooltipWidth / 2;
-      const idealRight = triggerCenterX + tooltipWidth / 2;
-
-      let shiftX = 0;
-      if (idealLeft < EDGE_MARGIN_PX) {
-        shiftX = EDGE_MARGIN_PX - idealLeft;
-      } else if (idealRight > window.innerWidth - EDGE_MARGIN_PX) {
-        shiftX = window.innerWidth - EDGE_MARGIN_PX - idealRight;
-      }
-
-      const maxArrowOffset = Math.max(0, tooltipWidth / 2 - 12);
-      const arrowOffsetX = Math.max(
-        -maxArrowOffset,
-        Math.min(maxArrowOffset, -shiftX)
+      const minLeft = EDGE_MARGIN_PX;
+      const maxLeft = Math.max(
+        EDGE_MARGIN_PX,
+        window.innerWidth - EDGE_MARGIN_PX - tooltipWidth
+      );
+      const finalLeft = Math.max(
+        minLeft,
+        Math.min(maxLeft, triggerCenterX - tooltipWidth / 2)
       );
 
       let placement: "top" | "bottom" = position;
       if (
         position === "top" &&
-        triggerRect.top - tooltipHeight - 10 < EDGE_MARGIN_PX
+        triggerRect.top - tooltipHeight - GAP_PX < EDGE_MARGIN_PX
       ) {
         placement = "bottom";
       } else if (
         position === "bottom" &&
-        triggerRect.bottom + tooltipHeight + 10 >
+        triggerRect.bottom + tooltipHeight + GAP_PX >
           window.innerHeight - EDGE_MARGIN_PX
       ) {
         placement = "top";
       }
 
-      tooltipEl.style.left = `calc(50% + ${shiftX}px)`;
-      arrowEl.style.left = `calc(50% + ${arrowOffsetX}px)`;
+      const finalTop =
+        placement === "top"
+          ? Math.max(EDGE_MARGIN_PX, triggerRect.top - tooltipHeight - GAP_PX)
+          : Math.min(
+              window.innerHeight - EDGE_MARGIN_PX - tooltipHeight,
+              triggerRect.bottom + GAP_PX
+            );
+
+      const rawArrowLeft = triggerCenterX - finalLeft;
+      const arrowLeft = Math.max(
+        10,
+        Math.min(Math.max(10, tooltipWidth - 10), rawArrowLeft)
+      );
+
+      tooltipEl.style.left = `${finalLeft}px`;
+      tooltipEl.style.top = `${finalTop}px`;
+      arrowEl.style.left = `${arrowLeft}px`;
 
       if (placement === "top") {
-        tooltipEl.style.top = "";
-        tooltipEl.style.bottom = "100%";
-        tooltipEl.style.marginTop = "";
-        tooltipEl.style.marginBottom = "8px";
         arrowEl.style.top = "";
         arrowEl.style.bottom = "-4px";
       } else {
-        tooltipEl.style.bottom = "";
-        tooltipEl.style.top = "100%";
-        tooltipEl.style.marginBottom = "";
-        tooltipEl.style.marginTop = "8px";
         arrowEl.style.bottom = "";
         arrowEl.style.top = "-4px";
       }
@@ -108,8 +117,10 @@ export function Tooltip({
 
     updatePosition();
     window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
     return () => {
       window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
     };
   }, [visible, content, position]);
 
@@ -120,36 +131,42 @@ export function Tooltip({
   const bgClass = VARIANT_BG[variant];
 
   return (
-    <span
-      ref={triggerRef}
-      className={`relative inline-flex ${className}`}
-      onMouseEnter={() => setVisible(true)}
-      onMouseLeave={() => setVisible(false)}
-      onFocus={() => setVisible(true)}
-      onBlur={() => setVisible(false)}
-    >
-      {children}
+    <>
+      <span
+        ref={triggerRef}
+        className={`relative inline-flex ${className}`}
+        onMouseEnter={() => setVisible(true)}
+        onMouseLeave={() => setVisible(false)}
+        onFocus={() => setVisible(true)}
+        onBlur={() => setVisible(false)}
+      >
+        {children}
+      </span>
 
-      {visible && (
-        <span
-          ref={tooltipRef}
-          role="tooltip"
-          className={[
-            "pointer-events-none absolute -translate-x-1/2 z-50 w-max max-w-[min(240px,calc(100vw-24px))] whitespace-normal break-words text-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium leading-snug text-white shadow-lg animate-tooltip-in",
-            bgClass,
-          ].join(" ")}
-        >
-          {content}
+      {visible &&
+        typeof document !== "undefined" &&
+        createPortal(
           <span
-            ref={arrowRef}
-            aria-hidden="true"
+            ref={tooltipRef}
+            role="tooltip"
+            style={{ left: -9999, top: -9999 }}
             className={[
-              "absolute -translate-x-1/2 h-2 w-2 rotate-45",
+              "pointer-events-none fixed z-[70] w-max max-w-[min(250px,calc(100vw-24px))] whitespace-normal break-words text-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium leading-snug text-white shadow-lg animate-tooltip-in",
               bgClass,
             ].join(" ")}
-          />
-        </span>
-      )}
-    </span>
+          >
+            {content}
+            <span
+              ref={arrowRef}
+              aria-hidden="true"
+              className={[
+                "absolute -translate-x-1/2 h-2 w-2 rotate-45",
+                bgClass,
+              ].join(" ")}
+            />
+          </span>,
+          document.body
+        )}
+    </>
   );
 }

@@ -98,6 +98,94 @@ body {
   background-size: 124px 124px;
 }
 
+/* Fondos geométricos — Portal del Candidato (CU 026): micro-grilla arquitectónica por estado */
+.bg-cuestionario-neutral {
+  background-color: #FAFAFC;
+  background-image:
+    linear-gradient(to right, rgba(37, 46, 78, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 46, 78, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 12% 18%, rgba(37, 46, 78, 0.055) 0, transparent 42%),
+    radial-gradient(circle at 88% 72%, rgba(37, 46, 78, 0.045) 0, transparent 38%);
+  background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%;
+}
+
+.bg-cuestionario-success {
+  background-color: #FAFDFB;
+  background-image:
+    linear-gradient(to right, rgba(61, 105, 83, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(61, 105, 83, 0.065) 1px, transparent 1px),
+    radial-gradient(circle at 12% 20%, rgba(61, 105, 83, 0.07) 0, transparent 44%),
+    radial-gradient(circle at 88% 76%, rgba(61, 105, 83, 0.06) 0, transparent 40%);
+  background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%;
+}
+
+.bg-cuestionario-error {
+  background-color: #FDFBFB;
+  background-image:
+    linear-gradient(to right, rgba(159, 67, 67, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(159, 67, 67, 0.07) 1px, transparent 1px),
+    radial-gradient(circle at 12% 20%, rgba(159, 67, 67, 0.075) 0, transparent 44%),
+    radial-gradient(circle at 88% 76%, rgba(159, 67, 67, 0.065) 0, transparent 40%);
+  background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%;
+}
+
+/* Micro-animaciones sobrias para confirmación de finalización */
+@keyframes ch-check-draw {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ch-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ch-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-check-draw {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 0;
+  animation: ch-check-draw 520ms cubic-bezier(0.22, 1, 0.36, 1) 140ms backwards;
+}
+
+.animate-badge-pop {
+  animation: ch-badge-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-stagger-in {
+  animation: ch-stagger-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-check-draw,
+  .animate-badge-pop,
+  .animate-stagger-in,
+  .animate-view-enter,
+  .animate-step-forward,
+  .animate-step-backward {
+    animation: none !important;
+  }
+}
+
 /* Transiciones sutiles entre pasos (CU 025) */
 @keyframes ch-step-forward {
   from {

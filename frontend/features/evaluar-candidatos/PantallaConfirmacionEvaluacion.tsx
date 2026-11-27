@@ -369,8 +369,13 @@ export function PantallaConfirmacionEvaluacion({
                     <td className="py-2.5 px-2 tabular-nums text-[var(--texto-secundario)]">
                       {q.candidato.tipoDocumento} {q.candidato.nroDocumento}
                     </td>
-                    <td className="py-2.5 pl-2 text-right font-mono font-bold tracking-wider text-[var(--brand-primario-fuerte)]">
-                      {q.claveIngreso}
+                    <td className="py-2.5 pl-2 text-right">
+                      <div className="font-mono font-bold tracking-wider text-[var(--brand-primario-fuerte)]">
+                        {q.claveIngreso}
+                      </div>
+                      <div className="text-[11.5px] text-[var(--texto-secundario)] tabular-nums">
+                        Cuestionario #{q.id}
+                      </div>
                     </td>
                   </tr>
                 ))}
