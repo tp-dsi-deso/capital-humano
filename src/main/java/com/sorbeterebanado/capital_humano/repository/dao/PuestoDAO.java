@@ -5,6 +5,7 @@ import com.sorbeterebanado.capital_humano.repository.PuestoRepository;
 import com.sorbeterebanado.capital_humano.repository.projection.DisponibilidadFactor;
 import com.sorbeterebanado.capital_humano.repository.spec.PuestoSpecs;
 import com.sorbeterebanado.capital_humano.repository.util.Texto;
+import com.sorbeterebanado.capital_humano.domain.Factor;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class PuestoDAO {
     /** Mínimo de preguntas activas que exige un factor para ser evaluable. */
-    public static final int MIN_PREGUNTAS_ACTIVAS_POR_FACTOR = 2;
+    public static final int MIN_PREGUNTAS_ACTIVAS_POR_FACTOR = Factor.MINIMO_PREGUNTAS_EVALUACION;;
 
     private final PuestoRepository repository;
 
@@ -34,8 +35,10 @@ public class PuestoDAO {
     /**
      * Inserta un puesto nuevo.
      *
-     * @param puesto entidad nueva, con {@code id} en {@code null}; se persiste junto con lo que la entidad mapee en cascada.
-     * @return {@code true} si se insertó; {@code false} si el argumento es {@code null} o ya tiene id.
+     * @param puesto entidad nueva, con {@code id} en {@code null}; se persiste
+     *               junto con lo que la entidad mapee en cascada.
+     * @return {@code true} si se insertó; {@code false} si el argumento es
+     *         {@code null} o ya tiene id.
      */
     @Transactional
     public boolean insertar(Puesto puesto) {
@@ -65,7 +68,8 @@ public class PuestoDAO {
      * Realiza borrado lógico.
      *
      * @param id id del registro.
-     * @return {@code true} si se dio de baja; {@code false} si no existía o ya estaba eliminado.
+     * @return {@code true} si se dio de baja; {@code false} si no existía o ya
+     *         estaba eliminado.
      */
     @Transactional
     public boolean borrar(long id) {
@@ -76,14 +80,17 @@ public class PuestoDAO {
      * Busca un registro activo por id.
      *
      * @param id id del registro.
-     * @return la entidad con su empresa y sus requisitos (competencia y puntaje mínimo) ya cargados, para usarla fuera de la transacción, o {@code null} si no existe o está eliminada.
+     * @return la entidad con su empresa y sus requisitos (competencia y puntaje
+     *         mínimo) ya cargados, para usarla fuera de la transacción, o
+     *         {@code null} si no existe o está eliminada.
      */
     public Puesto buscarPorId(long id) {
         return repository.buscarActivoConRequisitos(id).orElse(null);
     }
 
     /**
-     * Busca todos los puestos activos, listándolos con su empresa cargada, ordenados por nombre.
+     * Busca todos los puestos activos, listándolos con su empresa cargada,
+     * ordenados por nombre.
      *
      * @return puestos activos, en orden.
      */
@@ -92,9 +99,11 @@ public class PuestoDAO {
     }
 
     /**
-     * Busca puestos activos cuyo nombre contiene el texto, sin distinguir mayúsculas.
+     * Busca puestos activos cuyo nombre contiene el texto, sin distinguir
+     * mayúsculas.
      *
-     * @param nombre texto a buscar; {@code null} o vacío devuelve todos los activos.
+     * @param nombre texto a buscar; {@code null} o vacío devuelve todos los
+     *               activos.
      * @return puestos que coinciden, con empresa cargada, ordenados por nombre.
      */
     public Set<Puesto> buscarPorNombre(String nombre) {
@@ -109,14 +118,16 @@ public class PuestoDAO {
      * @param codigo  id del puesto.
      * @param nombre  texto contenido en el nombre del puesto.
      * @param empresa texto contenido en el nombre de la empresa.
-     * @return puestos que cumplen todos los filtros informados, ordenados por nombre de puesto y empresa.
+     * @return puestos que cumplen todos los filtros informados, ordenados por
+     *         nombre de puesto y empresa.
      */
     public Set<Puesto> buscarPuestos(Long codigo, String nombre, String empresa) {
         return new LinkedHashSet<>(repository.findAll(PuestoSpecs.filtros(codigo, nombre, empresa)));
     }
 
     /**
-     * Verifica si ya existe un puesto activo con ese nombre exacto (sin distinguir mayúsculas) en la empresa.
+     * Verifica si ya existe un puesto activo con ese nombre exacto (sin distinguir
+     * mayúsculas) en la empresa.
      *
      * @param nombre    nombre del puesto (se ignoran espacios en los extremos).
      * @param empresaId id de la empresa.
@@ -127,7 +138,8 @@ public class PuestoDAO {
     }
 
     /**
-     * Igual que {@link #existePuestoActivo(String, long)} pero ignora el puesto que se está modificando.
+     * Igual que {@link #existePuestoActivo(String, long)} pero ignora el puesto que
+     * se está modificando.
      *
      * @param nombre    nombre del puesto.
      * @param empresaId id de la empresa.
@@ -141,18 +153,21 @@ public class PuestoDAO {
 
     /**
      * Detalle del puesto para evaluar: por cada competencia requerida activa,
-     * sus factores activos, el puntaje mínimo y la cantidad de preguntas activas de cada
+     * sus factores activos, el puntaje mínimo y la cantidad de preguntas activas de
+     * cada
      * factor.
      *
      * @param puestoId id del puesto.
-     * @return filas ordenadas por competencia y número de orden del factor; vacío si el puesto no tiene requisitos.
+     * @return filas ordenadas por competencia y número de orden del factor; vacío
+     *         si el puesto no tiene requisitos.
      */
     public List<DisponibilidadFactor> buscarDisponibilidadPreguntas(long puestoId) {
         return repository.buscarDisponibilidadPreguntas(puestoId);
     }
 
     /**
-     * Busca puestos activos evaluables con el mínimo estándar de {@value #MIN_PREGUNTAS_ACTIVAS_POR_FACTOR}
+     * Busca puestos activos evaluables con el mínimo estándar de
+     * {@value #MIN_PREGUNTAS_ACTIVAS_POR_FACTOR}
      * preguntas activas por factor.
      *
      * @return puestos evaluables, con empresa cargada.
@@ -163,7 +178,8 @@ public class PuestoDAO {
     }
 
     /**
-     * Busca puestos activos evaluables, cuyas competencias requeridas están activas y tienen
+     * Busca puestos activos evaluables, cuyas competencias requeridas están activas
+     * y tienen
      * al menos un factor activo con {@code minPreguntas} o más preguntas activas.
      *
      * @param minPreguntas mínimo de preguntas activas que debe tener un factor.
