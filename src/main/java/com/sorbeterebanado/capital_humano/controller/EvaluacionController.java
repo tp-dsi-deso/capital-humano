@@ -1,0 +1,64 @@
+package com.sorbeterebanado.capital_humano.controller;
+
+import com.sorbeterebanado.capital_humano.dto.CandidatoBusquedaDTO;
+import com.sorbeterebanado.capital_humano.dto.EstadoDisponibilidadCandidato;
+import com.sorbeterebanado.capital_humano.dto.EvaluacionAltaDTO;
+import com.sorbeterebanado.capital_humano.dto.EvaluacionGeneradaDTO;
+import com.sorbeterebanado.capital_humano.dto.PuestoBusquedaDTO;
+import com.sorbeterebanado.capital_humano.dto.PuestoDetalleDTO;
+import com.sorbeterebanado.capital_humano.service.GestorEvaluacionCandidato;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Set;
+
+/**
+ * API REST para gestionar evaluaciones de los candidatos.
+ */
+@RestController
+@RequestMapping("/evaluaciones")
+public class EvaluacionController {
+
+    private final GestorEvaluacionCandidato gestor;
+
+    public EvaluacionController(GestorEvaluacionCandidato gestor) {
+        this.gestor = gestor;
+    }
+
+    @GetMapping("/candidatos")
+    public ResponseEntity<List<CandidatoBusquedaDTO>> buscarCandidatos(
+            @RequestParam(required = false) String apellido,
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) Long nroCandidato,
+            @RequestParam(required = false) Set<EstadoDisponibilidadCandidato> estados) {
+        return ResponseEntity.ok(gestor.buscarCandidatos(apellido, nombre, nroCandidato, estados));
+    }
+
+    @GetMapping("/puestos")
+    public ResponseEntity<List<PuestoBusquedaDTO>> buscarPuestos() {
+        return ResponseEntity.ok(gestor.buscarPuestos());
+    }
+
+    @GetMapping("/puestos/{puestoId}")
+    public ResponseEntity<PuestoDetalleDTO> obtenerDetallePuesto(@PathVariable Long puestoId) {
+        return ResponseEntity.ok(gestor.obtenerDetallePuesto(puestoId));
+    }
+
+    @PostMapping
+    public ResponseEntity<EvaluacionGeneradaDTO> generarEvaluacion(
+            @Valid @RequestBody EvaluacionAltaDTO datos,
+            @RequestHeader(value = "X-Usuario-Ldap", required = false) String usuarioIdLdap) {
+        EvaluacionGeneradaDTO generada = gestor.generarEvaluacion(datos, usuarioIdLdap);
+        return ResponseEntity.status(HttpStatus.CREATED).body(generada);
+    }
+}

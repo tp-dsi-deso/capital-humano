@@ -1,17 +1,45 @@
 package com.sorbeterebanado.capital_humano.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import java.util.List;
 
 /**
- * Traduce las excepciones de negocio a respuestas HTTP: 404 para recursos
- * inexistentes, 409 para reglas de negocio violadas y 400 para datos
- * inválidos.
+ * Traduce las excepciones de negocio y de entrada a respuestas HTTP en formato
+ * ProblemDetail: 400 para datos inválidos, 404 para recursos inexistentes,
+ * 409 para reglas de negocio violadas y 500 para errores internos inesperados.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail manejarBeanValidation(MethodArgumentNotValidException ex) {
+        List<String> errores = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getDefaultMessage() != null ? error.getDefaultMessage() : error.getField())
+                .toList();
+        String detalle = errores.isEmpty() ? "Los datos enviados son inválidos." : errores.getFirst();
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalle);
+        problema.setProperty("errores", errores);
+        return problema;
+    }
+
+    @ExceptionHandler({ HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class })
+    public ProblemDetail manejarFormatoInvalido(Exception ex) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "El formato de los datos enviados no es válido.");
+    }
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ProblemDetail manejarNoEncontrado(RecursoNoEncontradoException ex) {
@@ -31,5 +59,16 @@ public class GlobalExceptionHandler {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problema.setProperty("errores", ex.getErrores());
         return problema;
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail manejarErrorInesperado(Exception ex) {
+        if (ex instanceof ErrorResponse errorResponse) {
+            return errorResponse.getBody();
+        }
+        log.error("Error interno no controlado", ex);
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Ocurrió un error interno inesperado. Intente nuevamente.");
     }
 }

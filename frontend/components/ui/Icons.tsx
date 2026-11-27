@@ -1,0 +1,674 @@
+import React from "react";
+
+export interface IconProps extends React.SVGProps<SVGSVGElement> {
+  size?: number;
+}
+
+/**
+ * Logo oficial de Capital Humano.
+ * Mantiene los colores fijos de marca (no utiliza currentColor).
+ */
+export function LogoCapitalHumano({
+  size = 32,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <img
+      src="/logo-capital-humano.svg"
+      alt="Logo Capital Humano"
+      width={size}
+      height={size}
+      className={`shrink-0 object-contain ${className}`}
+    />
+  );
+}
+
+export function RefreshIcon({ size = 28, className = "", ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 35 35"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M10.2085 14.5838H1.4585V5.83379M1.4585 14.5838L8.22516 8.22546C9.7925 6.65733 11.7315 5.5118 13.8613 4.89575C15.9911 4.2797 18.2423 4.21322 20.4047 4.7025C22.5672 5.19178 24.5705 6.22088 26.2276 7.69377C27.8848 9.16667 29.1418 11.0354 29.8814 13.1255M24.7918 20.4171H33.5418V29.1671M33.5418 20.4171L26.7752 26.7755C25.2078 28.3436 23.2688 29.4891 21.139 30.1052C19.0092 30.7212 16.758 30.7877 14.5956 30.2984C12.4331 29.8091 10.4299 28.78 8.77272 27.3071C7.11556 25.8342 5.85853 23.9656 5.11891 21.8755"
+        stroke="currentColor"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function SortArrowsIcon({
+  size = 16,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 19 19"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M10.2917 12.667L13.4583 15.8337L16.625 12.667M13.4583 15.8337V3.16699M8.70833 6.33366L5.54167 3.16699L2.375 6.33366M5.54167 3.16699V15.8337"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function LockIcon({ size = 16, className = "", ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={Math.round((size * 19) / 17)}
+      viewBox="0 0 17 19"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M4.33333 8.5V5.16667C4.33333 4.0616 4.77232 3.00179 5.55372 2.22039C6.33512 1.43899 7.39493 1 8.5 1C9.60507 1 10.6649 1.43899 11.4463 2.22039C12.2277 3.00179 12.6667 4.0616 12.6667 5.16667V8.5M2.66667 8.5H14.3333C15.2538 8.5 16 9.24619 16 10.1667V16C16 16.9205 15.2538 17.6667 14.3333 17.6667H2.66667C1.74619 17.6667 1 16.9205 1 16V10.1667C1 9.24619 1.74619 8.5 2.66667 8.5Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function CheckCircleSelectedIcon({
+  size = 20,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M18.3334 9.23355V10.0002C18.3324 11.7972 17.7505 13.5458 16.6745 14.9851C15.5986 16.4244 14.0862 17.4773 12.3629 17.9868C10.6396 18.4963 8.7978 18.4351 7.11214 17.8124C5.42648 17.1896 3.98729 16.0386 3.00922 14.5311C2.03114 13.0236 1.56657 11.2403 1.68481 9.44714C1.80305 7.65402 2.49775 5.94715 3.66531 4.58111C4.83288 3.21506 6.41074 2.26303 8.16357 1.867C9.91641 1.47097 11.7503 1.65216 13.3918 2.38355M18.3334 3.33355L10.0001 11.6752L7.50009 9.17521"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function CheckCircleEmptyIcon({
+  size = 20,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M18.3333 10.0003C18.3333 14.6027 14.6023 18.3337 9.99996 18.3337C5.39759 18.3337 1.66663 14.6027 1.66663 10.0003C1.66663 5.39795 5.39759 1.66699 9.99996 1.66699C14.6023 1.66699 18.3333 5.39795 18.3333 10.0003Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function ChevronDownNavIcon({
+  size = 11,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={Math.round((size * 8) / 12)}
+      viewBox="0 0 12 8"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M2 2L5.75 5.75L9.5 2"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function ChevronDownSmallIcon({
+  size = 11,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={Math.round((size * 8) / 12)}
+      viewBox="0 0 12 8"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M5.75 4.40846L10.1583 0.000130177L11.5 1.3418L5.75 7.0918L0 1.3418L1.34167 0.000130177L5.75 4.40846Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon({
+  size = 10,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={Math.round((size * 21) / 13)}
+      viewBox="0 0 13 21"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M7.7637 10.1266L0 2.36287L2.36286 0L12.4894 10.1266L2.36286 20.2532L0 17.8903L7.7637 10.1266Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function ChevronLeftIcon({
+  size = 10,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={Math.round((size * 21) / 13)}
+      viewBox="0 0 13 21"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M4.72574 10.1263L12.4895 17.8901L10.1266 20.2529L0 10.1263L10.1266 0L12.4895 2.36263L4.72574 10.1263Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function ArrowBackIcon({
+  size = 28,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M30 16H2M16 2L2 16L16 30"
+        stroke="currentColor"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function PlusIcon({ size = 12, className = "", ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 12 12"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M5.15 6.85H0.5V5.15H5.15V0.5H6.85V5.15H11.5V6.85H6.85V11.5H5.15V6.85Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function SearchIcon({ size = 18, className = "", ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 18 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M16.6 18L10.3 11.7C9.8 12.1 9.225 12.4167 8.575 12.65C7.925 12.8833 7.23333 13 6.5 13C4.68333 13 3.14583 12.3708 1.8875 11.1125C0.629167 9.85417 0 8.31667 0 6.5C0 4.68333 0.629167 3.14583 1.8875 1.8875C3.14583 0.629167 4.68333 0 6.5 0C8.31667 0 9.85417 0.629167 11.1125 1.8875C12.3708 3.14583 13 4.68333 13 6.5C13 7.23333 12.8833 7.925 12.65 8.575C12.4167 9.225 12.1 9.8 11.7 10.3L18 16.6L16.6 18ZM6.5 11C7.75 11 8.8125 10.5625 9.6875 9.6875C10.5625 8.8125 11 7.75 11 6.5C11 5.25 10.5625 4.1875 9.6875 3.3125C8.8125 2.4375 7.75 2 6.5 2C5.25 2 4.1875 2.4375 3.3125 3.3125C2.4375 4.1875 2 5.25 2 6.5C2 7.75 2.4375 8.8125 3.3125 9.6875C4.1875 10.5625 5.25 11 6.5 11Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function NotificationsIcon({
+  size = 26,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 29 29"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <rect width="29" height="29" rx="10" fill="currentColor" />
+      <path
+        d="M16.5904 25.3753C16.378 25.7415 16.0731 26.0455 15.7062 26.2568C15.3393 26.4682 14.9234 26.5794 14.5 26.5794C14.0766 26.5794 13.6607 26.4682 13.2938 26.2568C12.9269 26.0455 12.622 25.7415 12.4096 25.3753M21.75 9.66699C21.75 7.74417 20.9862 5.90011 19.6265 4.54047C18.2669 3.18083 16.4228 2.41699 14.5 2.41699C12.5772 2.41699 10.7331 3.18083 9.37348 4.54047C8.01384 5.90011 7.25 7.74417 7.25 9.66699C7.25 18.1253 3.625 20.542 3.625 20.542H25.375C25.375 20.542 21.75 18.1253 21.75 9.66699Z"
+        stroke="#FFFFFF"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function UserIcon({ size = 26, className = "", ...props }: IconProps) {
+  return (
+    <svg
+      width={Math.round((size * 31) / 34)}
+      height={size}
+      viewBox="0 0 31 34"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M28.4167 31.75V28.4167C28.4167 26.6486 27.7143 24.9529 26.464 23.7026C25.2138 22.4524 23.5181 21.75 21.75 21.75H8.41667C6.64856 21.75 4.95286 22.4524 3.70262 23.7026C2.45238 24.9529 1.75 26.6486 1.75 28.4167V31.75M21.75 8.41667C21.75 12.0986 18.7652 15.0833 15.0833 15.0833C11.4014 15.0833 8.41667 12.0986 8.41667 8.41667C8.41667 4.73477 11.4014 1.75 15.0833 1.75C18.7652 1.75 21.75 4.73477 21.75 8.41667Z"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function ClearXIcon({ size = 15, className = "", ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M17.5 2L2 17.5M2 2L17.5 17.5"
+        stroke="currentColor"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function CheckIcon({ size = 16, className = "", ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M3.5 10.5L8 15L16.5 5.5"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function InfoBubbleIcon({
+  size = 22,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function AlertCircleIcon({
+  size = 22,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" />
+      <line
+        x1="12"
+        y1="8"
+        x2="12"
+        y2="12"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <circle cx="12" cy="16" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function TriangleExpandIcon({
+  size = 10,
+  expanded = false,
+  className = "",
+  ...props
+}: IconProps & { expanded?: boolean }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 10 10"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`transition-transform duration-150 ${expanded ? "rotate-90" : ""} ${className}`}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M2.5 1.5L7.5 5L2.5 8.5V1.5Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function AlertTriangleIcon({
+  size = 16,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <line
+        x1="12"
+        y1="9"
+        x2="12"
+        y2="13"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <circle cx="12" cy="17" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function EyeIcon({ size = 20, className = "", ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M2.25 12C3.75 7.5 7.5 4.75 12 4.75C16.5 4.75 20.25 7.5 21.75 12C20.25 16.5 16.5 19.25 12 19.25C7.5 19.25 3.75 16.5 2.25 12Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
+export function SpinnerStatusIcon({
+  size = 16,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M10 2V5M10 15V18M2 10H5M15 10H18M4.34 4.34L6.46 6.46M13.54 13.54L15.66 15.66M15.66 4.34L13.54 6.46M6.46 13.54L4.34 15.66"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function EditPencilIcon({
+  size = 17,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M11 4H4C2.89543 4 2 4.89543 2 6V20C2 21.1046 2.89543 22 4 22H18C19.1046 22 20 21.1046 20 20V13"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M18.5 2.5C19.3284 1.67157 20.6716 1.67157 21.5 2.5C22.3284 3.32843 22.3284 4.67157 21.5 5.5L12 15L8 16L9 12L18.5 2.5Z"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function TrashIcon({ size = 20, className = "", ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M3 6H5H21M8 6V4C8 3.46957 8.21071 2.96086 8.58579 2.58579C8.96086 2.21071 9.46957 2 10 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V6M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10 11V17M14 11V17"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function DragGripIcon({
+  size = 16,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <circle cx="5.5" cy="3.5" r="1.35" fill="currentColor" />
+      <circle cx="10.5" cy="3.5" r="1.35" fill="currentColor" />
+      <circle cx="5.5" cy="8" r="1.35" fill="currentColor" />
+      <circle cx="10.5" cy="8" r="1.35" fill="currentColor" />
+      <circle cx="5.5" cy="12.5" r="1.35" fill="currentColor" />
+      <circle cx="10.5" cy="12.5" r="1.35" fill="currentColor" />
+    </svg>
+  );
+}

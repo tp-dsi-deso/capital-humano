@@ -43,13 +43,17 @@ public class Evaluacion {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<Cuestionario> cuestionarios = new ArrayList<>();
-  
-    public Cuestionario agregarCuestionario(Candidato candidato, String claveIngreso) {
+
+    public Cuestionario agregarCuestionario(
+            Candidato candidato,
+            String claveIngreso,
+            ConfiguracionGeneral configuracion) {
         Cuestionario cuestionario = Cuestionario.builder()
                 .candidato(candidato)
                 .claveIngreso(claveIngreso)
                 .fechaCreacion(this.fechaCreacion)
                 .evaluacion(this)
+                .configuracion(configuracion)
                 .build();
         this.cuestionarios.add(cuestionario);
         return cuestionario;

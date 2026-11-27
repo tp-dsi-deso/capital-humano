@@ -133,6 +133,20 @@ public class CuestionarioDAO {
     }
 
     /**
+     * Busca cuestionarios de las evaluaciones y candidatos indicados.
+     *
+     * @param candidatoId id de candidato.
+     * @param evaluacionIds ids de evaluaciones.
+     * @return cuestionarios de las evaluaciones y candidatos.
+     */
+    public Set<Cuestionario> buscarPorCandidatoYEvaluaciones(long candidatoId, Set<Long> evaluacionIds) {
+        if (evaluacionIds == null || evaluacionIds.isEmpty()) {
+            return new LinkedHashSet<>();
+        }
+        return new LinkedHashSet<>(repository.buscarPorCandidatoYEvaluaciones(candidatoId, evaluacionIds));
+    }
+
+    /**
      * Login del candidato: cuestionario con esa clave de ingreso, en
      * estado ACTIVO o EN_PROCESO, de un candidato activo con ese documento.
      *
