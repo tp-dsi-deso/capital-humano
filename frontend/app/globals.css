@@ -91,6 +91,13 @@ body {
   background-size: 28px 28px;
 }
 
+/* Fondo — Gestor de preguntas: signos de interrogación vectoriales sutiles sobre blanco */
+.bg-preguntas-surface {
+  background-color: var(--superficie-primaria);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='124' viewBox='0 0 124 124'%3E%3Cg transform='translate(14 14) scale(1.38) rotate(-14 12 12)'%3E%3Cpath d='M8.5 8.6 C8.5 6.3 10.1 4.8 12.3 4.8 C14.6 4.8 16.2 6.3 16.2 8.4 C16.2 10.3 14.8 11.3 13.5 12.1 C12.5 12.7 12.1 13.4 12.1 14.8' fill='none' stroke='%23252E4E' stroke-opacity='0.09' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12.1' cy='18.3' r='1.08' fill='%23252E4E' fill-opacity='0.09'/%3E%3C/g%3E%3Cg transform='translate(78 78) scale(1.20) rotate(12 12 12)'%3E%3Cpath d='M8.5 8.6 C8.5 6.3 10.1 4.8 12.3 4.8 C14.6 4.8 16.2 6.3 16.2 8.4 C16.2 10.3 14.8 11.3 13.5 12.1 C12.5 12.7 12.1 13.4 12.1 14.8' fill='none' stroke='%23252E4E' stroke-opacity='0.085' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12.1' cy='18.3' r='1.08' fill='%23252E4E' fill-opacity='0.085'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 124px 124px;
+}
+
 /* Transiciones sutiles entre pasos (CU 025) */
 @keyframes ch-step-forward {
   from {

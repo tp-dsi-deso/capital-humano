@@ -157,3 +157,29 @@ export function SelectInput({
     </div>
   );
 }
+
+export interface TextareaProps
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  hasError?: boolean;
+}
+
+export function TextareaInput({
+  hasError = false,
+  className = "",
+  ...props
+}: TextareaProps) {
+  return (
+    <textarea
+      aria-invalid={hasError || undefined}
+      className={[
+        "w-full rounded-[6px] bg-[var(--superficie-primaria)] px-3 py-2 text-[15px] transition-colors focus:outline-none focus:ring-2 resize-y",
+        hasError
+          ? "border-[1.5px] border-[var(--estado-error-fuerte)] text-[var(--estado-error-fuerte)] placeholder:text-[var(--estado-error-fuerte)]/85 focus:ring-[var(--estado-error-fuerte)]/25"
+          : "border border-[#A6A9B6] text-[var(--texto-primario)] placeholder:text-[var(--texto-secundario)]/75 focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
+        "disabled:bg-[var(--deshabilitado)] disabled:text-[var(--texto-secundario)] disabled:cursor-disabled-ch",
+        className,
+      ].join(" ")}
+      {...props}
+    />
+  );
+}

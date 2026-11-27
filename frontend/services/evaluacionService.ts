@@ -1,5 +1,6 @@
 import {
   API_BASE_URL,
+  ejecutarFetch,
   getConsultorHeaders,
   parseApiError,
 } from "@/lib/apiClient";
@@ -11,19 +12,6 @@ import type {
   PuestoBusquedaDTO,
   PuestoDetalleDTO,
 } from "@/types/evaluacion";
-
-async function ejecutarFetch(
-  input: string,
-  init?: RequestInit
-): Promise<Response> {
-  try {
-    return await fetch(input, init);
-  } catch {
-    throw new Error(
-      "No se pudo conectar con el servidor. Verificá que el backend esté en ejecución."
-    );
-  }
-}
 
 /**
  * HTTP GET /evaluaciones/candidatos?apellido=...&nombre=...&nroCandidato=...&estados=...

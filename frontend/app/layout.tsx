@@ -11,7 +11,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Capital Humano | Gestión de Evaluaciones de Perfiles",
   description:
-    "Sistema de gestión y evaluación de candidatos por competencias — CU 025 Evaluar candidatos.",
+    "Sistema de gestión de preguntas y evaluación de candidatos por competencias.",
 };
 
 export default function RootLayout({
