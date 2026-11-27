@@ -37,8 +37,8 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Servicio de negocio para los Casos de Uso 020, 021, 022 y 023
- * (gestionar, dar de alta, modificar y dar de baja preguntas).
+ * Servicio de gestión del banco de preguntas y sus catálogos asociados:
+ * consulta, alta, modificación y baja lógica con registro de auditoría.
  */
 @Service
 public class GestorPregunta {
@@ -65,8 +65,9 @@ public class GestorPregunta {
     }
 
     /**
-     * Lista las competencias activas ordenadas alfabéticamente para los selectores
-     * del alta de preguntas.
+     * Lista todas las competencias activas ordenadas alfabéticamente.
+     *
+     * @return competencias activas para selección.
      */
     @Transactional(readOnly = true)
     public List<CompetenciaCatalogoDTO> listarCompetencias() {
@@ -76,7 +77,15 @@ public class GestorPregunta {
     }
 
     /**
-     * Lista los factores activos de una competencia ordenados por número de orden.
+     * Lista los factores activos pertenecientes a una competencia, ordenados
+     * por número de orden.
+     *
+     * @param competenciaId identificador de la competencia activa.
+     * @return factores activos de la competencia.
+     * @throws ValidacionNegocioException   si el identificador es nulo o no
+     *                                      positivo.
+     * @throws RecursoNoEncontradoException si la competencia no existe o fue dada
+     *                                      de baja.
      */
     @Transactional(readOnly = true)
     public List<FactorCatalogoDTO> listarFactoresPorCompetencia(Long competenciaId) {
@@ -92,8 +101,18 @@ public class GestorPregunta {
     }
 
     /**
-     * Busca preguntas activas aplicando filtros opcionales de texto (contiene) y
-     * estado de uso (CU 020).
+     * Busca preguntas activas aplicando filtros opcionales de texto parcial
+     * (sin distinguir mayúsculas) y estado de uso.
+     *
+     * @param nombreCompetencia texto contenido en el nombre de la competencia; nulo
+     *                          o vacío no filtra.
+     * @param nombreFactor      texto contenido en el nombre del factor; nulo o
+     *                          vacío no filtra.
+     * @param nombrePregunta    texto contenido en el nombre de la pregunta; nulo o
+     *                          vacío no filtra.
+     * @param estadosUso        estados de uso a incluir; nulo o vacío no filtra.
+     * @return preguntas que cumplen los criterios junto con su estado de
+     *         disponibilidad.
      */
     @Transactional(readOnly = true)
     public List<PreguntaBusquedaDTO> buscarPreguntas(
@@ -144,8 +163,15 @@ public class GestorPregunta {
     }
 
     /**
-     * Obtiene el detalle completo de una pregunta activa con sus opciones y estado
-     * de disponibilidad.
+     * Obtiene el detalle completo de una pregunta activa, incluyendo sus opciones
+     * ponderadas y su estado de disponibilidad.
+     *
+     * @param id identificador de la pregunta.
+     * @return detalle completo de la pregunta.
+     * @throws ValidacionNegocioException   si el identificador es nulo o no
+     *                                      positivo.
+     * @throws RecursoNoEncontradoException si la pregunta no existe o fue dada de
+     *                                      baja.
      */
     @Transactional(readOnly = true)
     public PreguntaDetalleDTO buscarPorId(Long id) {
@@ -161,8 +187,20 @@ public class GestorPregunta {
     }
 
     /**
-     * Registra una nueva pregunta activa con sus opciones ponderadas y genera su
-     * auditoría de alta (CU 021).
+     * Registra una nueva pregunta activa con sus opciones ponderadas y genera el
+     * registro de auditoría de alta.
+     *
+     * @param datos         datos validados de la nueva pregunta y sus opciones.
+     * @param usuarioIdLdap identificador LDAP del consultor autenticado.
+     * @return detalle de la pregunta recién registrada.
+     * @throws ValidacionNegocioException   si el consultor no fue informado o las
+     *                                      opciones incumplen reglas de
+     *                                      suma/unicidad.
+     * @throws RecursoNoEncontradoException si el consultor, el factor o su
+     *                                      competencia no existen o están dados de
+     *                                      baja.
+     * @throws ReglaNegocioException        si ya existe una pregunta activa con el
+     *                                      mismo nombre o enunciado en el factor.
      */
     @Transactional
     public PreguntaDetalleDTO registrar(PreguntaAltaDTO datos, String usuarioIdLdap) {
@@ -201,8 +239,21 @@ public class GestorPregunta {
     }
 
     /**
-     * Modifica los datos editables y opciones de una pregunta en estado libre y
-     * registra la auditoría correspondiente (CU 022).
+     * Modifica los datos editables y opciones de una pregunta libre y registra la
+     * auditoría de modificación.
+     *
+     * @param id            identificador de la pregunta a modificar.
+     * @param datos         nuevos valores validados para la pregunta y sus
+     *                      opciones.
+     * @param usuarioIdLdap identificador LDAP del consultor autenticado.
+     * @return detalle actualizado de la pregunta.
+     * @throws ValidacionNegocioException   si el consultor o el identificador son
+     *                                      inválidos, o fallan las reglas de
+     *                                      opciones.
+     * @throws RecursoNoEncontradoException si el consultor o la pregunta no existen
+     *                                      o están dados de baja.
+     * @throws ReglaNegocioException        si la pregunta no está libre o colisiona
+     *                                      en nombre/enunciado dentro del factor.
      */
     @Transactional
     public PreguntaDetalleDTO modificar(Long id, PreguntaModificacionDTO datos, String usuarioIdLdap) {
@@ -253,8 +304,17 @@ public class GestorPregunta {
     }
 
     /**
-     * Realiza la baja lógica de una pregunta en estado libre y registra su
-     * auditoría (CU 023).
+     * Da de baja lógicamente una pregunta que no fue utilizada en ningún
+     * cuestionario y registra la auditoría de baja.
+     *
+     * @param id            identificador de la pregunta a eliminar.
+     * @param usuarioIdLdap identificador LDAP del consultor autenticado.
+     * @throws ValidacionNegocioException   si el consultor o el identificador son
+     *                                      inválidos.
+     * @throws RecursoNoEncontradoException si el consultor o la pregunta no existen
+     *                                      o ya fueron dados de baja.
+     * @throws ReglaNegocioException        si la pregunta está en uso o posee
+     *                                      historial en evaluaciones.
      */
     @Transactional
     public void eliminar(Long id, String usuarioIdLdap) {
