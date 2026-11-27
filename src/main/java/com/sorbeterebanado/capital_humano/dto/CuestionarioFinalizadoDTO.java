@@ -2,10 +2,21 @@ package com.sorbeterebanado.capital_humano.dto;
 
 import java.time.LocalDateTime;
 
-/** Confirmación al candidato. Por confidencialidad NO incluye ningún puntaje.*/
+/**
+ * Confirmación de finalización exitosa para el candidato. Por confidencialidad
+ * no expone ningún puntaje.
+ */
 public record CuestionarioFinalizadoDTO(
         Long cuestionarioId,
+                String candidatoNombre,
         String puestoNombre,
         String empresaNombre,
-        LocalDateTime fechaHoraFinalizacion) {
+                String tipoDocumento,
+                String nroDocumento,
+                LocalDateTime fechaHoraFinalizacion,
+                int accesosUtilizados,
+                int cantMaxAccesos,
+                long tiempoOcupadoSegundos,
+                int preguntasContestadas,
+                int totalBloques) {
 }
