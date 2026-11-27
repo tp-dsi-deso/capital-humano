@@ -8,9 +8,6 @@ import com.sorbeterebanado.capital_humano.repository.dao.AuditoriaDAO;
 import com.sorbeterebanado.capital_humano.domain.Pregunta;
 import com.sorbeterebanado.capital_humano.domain.Factor;
 import com.sorbeterebanado.capital_humano.domain.Opcion;
-import com.sorbeterebanado.capital_humano.domain.BloquePreguntas;
-import com.sorbeterebanado.capital_humano.domain.Cuestionario;
-import com.sorbeterebanado.capital_humano.domain.EstadoCuestionario;
 import com.sorbeterebanado.capital_humano.domain.EstadoUsoPregunta;
 import com.sorbeterebanado.capital_humano.domain.MotivoFalloPregunta;
 import com.sorbeterebanado.capital_humano.domain.Auditoria;
@@ -38,6 +35,7 @@ import java.util.Set;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Comparator;
+import java.util.Map;
 
 import java.time.LocalDateTime;
 
@@ -86,30 +84,46 @@ public class GestorPregunta {
     // Convierte las entidades Pregunta en DTOs de búsqueda
 
     private List<PreguntaBusquedaDTO> armarPreguntasBusquedaDTO(Set<Pregunta> preguntas) {
-
+    
         List<PreguntaBusquedaDTO> resultados = new ArrayList<>();
-
+    
+        // Obtener los IDs de las preguntas activas.
+        List<Long> idsPreguntas = preguntas.stream()
+                .filter(Objects::nonNull)
+                .filter(p -> !p.isEliminado())
+                .map(Pregunta::getId)
+                .filter(Objects::nonNull)
+                .toList();
+    
+        // Calcular los estados de uso en una sola operación.
+        Map<Long, EstadoUsoPregunta> estadosUso =
+                preguntaDAO.calcularEstadosUso(idsPreguntas);
+    
         for (Pregunta pregunta : preguntas) {
-
+    
             if (pregunta == null || pregunta.isEliminado()) {
                 continue;
             }
-
+    
             Factor factor = pregunta.getFactor();
-
+    
             if (factor == null || factor.getCompetencia() == null) {
                 throw new IllegalStateException(
                         "La pregunta no tiene un factor o competencia asociado.");
             }
-
+    
             String nombreCompetencia = factor.getCompetencia().getNombre();
-
             String nombreFactor = factor.getNombre();
-
-            EstadoUsoPregunta estadoUso = calcularEstadoUso(pregunta);
-
+    
+            EstadoUsoPregunta estadoUso = estadosUso.get(pregunta.getId());
+    
+            if (estadoUso == null) {
+                throw new IllegalStateException(
+                        "No se pudo calcular el estado de uso de la pregunta.");
+            }
+    
             boolean editable = estadoUso == EstadoUsoPregunta.LIBRE;
-
+    
             PreguntaBusquedaDTO preguntaDTO = new PreguntaBusquedaDTO(
                     pregunta.getId(),
                     nombreCompetencia,
@@ -118,48 +132,11 @@ public class GestorPregunta {
                     pregunta.getEnunciado(),
                     estadoUso,
                     editable);
-
+    
             resultados.add(preguntaDTO);
         }
-
+    
         return resultados;
-    }
-
-    // Calcula el estado de uso de una pregunta
-
-    private EstadoUsoPregunta calcularEstadoUso(Pregunta pregunta) {
-
-        List<BloquePreguntas> bloques = pregunta.getBloques();
-
-        if (bloques == null || bloques.isEmpty()) {
-            return EstadoUsoPregunta.LIBRE;
-        }
-
-        boolean tieneCuestionarioEnCurso = false;
-
-        for (BloquePreguntas bloque : bloques) {
-
-            if (bloque == null || bloque.getCuestionario() == null) {
-                continue;
-            }
-
-            Cuestionario cuestionario = bloque.getCuestionario();
-
-            EstadoCuestionario estado = cuestionario.getEstado();
-
-            if (estado == EstadoCuestionario.ACTIVO ||
-                    estado == EstadoCuestionario.EN_PROCESO) {
-
-                tieneCuestionarioEnCurso = true;
-                break;
-            }
-        }
-
-        if (tieneCuestionarioEnCurso) {
-            return EstadoUsoPregunta.EN_CURSO;
-        }
-
-        return EstadoUsoPregunta.BLOQUEADA;
     }
 
     // Consultar detalle de una pregunta
@@ -216,7 +193,7 @@ public class GestorPregunta {
         opcionesDTO.sort(
                 Comparator.comparing(OpcionPonderadaDTO::orden));
 
-        EstadoUsoPregunta estadoUso = calcularEstadoUso(pregunta);
+        EstadoUsoPregunta estadoUso = preguntaDAO.estadoUso(pregunta.getId());
 
         boolean editable = estadoUso == EstadoUsoPregunta.LIBRE;
 
@@ -525,7 +502,7 @@ public class GestorPregunta {
 
         // 4. Comprobar que la pregunta pueda modificarse.
 
-        EstadoUsoPregunta estadoUso = calcularEstadoUso(pregunta);
+        EstadoUsoPregunta estadoUso = preguntaDAO.estadoUso(pregunta.getId());
 
         if (estadoUso != EstadoUsoPregunta.LIBRE) {
             throw new ReglaNegocioException(
@@ -649,7 +626,7 @@ public class GestorPregunta {
 
         // 3. Comprobar que la pregunta pueda eliminarse.
 
-        EstadoUsoPregunta estadoUso = calcularEstadoUso(pregunta);
+        EstadoUsoPregunta estadoUso = preguntaDAO.estadoUso(pregunta.getId());
 
         if (estadoUso != EstadoUsoPregunta.LIBRE) {
             throw new ReglaNegocioException(
