@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+:root {
+  /* Marca */
+  --brand-primario-fuerte: #252E4E;
+  --brand-primario-hover: #1D243E;
+  --brand-primario-activo: #171D33;
+  --brand-primario-medio: rgba(37, 46, 78, 0.45);
+  /* #252E4E 45% - primario disabled */
+
+  /* Estados */
+  --estado-error-fuerte: #9F4343;
+  --estado-error-hover: #893838;
+  --estado-error-activo: #752E2E;
+  --estado-error-medio: rgba(159, 67, 67, 0.60);
+  /* #9F4343 60% - peligro disabled */
+  --estado-exito-fuerte: #3D6953;
+  --estado-exito-hover: #325744;
+  --estado-exito-activo: #294838;
+  --estado-exito-medio: rgba(61, 105, 83, 0.65);
+  /* #3D6953 65% - éxito disabled */
+  --estado-advertencia-fuerte: #9A5B13;
+  --superficie-advertencia-sutil: #FDF6EC;
+  --borde-advertencia: #E6C79C;
+  --deshabilitado: rgba(89, 82, 82, 0.10);
+  /* #595252 10% - neutro disabled */
+
+  /* Superficies y texto */
+  --superficie-primaria: #FFFFFF;
+  --superficie-secundaria: #F5F5F5;
+  --superficie-sutil: #EFEFEF;
+  --superficie-bloqueada: #E2E2E4;
+  --superficie-exito-sutil: #EDF3F0;
+  --superficie-error-sutil: #F9EFEF;
+  --texto-primario: #000000;
+  --texto-secundario: #595259;
+
+  /* Bordes y controles neutros */
+  --borde-neutro: #D9D9D9;
+  --borde-campo: #A6A9B6;
+  --borde-divisor: #9FA3B0;
+  --borde-tarjeta: rgba(37, 46, 78, 0.55);
+  --neutro-boton-fondo: #C4C6CE;
+  --neutro-boton-hover: #B5B8C2;
+  --neutro-boton-activo: #A7ABB7;
+  --neutro-boton-disabled: #D2D3D8;
+
+  /* Enlaces */
+  --link-fondo-claro: #3E5BC0;
+  --link-fondo-oscuro: #65CCFF;
+
+  /* Espaciado base */
+  --padding-frame: 12px;
+}
+
+@theme inline {
+  --color-brand-primary: var(--brand-primario-fuerte);
+  --color-brand-primary-disabled: var(--brand-primario-medio);
+  --color-state-error: var(--estado-error-fuerte);
+  --color-state-error-disabled: var(--estado-error-medio);
+  --color-state-success: var(--estado-exito-fuerte);
+  --color-state-success-disabled: var(--estado-exito-medio);
+  --color-surface-primary: var(--superficie-primaria);
+  --color-surface-secondary: var(--superficie-secundaria);
+  --color-text-primary: var(--texto-primario);
+  --color-text-secondary: var(--texto-secundario);
+  --color-link-light: var(--link-fondo-claro);
+  --color-link-dark: var(--link-fondo-oscuro);
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--superficie-primaria);
+  color: var(--texto-primario);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Fondo geométrico — Evaluar candidatos (CU 025): grilla ortogonal minimalista */
+.bg-capital-grid {
+  background-color: var(--superficie-primaria);
+  background-image:
+    linear-gradient(to right, rgba(37, 46, 78, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 46, 78, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Fondo — Gestor de preguntas: signos de interrogación vectoriales sutiles sobre blanco */
+.bg-preguntas-surface {
+  background-color: var(--superficie-primaria);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='124' viewBox='0 0 124 124'%3E%3Cg transform='translate(14 14) scale(1.38) rotate(-14 12 12)'%3E%3Cpath d='M8.5 8.6 C8.5 6.3 10.1 4.8 12.3 4.8 C14.6 4.8 16.2 6.3 16.2 8.4 C16.2 10.3 14.8 11.3 13.5 12.1 C12.5 12.7 12.1 13.4 12.1 14.8' fill='none' stroke='%23252E4E' stroke-opacity='0.09' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12.1' cy='18.3' r='1.08' fill='%23252E4E' fill-opacity='0.09'/%3E%3C/g%3E%3Cg transform='translate(78 78) scale(1.20) rotate(12 12 12)'%3E%3Cpath d='M8.5 8.6 C8.5 6.3 10.1 4.8 12.3 4.8 C14.6 4.8 16.2 6.3 16.2 8.4 C16.2 10.3 14.8 11.3 13.5 12.1 C12.5 12.7 12.1 13.4 12.1 14.8' fill='none' stroke='%23252E4E' stroke-opacity='0.085' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12.1' cy='18.3' r='1.08' fill='%23252E4E' fill-opacity='0.085'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 124px 124px;
+}
+
+/* Transiciones sutiles entre pasos (CU 025) */
+@keyframes ch-step-forward {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ch-step-backward {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ch-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-step-forward {
+  animation: ch-step-forward 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-step-backward {
+  animation: ch-step-backward 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-view-enter {
+  animation: ch-view-enter 190ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes ch-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ch-modal-panel {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-backdrop {
+  animation: ch-fade-in 130ms ease-out backwards;
+}
+
+.animate-modal-panel {
+  animation: ch-modal-panel 150ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-tooltip-in {
+  animation: ch-fade-in 110ms ease-out backwards;
+}
+
+/* Escala Tipográfica - Capital Humano */
+.titulo-h1 {
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 700;
+}
+
+.titulo-h2 {
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 700;
+}
+
+.titulo-h3 {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.cuerpo-grande {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+.cuerpo-regular {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+.cuerpo-pequeno {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.ui-navbar-link {
+  font-size: 16px;
+  line-height: normal;
+  font-weight: 500;
+}
+
+.ui-boton {
+  font-size: 18px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.ui-etiqueta {
+  font-size: 18px;
+  line-height: normal;
+  font-weight: 600;
+}
+
+.ui-campo-entrada {
+  font-size: 16px;
+  line-height: normal;
+  font-weight: 400;
+}
+
+.ui-texto-ejemplo {
+  font-size: 16px;
+  line-height: normal;
+  font-weight: 400;
+  color: var(--texto-secundario);
+}
+
+.texto-secundario {
+  font-size: 16px;
+  line-height: normal;
+  font-weight: 400;
+  color: var(--texto-secundario);
+}
+
+.leyenda {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--texto-secundario);
+}
+
+/* Elevaciones del UI Kit */
+.ch-card {
+  background-color: var(--superficie-secundaria);
+  border: 1px solid var(--borde-tarjeta);
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(37, 46, 78, 0.12);
+}
+
+.ch-shadow-btn {
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* Cursor personalizado para controles deshabilitados usando --estado-error-fuerte (#9F4343) */
+.cursor-disabled-ch {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7.8' fill='%23FFFFFF' fill-opacity='0.92' stroke='%239F4343' stroke-width='1.8'/%3E%3Cline x1='5.6' y1='14.4' x2='14.4' y2='5.6' stroke='%239F4343' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") 10 10, default;
+}

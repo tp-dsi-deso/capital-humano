@@ -12,8 +12,10 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * DAO de {@link Candidato}. Las consultas ignoran los candidatos con borrado lógico,
- * salvo {@link #buscarPorDocumento(String, String)}. El número de candidato del UML
+ * DAO de {@link Candidato}. Las consultas ignoran los candidatos con borrado
+ * lógico,
+ * salvo {@link #buscarPorDocumento(String, String)}. El número de candidato del
+ * UML
  * es el {@code id} de la entidad.
  */
 @Repository
@@ -35,12 +37,15 @@ public class CandidatoDAO {
      * <p>
      * Solo inserta registros nuevos: si el objeto ya tiene {@code id} devuelve
      * {@code false} sin tocar la base (para modificar usar {@link #actualizar}).
-     * Las violaciones de integridad (por ejemplo un índice único parcial) se propagan
+     * Las violaciones de integridad (por ejemplo un índice único parcial) se
+     * propagan
      * como {@code DataAccessException}.
      *
-     * @param candidato entidad nueva, con {@code id} en {@code null}; se persiste junto con lo que la
-     * entidad mapee en cascada.
-     * @return {@code true} si se insertó; {@code false} si el argumento es {@code null} o ya tiene id.
+     * @param candidato entidad nueva, con {@code id} en {@code null}; se persiste
+     *                  junto con lo que la
+     *                  entidad mapee en cascada.
+     * @return {@code true} si se insertó; {@code false} si el argumento es
+     *         {@code null} o ya tiene id.
      */
     @Transactional
     public boolean insertar(Candidato candidato) {
@@ -62,7 +67,8 @@ public class CandidatoDAO {
      */
     @Transactional
     public boolean actualizar(Candidato candidato) {
-        if (candidato == null || candidato.getId() == null || !repository.existsByIdAndEliminadoFalse(candidato.getId())) {
+        if (candidato == null || candidato.getId() == null
+                || !repository.existsByIdAndEliminadoFalse(candidato.getId())) {
             return false;
         }
         repository.save(candidato);
@@ -73,7 +79,8 @@ public class CandidatoDAO {
      * Realiza el borrado lógico.
      *
      * @param id id del registro.
-     * @return {@code true} si se dio de baja; {@code false} si no existía o ya estaba eliminado.
+     * @return {@code true} si se dio de baja; {@code false} si no existía o ya
+     *         estaba eliminado.
      */
     @Transactional
     public boolean borrar(long id) {
@@ -101,13 +108,15 @@ public class CandidatoDAO {
 
     /**
      * Búsqueda con filtros opcionales. Un filtro {@code null} o vacío no restringe.
-     * Apellido y nombre buscan "contiene" sin distinguir mayúsculas. Solo candidatos
+     * Apellido y nombre buscan "contiene" sin distinguir mayúsculas. Solo
+     * candidatos
      * activos se buscan.
      *
      * @param nroCandidato id del candidato.
      * @param apellido     texto contenido en el apellido.
      * @param nombre       texto contenido en el nombre.
-     * @return candidatos que cumplen todos los filtros, ordenados por apellido y nombre.
+     * @return candidatos que cumplen todos los filtros, ordenados por apellido y
+     *         nombre.
      */
     public Set<Candidato> buscarCandidatos(Long nroCandidato, String apellido, String nombre) {
         return new LinkedHashSet<>(repository.findAll(CandidatoSpecs.filtros(nroCandidato, apellido, nombre, false)));
@@ -146,9 +155,12 @@ public class CandidatoDAO {
     }
 
     /**
-     * Inserta muchos candidatos de una vez (importación). Los ids se obtienen de una
-     * secuencia y Hibernate agrupa los {@code INSERT} según {@code hibernate.jdbc.batch_size}.
-     * Un archivo muy grande conviene partirlo en lotes de unos cientos de filas, cada uno
+     * Inserta muchos candidatos de una vez (importación). Los ids se obtienen de
+     * una
+     * secuencia y Hibernate agrupa los {@code INSERT} según
+     * {@code hibernate.jdbc.batch_size}.
+     * Un archivo muy grande conviene partirlo en lotes de unos cientos de filas,
+     * cada uno
      * en su propia transacción, para no acumular todo en memoria.
      *
      * @param candidatos candidatos nuevos.
@@ -171,7 +183,8 @@ public class CandidatoDAO {
      *
      * @param tipoDocumento tipo de documento.
      * @param nroDocumento  número de documento.
-     * @return el candidato (revisar {@code isEliminado()}), o {@code null} si no existe.
+     * @return el candidato (revisar {@code isEliminado()}), o {@code null} si no
+     *         existe.
      */
     public Candidato buscarPorDocumento(String tipoDocumento, String nroDocumento) {
         if (Texto.esVacio(tipoDocumento) || Texto.esVacio(nroDocumento)) {
@@ -186,7 +199,8 @@ public class CandidatoDAO {
      * con {@link #actualizar(Candidato)}.
      *
      * @param id id del candidato.
-     * @return {@code true} si se reactivó; {@code false} si no existía o ya estaba activo.
+     * @return {@code true} si se reactivó; {@code false} si no existía o ya estaba
+     *         activo.
      */
     @Transactional
     public boolean reactivar(long id) {
@@ -194,7 +208,8 @@ public class CandidatoDAO {
     }
 
     /**
-     * Indica si el candidato tiene un cuestionario ACTIVO o EN_PROCESO. Un candidato
+     * Indica si el candidato tiene un cuestionario ACTIVO o EN_PROCESO. Un
+     * candidato
      * puede ser evaluado solo si no lo tiene.
      *
      * @param candidatoId id del candidato.
@@ -202,5 +217,22 @@ public class CandidatoDAO {
      */
     public boolean tieneCuestionarioActivoOEnProceso(long candidatoId) {
         return repository.tieneCuestionarioEnEstados(candidatoId, EstadosCuestionario.ABIERTOS);
+    }
+
+    /**
+     * De los candidatos indicados, devuelve los ids de los que tienen algún
+     * cuestionario
+     * ACTIVO o EN_PROCESO (no evaluables).
+     *
+     * @param candidatoIds ids de candidatos a verificar.
+     * @return ids de candidatos bloqueados; vacío si {@code candidatoIds} es
+     *         {@code null} o vacío.
+     */
+    public Set<Long> buscarIdsConCuestionarioActivoOEnProceso(Collection<Long> candidatoIds) {
+        if (candidatoIds == null || candidatoIds.isEmpty()) {
+            return Set.of();
+        }
+        return new LinkedHashSet<>(
+                repository.buscarIdsConCuestionarioEnEstados(candidatoIds, EstadosCuestionario.ABIERTOS));
     }
 }

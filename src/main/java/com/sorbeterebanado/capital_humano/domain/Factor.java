@@ -11,7 +11,6 @@ import java.util.List;
  * Subdivisión medible de una competencia que agrupa preguntas.
  * Para ser evaluable en un puesto debe poseer al menos 2 preguntas activas.
  */
-
 @Entity
 @SQLDelete(sql = "UPDATE factor SET eliminado = true WHERE id = ?")
 @Data
@@ -19,6 +18,8 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class Factor {
+    public static final int MINIMO_PREGUNTAS_EVALUACION = 2;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -49,4 +50,24 @@ public class Factor {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<Pregunta> preguntas = new ArrayList<>();
+
+    /**
+     * Cuenta las preguntas activas (no eliminadas lógicamente) asociadas al factor.
+     */
+    public int contarPreguntasActivas() {
+        if (this.preguntas == null) {
+            return 0;
+        }
+        return (int) this.preguntas.stream()
+                .filter(p -> p != null && !p.isEliminado())
+                .count();
+    }
+
+    /**
+     * Indica si el factor está activo y posee al menos el mínimo de preguntas
+     * activas requerido para participar en una evaluación.
+     */
+    public boolean esValidoParaEvaluacion() {
+        return !this.eliminado && contarPreguntasActivas() >= MINIMO_PREGUNTAS_EVALUACION;
+    }
 }
