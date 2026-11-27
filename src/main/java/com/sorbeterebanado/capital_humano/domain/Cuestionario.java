@@ -1,5 +1,6 @@
 package com.sorbeterebanado.capital_humano.domain;
 
+import com.sorbeterebanado.capital_humano.domain.state.EstadoCuestionarioState;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -82,4 +83,15 @@ public class Cuestionario {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<ResultadoCompetencia> resultadosCompetencia = new ArrayList<>();
+
+    public EstadoCuestionarioState estadoActual() { return EstadoCuestionarioState.de(estado); }
+    public void iniciar(LocalDateTime ahora)   { estadoActual().iniciar(this, ahora); }
+    public void reanudar(LocalDateTime ahora)  { estadoActual().reanudar(this, ahora); }
+    public void responder()                    { estadoActual().responder(this); }
+    public void finalizar(LocalDateTime ahora) { estadoActual().finalizar(this, ahora); }
+    public void caducar(LocalDateTime ahora)   { estadoActual().caducar(this, ahora); }
+    public void incrementarAccesos()           { this.cantAccesos++; }
+    public void agregarRespuesta(Respuesta r)  { r.setCuestionario(this); respuestas.add(r); }
+    public void agregarResultadoCompetencia(ResultadoCompetencia rc) { rc.setCuestionario(this); resultadosCompetencia.add(rc); }
+    public Puesto puestoEvaluado()             { return evaluacion.getPuesto(); }
 }
