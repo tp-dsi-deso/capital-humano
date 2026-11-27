@@ -15,8 +15,9 @@ import java.util.List;
 
 /**
  * Traduce las excepciones de negocio y de entrada a respuestas HTTP en formato
- * ProblemDetail: 400 para datos inválidos, 404 para recursos inexistentes,
- * 409 para reglas de negocio violadas y 500 para errores internos inesperados.
+ * ProblemDetail: 400 para datos inválidos, 403 para cuestionarios cerrados,
+ * 404 para recursos inexistentes, 409 para reglas de negocio o estados
+ * inválidos y 500 para errores internos inesperados.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -44,6 +45,31 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ProblemDetail manejarNoEncontrado(RecursoNoEncontradoException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(CuestionarioNoEncontradoException.class)
+    public ProblemDetail manejarCuestionarioNoEncontrado(CuestionarioNoEncontradoException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(CuestionarioCerradoException.class)
+    public ProblemDetail manejarCuestionarioCerrado(CuestionarioCerradoException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+        if (ex.getCierre() != null) {
+            problema.setProperty("codigo", ex.getCierre().motivo().name());
+            problema.setProperty("cierre", ex.getCierre());
+        }
+        return problema;
+    }
+
+    @ExceptionHandler(BloqueInvalidoException.class)
+    public ProblemDetail manejarBloqueInvalido(BloqueInvalidoException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(EstadoCuestionarioInvalidoException.class)
+    public ProblemDetail manejarEstadoCuestionarioInvalido(EstadoCuestionarioInvalidoException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     @ExceptionHandler(ReglaNegocioException.class)

@@ -36,10 +36,12 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Lógica de negocio del CU 026 (Completar cuestionario).
+ * Servicio encargado de gestionar el ciclo de vida y resolución por bloques de
+ * un cuestionario.
  * <p>
- * Reglas de tiempo: ACTIVO se mide desde {@code fechaCreacion}; EN_PROCESO siempre desde
- * {@code fechaPrimerIngreso} (nunca desde {@code fechaUltimoIngreso}).
+ * Reglas de tiempo: el plazo de estado ACTIVO se mide desde
+ * {@code fechaCreacion}; el de estado EN_PROCESO siempre desde
+ * {@code fechaPrimerIngreso}.
  */
 @Service
 @RequiredArgsConstructor
@@ -64,13 +66,13 @@ public class GestorCompletarCuestionario {
 
         return switch (c.getEstado()) {
             case COMPLETO, INCOMPLETO, SIN_CONTESTAR ->
-                EstadoSesionCuestionarioDTO.cerrado(armarCierre(c, motivoDeCerrado(c, cfg)));
+                EstadoSesionCuestionarioDTO.cerrado(armarCierre(c, motivoDeCerrado(c, cfg), cfg));
             case ACTIVO -> motivoVencimiento(c, cfg, ahora)
-                    .map(m -> EstadoSesionCuestionarioDTO.cerrado(caducar(c, m, ahora)))
+                    .map(m -> EstadoSesionCuestionarioDTO.cerrado(caducar(c, m, cfg, ahora)))
                     .orElseGet(() -> EstadoSesionCuestionarioDTO.instrucciones(armarInstruccionesDTO(c, cfg)));
             case EN_PROCESO -> motivoVencimiento(c, cfg, ahora)
                     .or(() -> motivoAccesosAgotados(c, cfg))
-                    .map(m -> EstadoSesionCuestionarioDTO.cerrado(caducar(c, m, ahora)))
+                    .map(m -> EstadoSesionCuestionarioDTO.cerrado(caducar(c, m, cfg, ahora)))
                     .orElseGet(() -> EstadoSesionCuestionarioDTO.reanudacion(armarResumenReanudacionDTO(c, cfg, ahora)));
         };
     }
@@ -109,7 +111,7 @@ public class GestorCompletarCuestionario {
         exigirEstado(c, EstadoCuestionario.EN_PROCESO, "reanudar");
         verificarVigencia(c, cfg, ahora);
         motivoAccesosAgotados(c, cfg).ifPresent(m -> {
-            throw new CuestionarioCerradoException(caducar(c, m, ahora));
+            throw new CuestionarioCerradoException(caducar(c, m, cfg, ahora));
         });
 
         c.reanudar(ahora);
@@ -118,7 +120,7 @@ public class GestorCompletarCuestionario {
     }
 
     /**
-     * Obtiene bloque pendiente actual.
+     * Obtiene el bloque pendiente actual sin consumir un nuevo acceso.
      */
     public BloquePreguntasDTO obtenerBloqueActual(Long cuestionarioId) {
         LocalDateTime ahora = ahora();
@@ -140,9 +142,9 @@ public class GestorCompletarCuestionario {
         ConfiguracionGeneral cfg = configuracionVigente(ahora);
 
         return switch (c.getEstado()) {
-            case COMPLETO, INCOMPLETO, SIN_CONTESTAR -> armarCierre(c, motivoDeCerrado(c, cfg));
-            case ACTIVO -> caducar(c, MotivoCierre.TIEMPO_ACTIVO_VENCIDO, ahora);
-            case EN_PROCESO -> caducar(c, MotivoCierre.TIEMPO_EN_PROCESO_VENCIDO, ahora);
+            case COMPLETO, INCOMPLETO, SIN_CONTESTAR -> armarCierre(c, motivoDeCerrado(c, cfg), cfg);
+            case ACTIVO -> caducar(c, MotivoCierre.TIEMPO_ACTIVO_VENCIDO, cfg, ahora);
+            case EN_PROCESO -> caducar(c, MotivoCierre.TIEMPO_EN_PROCESO_VENCIDO, cfg, ahora);
         };
     }
 
@@ -194,7 +196,7 @@ public class GestorCompletarCuestionario {
         c.finalizar(ahora);
         calculador.calcularResultados(c);
         cuestionarioRepository.save(c);
-        return ResultadoEnvioBloqueDTO.finalizado(armarFinalizadoDTO(c));
+        return ResultadoEnvioBloqueDTO.finalizado(armarFinalizadoDTO(c, cfg));
     }
 
     private LocalDateTime ahora() {
@@ -222,7 +224,7 @@ public class GestorCompletarCuestionario {
 
     private void exigirNoCerrado(Cuestionario c, ConfiguracionGeneral cfg) {
         if (EstadoCuestionarioState.de(c.getEstado()).esCerrado()) {
-            throw new CuestionarioCerradoException(armarCierre(c, motivoDeCerrado(c, cfg)));
+            throw new CuestionarioCerradoException(armarCierre(c, motivoDeCerrado(c, cfg), cfg));
         }
     }
 
@@ -236,7 +238,7 @@ public class GestorCompletarCuestionario {
     /** Valida vigencia de tiempo; si venció caduca, persiste y lanza el cierre. */
     private void verificarVigencia(Cuestionario c, ConfiguracionGeneral cfg, LocalDateTime ahora) {
         motivoVencimiento(c, cfg, ahora).ifPresent(m -> {
-            throw new CuestionarioCerradoException(caducar(c, m, ahora));
+            throw new CuestionarioCerradoException(caducar(c, m, cfg, ahora));
         });
     }
 
@@ -266,10 +268,11 @@ public class GestorCompletarCuestionario {
     }
 
     /** Transiciona por State (ACTIVO -> SIN_CONTESTAR / EN_PROCESO -> INCOMPLETO), persiste y arma el cierre. */
-    private CuestionarioCerradoDTO caducar(Cuestionario c, MotivoCierre motivo, LocalDateTime ahora) {
+    private CuestionarioCerradoDTO caducar(Cuestionario c, MotivoCierre motivo, ConfiguracionGeneral cfg,
+            LocalDateTime ahora) {
         c.caducar(ahora);
         cuestionarioRepository.save(c);
-        return armarCierre(c, motivo);
+        return armarCierre(c, motivo, cfg);
     }
 
     /**
@@ -339,6 +342,8 @@ public class GestorCompletarCuestionario {
 
     private BloquePreguntasDTO armarBloquePreguntasDTO(Cuestionario c, BloquePreguntas bloque,
             ConfiguracionGeneral cfg, LocalDateTime ahora) {
+        Puesto puesto = c.puestoEvaluado();
+        Candidato candidato = c.getCandidato();
         int inicial = 1 + c.getBloques().stream().filter(b -> b.getNumeroBloque() < bloque.getNumeroBloque())
                 .mapToInt(b -> b.getPreguntas().size()).sum();
         List<PreguntaCuestionarioDTO> preguntas = new ArrayList<PreguntaCuestionarioDTO>();
@@ -352,14 +357,26 @@ public class GestorCompletarCuestionario {
                     .toList();
             preguntas.add(new PreguntaCuestionarioDTO(p.getId(), correlativo++, p.getEnunciado(), opciones));
         }
-        return new BloquePreguntasDTO(c.getId(), bloque.getNumeroBloque(), c.getBloques().size(), inicial,
-                totalPreguntas(c), calcularTiempoRestanteSegundos(c, cfg, ahora), c.getCantAccesos(),
-                cfg.getCantMaxAccesos(), List.copyOf(preguntas));
+        return new BloquePreguntasDTO(
+                c.getId(),
+                nombreCompleto(candidato),
+                puesto.getNombre(),
+                puesto.getEmpresa().getNombre(),
+                candidato.getTipoDoc(),
+                candidato.getNroDoc(),
+                bloque.getNumeroBloque(),
+                c.getBloques().size(),
+                inicial,
+                totalPreguntas(c),
+                calcularTiempoRestanteSegundos(c, cfg, ahora),
+                c.getCantAccesos(),
+                cfg.getCantMaxAccesos(),
+                List.copyOf(preguntas));
     }
 
     private InstruccionesCuestionarioDTO armarInstruccionesDTO(Cuestionario c, ConfiguracionGeneral cfg) {
         Puesto puesto = c.puestoEvaluado();
-        Candidato  candidato = c.getCandidato();
+        Candidato candidato = c.getCandidato();
         return new InstruccionesCuestionarioDTO(c.getId(), nombreCompleto(candidato), puesto.getNombre(),
                 puesto.getEmpresa().getNombre(), candidato.getTipoDoc(), candidato.getNroDoc(),
                 cfg.getTiempoMaxEnProcesoMinutos(), cfg.getCantMaxAccesos(), c.getBloques().size(),
@@ -371,25 +388,74 @@ public class GestorCompletarCuestionario {
         Puesto puesto = c.puestoEvaluado();
         Candidato candidato = c.getCandidato();
         BloquePreguntas pendiente = primerBloquePendiente(c)
-                .orElseThrow(() -> new EstadoCuestionarioInvalidoException("El cuestionario no tiene bloques pendientes"));
-        int completados = (int) c.getBloques().stream().filter(BloquePreguntas::isCompletado).count();
+                .orElseThrow(
+                        () -> new EstadoCuestionarioInvalidoException("El cuestionario no tiene bloques pendientes"));
         return new ResumenReanudacionDTO(c.getId(), nombreCompleto(candidato), puesto.getNombre(),
                 puesto.getEmpresa().getNombre(), candidato.getTipoDoc(), candidato.getNroDoc(),
                 calcularTiempoRestanteSegundos(c, cfg, ahora), c.getCantAccesos(), cfg.getCantMaxAccesos(),
-                completados, c.getBloques().size(), pendiente.getNumeroBloque(), cfg.getInstruccionesCuestionario());
+                bloquesCompletados(c), c.getBloques().size(), pendiente.getNumeroBloque(),
+                cfg.getInstruccionesCuestionario());
     }
 
-    private CuestionarioCerradoDTO armarCierre(Cuestionario c, MotivoCierre motivo) {
+    private CuestionarioCerradoDTO armarCierre(Cuestionario c, MotivoCierre motivo, ConfiguracionGeneral cfg) {
         Puesto puesto = c.puestoEvaluado();
-        return new CuestionarioCerradoDTO(c.getId(), c.getEstado(), motivo, motivo.getMensaje(),
-                c.getFechaHoraFinalizacion(), puesto.getNombre(), puesto.getEmpresa().getNombre());
+        Candidato candidato = c.getCandidato();
+        return new CuestionarioCerradoDTO(
+                c.getId(),
+                c.getEstado(),
+                motivo,
+                motivo.getMensaje(),
+                c.getFechaHoraFinalizacion(),
+                nombreCompleto(candidato),
+                puesto.getNombre(),
+                puesto.getEmpresa().getNombre(),
+                candidato.getTipoDoc(),
+                candidato.getNroDoc(),
+                cfg.getTiempoMaxEnProcesoMinutos(),
+                cfg.getTiempoMaxActivoMinutos(),
+                c.getCantAccesos(),
+                cfg.getCantMaxAccesos(),
+                calcularTiempoOcupadoSegundos(c),
+                preguntasContestadas(c),
+                bloquesCompletados(c),
+                c.getBloques().size());
     }
 
-    /** Confidencialidad: solo puesto, empresa y fecha; nunca puntajes. */
-    private CuestionarioFinalizadoDTO armarFinalizadoDTO(Cuestionario c) {
+    /** Confidencialidad: nunca expone puntajes al candidato. */
+    private CuestionarioFinalizadoDTO armarFinalizadoDTO(Cuestionario c, ConfiguracionGeneral cfg) {
         Puesto puesto = c.puestoEvaluado();
-        return new CuestionarioFinalizadoDTO(c.getId(), puesto.getNombre(), puesto.getEmpresa().getNombre(),
-                c.getFechaHoraFinalizacion());
+        Candidato candidato = c.getCandidato();
+        return new CuestionarioFinalizadoDTO(
+                c.getId(),
+                nombreCompleto(candidato),
+                puesto.getNombre(),
+                puesto.getEmpresa().getNombre(),
+                candidato.getTipoDoc(),
+                candidato.getNroDoc(),
+                c.getFechaHoraFinalizacion(),
+                c.getCantAccesos(),
+                cfg.getCantMaxAccesos(),
+                calcularTiempoOcupadoSegundos(c),
+                preguntasContestadas(c),
+                c.getBloques().size());
+    }
+
+    private static long calcularTiempoOcupadoSegundos(Cuestionario c) {
+        if (c.getFechaPrimerIngreso() == null || c.getFechaHoraFinalizacion() == null) {
+            return 0L;
+        }
+        return Math.max(0L, Duration.between(c.getFechaPrimerIngreso(), c.getFechaHoraFinalizacion()).toSeconds());
+    }
+
+    private static int bloquesCompletados(Cuestionario c) {
+        return (int) c.getBloques().stream().filter(BloquePreguntas::isCompletado).count();
+    }
+
+    private static int preguntasContestadas(Cuestionario c) {
+        return c.getBloques().stream()
+                .filter(BloquePreguntas::isCompletado)
+                .mapToInt(b -> b.getPreguntas().size())
+                .sum();
     }
 
     private static int totalPreguntas(Cuestionario c) {
