@@ -206,7 +206,10 @@ public class GestorCompletarCuestionario {
     /** Bloquea la fila y carga candidato, puesto, bloques y preguntas. */
     private Cuestionario cargar(Long id) {
         cuestionarioRepository.bloquearPorId(id).orElseThrow(() -> new CuestionarioNoEncontradoException(id));
-        return cuestionarioRepository.buscarConBloques(id).orElseThrow(() -> new CuestionarioNoEncontradoException(id));
+        Cuestionario c = cuestionarioRepository.buscarConBloques(id)
+                .orElseThrow(() -> new CuestionarioNoEncontradoException(id));
+        cuestionarioRepository.cargarBloquesConPreguntas(id);
+        return c;
     }
 
     /** Inicializa las opciones de todas las preguntas del cuestionario. */

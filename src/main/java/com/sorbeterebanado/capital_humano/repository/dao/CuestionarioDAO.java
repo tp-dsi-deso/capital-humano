@@ -96,6 +96,7 @@ public class CuestionarioDAO {
     public Cuestionario buscarPorId(long id) {
         Cuestionario cuestionario = repository.buscarConBloques(id).orElse(null);
         if (cuestionario != null) {
+            repository.cargarBloquesConPreguntas(id);
             Set<Long> preguntaIds = cuestionario.getBloques().stream()
                     .flatMap(b -> b.getPreguntas().stream())
                     .map(Pregunta::getId)

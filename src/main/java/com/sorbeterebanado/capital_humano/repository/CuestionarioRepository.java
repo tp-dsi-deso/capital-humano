@@ -48,12 +48,22 @@ public interface CuestionarioRepository extends JpaRepository<Cuestionario, Long
          */
         @Query("""
                         select c from Cuestionario c
-                        join fetch c.candidato join fetch c.evaluacion e join fetch e.puesto join fetch c.configuracion
-                        left join fetch c.bloques b left join fetch b.preguntas
+                        join fetch c.candidato join fetch c.evaluacion e join fetch e.puesto p join fetch p.empresa join fetch c.configuracion
+                        left join fetch c.bloques b
                         where c.id = :id
                         """)
         Optional<Cuestionario> buscarConBloques(@Param("id") Long id);
 
+        /**
+         * Inicializa las preguntas (en su orden) de los bloques de un cuestionario
+         * en una consulta separada para evitar duplicación de elementos en el bag
+         * {@code bloques}.
+         *
+         * @param cuestionarioId id del cuestionario.
+         * @return bloques del cuestionario con sus preguntas inicializadas.
+         */
+        @Query("select b from BloquePreguntas b left join fetch b.preguntas where b.cuestionario.id = :cuestionarioId order by b.numeroBloque asc")
+        List<BloquePreguntas> cargarBloquesConPreguntas(@Param("cuestionarioId") Long cuestionarioId);
         /**
          * Inicializa las opciones (ordenadas) de las preguntas indicadas. Sirve para
          * completar en la sesión actual las preguntas ya cargadas; el resultado se
@@ -64,7 +74,6 @@ public interface CuestionarioRepository extends JpaRepository<Cuestionario, Long
          */
         @Query("select p from Pregunta p left join fetch p.opciones where p.id in :preguntaIds")
         List<Pregunta> cargarPreguntasConOpciones(@Param("preguntaIds") Collection<Long> preguntaIds);
-
         /**
          * Busca cuestionarios de las evaluaciones indicadas con candidato, evaluación y
          * resultados por competencia.
