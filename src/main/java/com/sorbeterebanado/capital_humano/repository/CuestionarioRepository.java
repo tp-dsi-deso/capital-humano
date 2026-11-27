@@ -82,18 +82,38 @@ public interface CuestionarioRepository extends JpaRepository<Cuestionario, Long
         List<Cuestionario> buscarConResultadosPorEvaluaciones(@Param("ids") Collection<Long> ids);
 
         /**
-         * Inicializa las respuestas (con opción elegida y pregunta) de los
-         * cuestionarios
-         * de las evaluaciones indicadas; el resultado se ignora.
+         * Busca cuestionarios de las evaluaciones y candidatos indicados.
          *
-         * @param ids ids de evaluaciones (no vacío).
-         * @return cuestionarios con respuestas inicializadas.
+         * @param candidatoId id de candidato.
+         * @param evaluacionIds ids de evaluaciones.
+         * @return cuestionarios de las evaluaciones y candidatos.
          */
         @Query("""
-                        select c from Cuestionario c
-                        left join fetch c.respuestas r left join fetch r.opcionElegida left join fetch r.pregunta
-                        where c.evaluacion.id in :ids
-                        """)
+            select c from Cuestionario c
+            join fetch c.candidato
+            join fetch c.evaluacion e
+            join fetch e.puesto
+            left join fetch c.resultadosCompetencia rc
+            left join fetch rc.competencia
+            where c.candidato.id = :candidatoId and c.evaluacion.id in :evaluacionIds
+            order by e.id
+            """)
+        List<Cuestionario> buscarPorCandidatoYEvaluaciones(
+                @Param("candidatoId") Long candidatoId,
+                @Param("evaluacionIds") Collection<Long> evaluacionIds);
+
+       /**
+        * Inicializa las respuestas (con opción elegida y pregunta) de los cuestionarios
+        * de las evaluaciones indicadas; el resultado se ignora.
+        *
+        * @param ids ids de evaluaciones (no vacío).
+        * @return cuestionarios con respuestas inicializadas.
+        */
+        @Query("""
+            select c from Cuestionario c
+            left join fetch c.respuestas r left join fetch r.opcionElegida left join fetch r.pregunta
+            where c.evaluacion.id in :ids
+            """)
         List<Cuestionario> cargarRespuestasPorEvaluaciones(@Param("ids") Collection<Long> ids);
 
         /**
