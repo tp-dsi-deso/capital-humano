@@ -65,6 +65,9 @@ public abstract class Reporte {
     public DocumentoExportado exportar() {
         Map<String, String> metadatos = prepararMetadatos();
         List<String> encabezados = prepararEncabezados();
+        if (encabezados == null || encabezados.isEmpty()) {
+            throw new IllegalArgumentException("El documento debe incluir al menos un encabezado.");
+        }
         List<List<String>> filas = prepararFilas();
 
         byte[] contenido = exportador.exportarDocumento(titulo, metadatos, encabezados, filas);
