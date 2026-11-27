@@ -166,13 +166,13 @@ export function Navbar({
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleFuncionalidadPendiente("Preguntas")}
+            <a
+              href="/preguntas"
+              onClick={(e) => handleLinkClick(e, "/preguntas", "Preguntas")}
               className={navItemClass("preguntas")}
             >
               Preguntas
-            </button>
+            </a>
 
             <div className="relative flex items-stretch">
               <button

@@ -10,7 +10,6 @@ import {
   DetailModal,
   FeedbackModal,
   FormField,
-  FuncionalidadPendienteModal,
   Pagination,
   RefreshButton,
   SelectInput,
@@ -89,8 +88,7 @@ export function PantallaSeleccionPuestoEvaluacion({
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   // Modales informativos / validación
-  const [modalAgregarPreguntaPendiente, setModalAgregarPreguntaPendiente] =
-    useState(false);
+  const [modalNuevaPestania, setModalNuevaPestania] = useState(false);
   const [modalNoEvaluables, setModalNoEvaluables] = useState<string[] | null>(
     null
   );
@@ -275,10 +273,20 @@ export function PantallaSeleccionPuestoEvaluacion({
     });
   };
 
-  const presionarIrAAgregarPregunta = () => {
-    // Cuando la pantalla `/preguntas/alta` esté integrada en el repositorio,
-    // reemplazar por `window.open("/preguntas/alta?...", "_blank", "noopener,noreferrer")`.
-    setModalAgregarPreguntaPendiente(true);
+  const presionarIrAAgregarPregunta = (
+    competenciaId: number,
+    factorId: number
+  ) => {
+    const params = new URLSearchParams({
+      competenciaId: String(competenciaId),
+      factorId: String(factorId),
+    });
+    window.open(
+      `/preguntas/alta?${params.toString()}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+    setModalNuevaPestania(true);
   };
 
   const presionarSiguiente = () => {
@@ -668,7 +676,12 @@ export function PantallaSeleccionPuestoEvaluacion({
                                   {insuficiente && (
                                     <button
                                       type="button"
-                                      onClick={presionarIrAAgregarPregunta}
+                                      onClick={() =>
+                                        presionarIrAAgregarPregunta(
+                                          comp.id,
+                                          factor.id
+                                        )
+                                      }
                                       className="text-[14px] font-medium text-[var(--link-fondo-claro)] hover:underline cursor-pointer"
                                     >
                                       Ir a agregar pregunta
@@ -728,11 +741,14 @@ export function PantallaSeleccionPuestoEvaluacion({
         </div>
       </Card>
 
-      {/* Modal de funcionalidad pendiente al intentar acceder a "Agregar pregunta" */}
-      <FuncionalidadPendienteModal
-        open={modalAgregarPreguntaPendiente}
-        funcionalidad="Agregar pregunta"
-        onClose={() => setModalAgregarPreguntaPendiente(false)}
+      {/* Modal informativo: se abrió nueva pestaña para dar de alta la pregunta */}
+      <FeedbackModal
+        open={modalNuevaPestania}
+        variant="info"
+        iconOverride="refresh"
+        title="Agregar pregunta"
+        message="Se abrió una nueva pestaña para dar de alta la pregunta. Una vez guardada, presione Actualizar para reflejar los cambios."
+        onClose={() => setModalNuevaPestania(false)}
       />
 
       {/* Modal Flujo alternativo 9.A: Competencias no evaluables */}

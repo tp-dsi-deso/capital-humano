@@ -34,30 +34,57 @@ export default function HomePage() {
           </Button>
         </div>
 
-        <Card className="bg-white max-w-[680px] flex flex-col justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center rounded-full bg-[var(--brand-primario-fuerte)]/10 px-3 py-1 text-[12px] font-semibold text-[var(--brand-primario-fuerte)]">
-              Caso de Uso 025
-            </span>
-            <h2 className="titulo-h2 text-[var(--brand-primario-fuerte)]">
-              Evaluar candidatos
-            </h2>
-            <p className="cuerpo-pequeno text-[var(--texto-secundario)]">
-              Busque candidatos por criterios y estado, seleccione el puesto y
-              valide sus competencias y factores para generar cuestionarios con
-              claves alfanuméricas de 8 caracteres.
-            </p>
-          </div>
-          <div className="flex justify-end">
-            <Button
-              variant="primary"
-              leftIcon={<PlusIcon size={12} />}
-              onClick={() => router.push("/evaluar-candidatos")}
-            >
-              Iniciar evaluación
-            </Button>
-          </div>
-        </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <Card className="bg-white flex flex-col justify-between gap-4">
+            <div className="space-y-1.5">
+              <h2 className="titulo-h2 text-[var(--brand-primario-fuerte)]">
+                Evaluar candidatos
+              </h2>
+              <p className="cuerpo-pequeno text-[var(--texto-secundario)]">
+                Busque candidatos por criterios y estado, seleccione el puesto y
+                valide sus competencias y factores para generar cuestionarios
+                con claves alfanuméricas de 8 caracteres.
+              </p>
+            </div>
+            <div className="flex justify-end">
+              <Button
+                variant="primary"
+                leftIcon={<PlusIcon size={12} />}
+                onClick={() => router.push("/evaluar-candidatos")}
+              >
+                Iniciar evaluación
+              </Button>
+            </div>
+          </Card>
+
+          <Card className="bg-white flex flex-col justify-between gap-4">
+            <div className="space-y-1.5">
+              <h2 className="titulo-h2 text-[var(--brand-primario-fuerte)]">
+                Gestor de preguntas
+              </h2>
+              <p className="cuerpo-pequeno text-[var(--texto-secundario)]">
+                Consulte preguntas por competencia, factor, nombre y estado
+                (Libres, En curso, Bloqueadas), visualice detalles con
+                ponderaciones, cree nuevas preguntas, modifique y elimine
+                preguntas disponibles.
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2.5">
+              <Button
+                variant="secondary"
+                onClick={() => router.push("/preguntas/alta")}
+              >
+                Nueva pregunta
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => router.push("/preguntas")}
+              >
+                Abrir gestor
+              </Button>
+            </div>
+          </Card>
+        </div>
       </main>
     </div>
   );

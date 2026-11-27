@@ -9,7 +9,7 @@ export const API_BASE_URL = (
 ).replace(/\/+$/, "");
 
 /**
- * Consultor activo temporal hasta integrar autenticación real (CU 01).
+ * Consultor activo temporal hasta integrar autenticación real.
  * El backend normaliza `X-Usuario-Ldap` a mayúsculas antes de consultar la BD.
  */
 export const CONSULTOR_ACTIVO: ConsultorActivo = {
@@ -57,6 +57,23 @@ export function getConsultorHeaders(
     "X-Usuario-Ldap": CONSULTOR_ACTIVO.idLdap,
     ...extraHeaders,
   };
+}
+
+/**
+ * Ejecuta una petición HTTP con `fetch` traduciendo fallos de red/conexión a un
+ * mensaje legible en español.
+ */
+export async function ejecutarFetch(
+  input: string,
+  init?: RequestInit
+): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch {
+    throw new Error(
+      "No se pudo conectar con el servidor. Verificá que el backend esté en ejecución."
+    );
+  }
 }
 
 /**
