@@ -441,7 +441,7 @@ export function PantallaGestionPreguntas() {
         <PageHeader
           title="Gestor de preguntas"
           subtitle="Administre, consulte y gestione las preguntas asociadas a cada competencia y factor para las evaluaciones."
-          onBack={() => router.push("/")}
+          onBack={() => router.push("/consultor")}
         />
 
         {/* Tarjeta 1: Criterios de búsqueda */}

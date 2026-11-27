@@ -114,7 +114,7 @@ export function EvaluarCandidatosWizard() {
     return () => window.removeEventListener("pageshow", handlePageShow);
   }, [reiniciarFlujo]);
 
-  const solicitarSalida = (destinoHref: string = "/") => {
+  const solicitarSalida = (destinoHref: string = "/consultor") => {
     if (hayProgresoSinGuardar) {
       setPendingNavHref(destinoHref);
       setMostrarModalCancelar(true);
@@ -146,11 +146,11 @@ export function EvaluarCandidatosWizard() {
       irAFase(1);
       return;
     }
-    solicitarSalida("/");
+    solicitarSalida("/consultor");
   };
 
   const confirmarCancelar = () => {
-    const destino = pendingNavHref || "/";
+    const destino = pendingNavHref || "/consultor";
     setMostrarModalCancelar(false);
     setPendingNavHref(null);
     reiniciarFlujo();
@@ -169,7 +169,7 @@ export function EvaluarCandidatosWizard() {
 
   const handleEvaluacionFinalizada = () => {
     reiniciarFlujo();
-    router.push("/");
+    router.push("/consultor");
   };
 
   return (

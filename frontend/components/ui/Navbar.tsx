@@ -99,8 +99,8 @@ export function Navbar({
           {/* Marca */}
           <div className="flex items-center pr-5 sm:pr-6 border-r border-[#D9D9D9] shrink-0">
             <a
-              href="/"
-              onClick={(e) => handleLinkClick(e, "/", "Inicio")}
+              href="/consultor"
+              onClick={(e) => handleLinkClick(e, "/consultor", "Inicio")}
               className="flex items-center gap-2.5 text-[var(--brand-primario-fuerte)] hover:opacity-90 transition-opacity"
             >
               <LogoCapitalHumano size={30} />
@@ -326,8 +326,12 @@ export function Navbar({
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() =>
-                      handleFuncionalidadPendiente("Cerrar sesión")
+                    onClick={(e) =>
+                      handleLinkClick(
+                        e,
+                        "/?sesionCerrada=consultor",
+                        "Cerrar sesión"
+                      )
                     }
                     className="w-full text-left px-4 py-2 text-[14px] font-medium text-[var(--estado-error-fuerte)] hover:bg-[#F9EFEF] cursor-pointer"
                   >
