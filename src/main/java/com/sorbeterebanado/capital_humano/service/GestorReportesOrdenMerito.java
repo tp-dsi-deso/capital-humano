@@ -1,9 +1,8 @@
 package com.sorbeterebanado.capital_humano.service;
 
-import com.sorbeterebanado.capital_humano.dao.CuestionarioDAO;
-import com.sorbeterebanado.capital_humano.dao.EvaluacionDAO;
-import com.sorbeterebanado.capital_humano.dao.PuestoDAO;
-import com.sorbeterebanado.capital_humano.dao.ResultadoCompetenciaDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.CuestionarioDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.EvaluacionDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.PuestoDAO;
 import com.sorbeterebanado.capital_humano.domain.Candidato;
 import com.sorbeterebanado.capital_humano.domain.Cuestionario;
 import com.sorbeterebanado.capital_humano.domain.EstadoCuestionario;
@@ -38,7 +37,7 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-//Gestor del Caso de Uso 28: Emitir orden de mérito
+// Gestor del Caso de Uso 28: Emitir orden de mérito
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -49,7 +48,7 @@ public class GestorReportesOrdenMerito {
     private final PuestoDAO puestoDAO;
     private final EvaluacionDAO evaluacionDAO;
     private final CuestionarioDAO cuestionarioDAO;
-    private final ResultadoCompetenciaDAO resultadoCompetenciaDAO;
+
     //Resultado interno de si el candidato tiene o no cuestionarios completos
     private record Clasificacion(Candidato candidato, boolean apto, BigDecimal puntaje, String motivo,
             boolean tieneCuestionariosCompletos) {
@@ -61,7 +60,7 @@ public class GestorReportesOrdenMerito {
     //@return puestos que cumplen los criterios
     
     public List<PuestoOrdenMeritoDTO> buscarPuestos(Long codigo, String nombre, String empresa) {
-        List<Puesto> puestos = puestoDAO.buscarPuestos(codigo, textoONulo(nombre), textoONulo(empresa));
+        Set<Puesto> puestos = puestoDAO.buscarPuestos(codigo, textoONulo(nombre), textoONulo(empresa));
         return puestos.stream().map(this::armarPuestoOrdenMeritoDTO).toList();
     }
 
@@ -89,8 +88,8 @@ public class GestorReportesOrdenMerito {
         Puesto puesto = obtenerPuestoActivo(puestoId);
         validarEvaluacionesDelPuesto(puestoId, seleccionadas);
 
-        List<Cuestionario> cuestionarios = cuestionarioDAO.buscarPorEvaluaciones(seleccionadas);
-        Map<Long, List<ResultadoCompetencia>> resultados = cargarResultados(cuestionarios);
+        Set<Cuestionario> cuestionarios = cuestionarioDAO.buscarPorEvaluaciones(seleccionadas);
+        Map<Long, List<ResultadoCompetencia>> resultados = extraerResultados(cuestionarios);
 
         Map<Long, List<Cuestionario>> porCandidato = cuestionarios.stream()
                 .collect(Collectors.groupingBy(c -> c.getCandidato().getId(), LinkedHashMap::new,
@@ -133,8 +132,9 @@ public class GestorReportesOrdenMerito {
     public DetalleCandidatoEvaluacionesDTO obtenerDetalleCandidato(Long candidatoId,
             Collection<Long> evaluacionesIds) {
         Set<Long> seleccionadas = normalizarEvaluaciones(evaluacionesIds);
-        List<Cuestionario> cuestionarios = cuestionarioDAO.buscarPorCandidatoYEvaluaciones(candidatoId,
-                seleccionadas);
+        List<Cuestionario> cuestionarios = new ArrayList<>(
+                cuestionarioDAO.buscarPorCandidatoYEvaluaciones(candidatoId, seleccionadas));
+
         if (cuestionarios.isEmpty()) {
             throw new RecursoNoEncontradoException(
                     "El candidato " + candidatoId + " no posee cuestionarios en las evaluaciones seleccionadas");
@@ -144,7 +144,7 @@ public class GestorReportesOrdenMerito {
         Long puestoId = cuestionarios.get(0).getEvaluacion().getPuesto().getId();
         Puesto puesto = obtenerPuestoActivo(puestoId);
         Clasificacion clasificacion = clasificar(candidato, cuestionarios, seleccionadas,
-                puesto.getCompetencias(), cargarResultados(cuestionarios));
+                puesto.getCompetencias(), extraerResultados(cuestionarios));
 
         List<CandidatoEvaluacionItemDTO> items = cuestionarios.stream()
                 .map(this::armarCandidatoEvaluacionItemDTO)
@@ -161,8 +161,8 @@ public class GestorReportesOrdenMerito {
 
    //Clasificacion: determina si el candidato es apto
     private Clasificacion clasificar(Candidato candidato, List<Cuestionario> cuestionarios,
-            Set<Long> evaluacionesSeleccionadas, List<PuestoCompetencia> requisitos,
-            Map<Long, List<ResultadoCompetencia>> resultados) {
+                                     Set<Long> evaluacionesSeleccionadas, Collection<PuestoCompetencia> requisitos,
+                                     Map<Long, List<ResultadoCompetencia>> resultados) {
 
         boolean tieneCompletos = cuestionarios.stream().anyMatch(this::estaCompleto);
 
@@ -228,8 +228,11 @@ public class GestorReportesOrdenMerito {
 
     //carga y validaciones
     private Puesto obtenerPuestoActivo(Long puestoId) {
-        return puestoDAO.buscarPorIdConRequisitos(puestoId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el puesto " + puestoId));
+        Puesto puesto = puestoDAO.buscarPorId(puestoId);
+        if (puesto == null) {
+            throw new RecursoNoEncontradoException("No existe el puesto " + puestoId);
+        }
+        return puesto;
     }
 
     private Set<Long> normalizarEvaluaciones(Collection<Long> evaluacionesIds) {
@@ -253,17 +256,14 @@ public class GestorReportesOrdenMerito {
         }
     }
 
-   //carga en una sola consulta los resultados de las competencias
-    private Map<Long, List<ResultadoCompetencia>> cargarResultados(List<Cuestionario> cuestionarios) {
-        List<Long> completos = cuestionarios.stream()
+    // Extrae los resultados ya cargados en los cuestionarios completos
+    private Map<Long, List<ResultadoCompetencia>> extraerResultados(Collection<Cuestionario> cuestionarios) {
+        return cuestionarios.stream()
                 .filter(this::estaCompleto)
-                .map(Cuestionario::getId)
-                .toList();
-        if (completos.isEmpty()) {
-            return Map.of();
-        }
-        return resultadoCompetenciaDAO.buscarPorCuestionarios(completos).stream()
-                .collect(Collectors.groupingBy(rc -> rc.getCuestionario().getId()));
+                .collect(Collectors.toMap(
+                        Cuestionario::getId,
+                        c -> new ArrayList<>(c.getResultadosCompetencia())
+                ));
     }
 
     private String textoONulo(String texto) {
@@ -276,7 +276,7 @@ public class GestorReportesOrdenMerito {
 
         //arma DTOs
     private PuestoOrdenMeritoDTO armarPuestoOrdenMeritoDTO(Puesto puesto) {
-        List<Evaluacion> evaluaciones = evaluacionDAO.buscarPorPuesto(puesto.getId());
+        Set<Evaluacion> evaluaciones = evaluacionDAO.buscarPorPuesto(puesto.getId());
         int candidatos = (int) evaluaciones.stream()
                 .flatMap(e -> e.getCuestionarios().stream())
                 .map(c -> c.getCandidato().getId())

@@ -79,6 +79,27 @@ public interface CuestionarioRepository extends JpaRepository<Cuestionario, Long
     List<Cuestionario> buscarConResultadosPorEvaluaciones(@Param("ids") Collection<Long> ids);
 
     /**
+     * Busca cuestionarios de las evaluaciones y candidatos indicados.
+     *
+     * @param candidatoId id de candidato.
+     * @param evaluacionIds ids de evaluaciones.
+     * @return cuestionarios de las evaluaciones y candidatos.
+     */
+    @Query("""
+        select c from Cuestionario c
+        join fetch c.candidato
+        join fetch c.evaluacion e
+        join fetch e.puesto
+        left join fetch c.resultadosCompetencia rc
+        left join fetch rc.competencia
+        where c.candidato.id = :candidatoId and c.evaluacion.id in :evaluacionIds
+        order by e.id
+        """)
+    List<Cuestionario> buscarPorCandidatoYEvaluaciones(
+            @Param("candidatoId") Long candidatoId,
+            @Param("evaluacionIds") Collection<Long> evaluacionIds);
+
+    /**
      * Inicializa las respuestas (con opción elegida y pregunta) de los cuestionarios
      * de las evaluaciones indicadas; el resultado se ignora.
      *
