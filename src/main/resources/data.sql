@@ -73,8 +73,8 @@ INSERT INTO public.puesto_competencia (puntaje_minimo, competencia_id, puesto_id
 
 -- 8) CONSULTOR
 INSERT INTO public.consultor (id, apellido, email, nombre, "password", rol, usuario_id_ldap) VALUES
-                                                                                                 (1, 'Gómez', 'lgomez@capitalhumano.com', 'Laura', 'Pass1234', 'ADMIN', 'lgomez'),
-                                                                                                 (2, 'Pérez', 'jperez@capitalhumano.com', 'Juan', 'Pass5678', 'CONSULTOR', 'jperez')
+                                                                                                 (1, 'González', 'mgonzalez@capitalhumano.com', 'Mariana', 'Pass1234', 'ADMIN', 'MGONZALEZ'),
+                                                                                                 (2, 'Pérez', 'jperez@capitalhumano.com', 'Juan', 'Pass5678', 'CONSULTOR', 'JPEREZ')
     ON CONFLICT DO NOTHING;
 
 -- 9) CONFIGURACION_GENERAL
