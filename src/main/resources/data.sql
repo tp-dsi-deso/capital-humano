@@ -104,18 +104,22 @@ INSERT INTO public.cuestionario (id, cant_accesos, clave_ingreso, estado, fecha_
 
 -- 13) BLOQUE_PREGUNTAS (depende de cuestionario)
 INSERT INTO public.bloque_preguntas (id, completado, numero_bloque, cuestionario_id) VALUES
-                                                                                         (1, true, 1, 1),
-                                                                                         (2, true, 2, 1),
-                                                                                         (3, false, 1, 2),
-                                                                                         (4, false, 2, 2)
+    (1, true, 1, 1),
+    (2, true, 2, 1),
+    (3, false, 1, 2),
+    (4, false, 2, 2),
+    (5, false, 1, 3),
+    (6, false, 2, 3)
     ON CONFLICT DO NOTHING;
 
 -- 14) BLOQUE_PREGUNTA (PK compuesta bloque_id + orden)
 INSERT INTO public.bloque_pregunta (bloque_id, pregunta_id, orden) VALUES
-                                                                       (1, 1, 0), (1, 2, 1), (1, 3, 2),
-                                                                       (2, 4, 0), (2, 5, 1), (2, 6, 2),
-                                                                       (3, 1, 0), (3, 2, 1), (3, 3, 2),
-                                                                       (4, 4, 0), (4, 5, 1), (4, 6, 2)
+    (1, 1, 0), (1, 2, 1), (1, 3, 2),
+    (2, 4, 0), (2, 5, 1), (2, 6, 2),
+    (3, 1, 0), (3, 2, 1), (3, 3, 2),
+    (4, 4, 0), (4, 5, 1), (4, 6, 2),
+    (5, 1, 0), (5, 2, 1), (5, 3, 2),
+    (6, 4, 0), (6, 5, 1), (6, 6, 2)
     ON CONFLICT DO NOTHING;
 
 -- 15) RESPUESTA (id sin IDENTITY: se asigna manualmente)
@@ -158,7 +162,6 @@ INSERT INTO public.auditoria (id, codigo_entidad_afectada, entidad_afectada, fec
 
 -- =====================================================================
 -- Sincronización de secuencias IDENTITY
--- (porque respuesta, resultado_competencia y resultado_factor no tienen secuencia)
 -- =====================================================================
 SELECT setval(pg_get_serial_sequence('public.auditoria', 'id'), COALESCE(MAX(id), 1)) FROM public.auditoria;
 SELECT setval(pg_get_serial_sequence('public.candidato', 'id'), COALESCE(MAX(id), 1)) FROM public.candidato;
@@ -173,3 +176,6 @@ SELECT setval(pg_get_serial_sequence('public.evaluacion', 'id'), COALESCE(MAX(id
 SELECT setval(pg_get_serial_sequence('public.opcion', 'id'), COALESCE(MAX(id), 1)) FROM public.opcion;
 SELECT setval(pg_get_serial_sequence('public.cuestionario', 'id'), COALESCE(MAX(id), 1)) FROM public.cuestionario;
 SELECT setval(pg_get_serial_sequence('public.bloque_preguntas', 'id'), COALESCE(MAX(id), 1)) FROM public.bloque_preguntas;
+SELECT setval('public.respuesta_seq', COALESCE((SELECT MAX(id) FROM public.respuesta), 1) + 50, true);
+SELECT setval('public.resultado_competencia_seq', COALESCE((SELECT MAX(id) FROM public.resultado_competencia), 1) + 50, true);
+SELECT setval('public.resultado_factor_seq', COALESCE((SELECT MAX(id) FROM public.resultado_factor), 1) + 50, true);
