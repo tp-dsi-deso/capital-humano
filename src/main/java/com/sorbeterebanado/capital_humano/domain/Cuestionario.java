@@ -65,6 +65,12 @@ public class Cuestionario {
     @EqualsAndHashCode.Exclude
     private Evaluacion evaluacion;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "configuracion_id", nullable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private ConfiguracionGeneral configuracion;
+
     @OneToMany(mappedBy = "cuestionario", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("numeroBloque ASC")
     @Builder.Default
@@ -82,4 +88,22 @@ public class Cuestionario {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<ResultadoCompetencia> resultadosCompetencia = new ArrayList<>();
+
+    /**
+     * Asocia un bloque de preguntas al cuestionario manteniendo sincronizados
+     * ambos lados de la relación bidireccional.
+     *
+     * @param bloque bloque de preguntas a agregar; si es {@code null} no realiza
+     *               cambios.
+     */
+    public void agregarBloque(BloquePreguntas bloque) {
+        if (bloque == null) {
+            return;
+        }
+        if (this.bloques == null) {
+            this.bloques = new ArrayList<>();
+        }
+        bloque.setCuestionario(this);
+        this.bloques.add(bloque);
+    }
 }

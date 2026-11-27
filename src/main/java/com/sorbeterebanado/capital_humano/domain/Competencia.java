@@ -11,7 +11,6 @@ import java.util.List;
  * Característica requerida por un puesto y evaluada mediante factores
  * asociados.
  */
-
 @Entity
 @SQLDelete(sql = "UPDATE competencia SET eliminado = true WHERE id = ?")
 @Data
@@ -39,4 +38,16 @@ public class Competencia {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<Factor> factores = new ArrayList<>();
+
+    /**
+     * Indica si la competencia está activa y posee al menos un factor
+     * válido para ser evaluada en un puesto.
+     */
+    public boolean tieneFactoresValidos() {
+        if (this.eliminado || this.factores == null) {
+            return false;
+        }
+        return this.factores.stream()
+                .anyMatch(f -> f != null && f.esValidoParaEvaluacion());
+    }
 }
