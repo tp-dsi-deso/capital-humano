@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class PuestoDAO {
     /** Mínimo de preguntas activas que exige un factor para ser evaluable. */
-    public static final int MIN_PREGUNTAS_ACTIVAS_POR_FACTOR = Factor.MINIMO_PREGUNTAS_EVALUACION;;
+    public static final int MIN_PREGUNTAS_ACTIVAS_POR_FACTOR = Factor.MINIMO_PREGUNTAS_EVALUACION;
 
     private final PuestoRepository repository;
 
