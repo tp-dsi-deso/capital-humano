@@ -7,6 +7,11 @@ import com.sorbeterebanado.capital_humano.dto.EvaluacionGeneradaDTO;
 import com.sorbeterebanado.capital_humano.dto.PuestoBusquedaDTO;
 import com.sorbeterebanado.capital_humano.dto.PuestoDetalleDTO;
 import com.sorbeterebanado.capital_humano.service.GestorEvaluacionCandidato;
+import com.sorbeterebanado.capital_humano.exportacion.DocumentoExportado;
+import com.sorbeterebanado.capital_humano.exportacion.FormatoExportacion;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -60,5 +65,25 @@ public class EvaluacionController {
             @RequestHeader(value = "X-Usuario-Ldap", required = false) String usuarioIdLdap) {
         EvaluacionGeneradaDTO generada = gestor.generarEvaluacion(datos, usuarioIdLdap);
         return ResponseEntity.status(HttpStatus.CREATED).body(generada);
+    }
+
+    /**
+     * Exporta el listado de candidatos y claves de ingreso de una evaluación en
+     * formato PDF o Excel.
+     *
+     * @param evaluacionId identificador de la evaluación generada.
+     * @param formato      formato de salida ({@code PDF} o {@code EXCEL}).
+     * @return documento binario listo para descargar.
+     */
+    @GetMapping("/{evaluacionId}/exportar")
+    public ResponseEntity<byte[]> exportarClaves(
+            @PathVariable Long evaluacionId,
+            @RequestParam(defaultValue = "EXCEL") FormatoExportacion formato) {
+        DocumentoExportado documento = gestor.exportarClavesEvaluacion(evaluacionId, formato);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(documento.contentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(documento.nombreArchivo()).build().toString())
+                .body(documento.contenido());
     }
 }
