@@ -1,1 +1,98 @@
-# capital-humano
+ Capital Humano — Gestión de Evaluaciones de Perfiles
+
+Trabajo Práctico Integrador de **Diseño de Sistemas de Información (3DSI)** — UTN Facultad Regional Santa Fe (2026).
+
+**Integrantes:** Acevedo, Salomón, Savini, Privitello.
+
+Sistema web para la administración del banco de preguntas por competencias y factores, generación de evaluaciones para candidatos con claves aleatorias, resolución de cuestionarios por bloques con control de tiempo e ingresos, y emisión y exportación de órdenes de mérito.
+
+---
+
+## Prerrequisitos
+
+Antes de ejecutar el proyecto, asegurarse de tener instalado:
+
+- **Docker** y **Docker Compose** (con Docker en ejecución)
+- **Java JDK 26+**
+- **Node.js 20+** y **npm**
+
+---
+
+## Cómo ejecutar el proyecto localmente
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/tp-dsi-deso/capital-humano.git
+cd capital-humano
+```
+
+### 2. Levantar la base de datos (PostgreSQL 17)
+
+Desde la raíz del repositorio:
+
+```bash
+docker compose up -d
+```
+
+Esto inicia el contenedor `capital-humano-db` en `localhost:5432` (base `ch_db`, usuario `ch_user`, contraseña `ch_password`).
+
+### 3. Levantar el backend (Spring Boot — puerto `8080`)
+
+En una terminal, ingresar a la carpeta `api`:
+
+- **Windows (PowerShell / CMD):**
+  ```powershell
+  cd api
+  .\mvnw.cmd spring-boot:run
+  ```
+- **Linux / macOS:**
+  ```bash
+  cd api
+  ./mvnw spring-boot:run
+  ```
+
+### 4. Levantar el frontend (Next.js — puerto `3000`)
+
+En una **segunda terminal**, ingresar a la carpeta `frontend`:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Luego abrir en el navegador: **[http://localhost:3000](http://localhost:3000)**
+
+---
+
+## Cómo probar los casos de uso en la aplicación
+
+Al abrir `http://localhost:3000`, la pantalla inicial permite ingresar con dos perfiles: perfil consultor y perfil candidato.
+
+---
+
+## Reiniciar la base de datos 
+
+Si durante las pruebas se modificaron los cuestionarios precargados (por ejemplo `ID 4`, `5`, `6`, `7` u `8`) y se desea volver al estado inicial limpio:
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+---
+
+## Documentación y diagramas (`/docs`)
+
+- **TP 1 — Mockups de interfaz:** [TP1_MOCKUPS_Acevedo_Salomón_Savini_Privitello.pdf](docs/TP1_MOCKUPS_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
+- **TP 2 y 3 — Diagrama de clases:** [TP2y3_DIAGRAMA-DE-CLASES_Acevedo_Salomón_Savini_Privitello.pdf](docs/TP2y3_DIAGRAMA-DE-CLASES_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
+- **TP 4 — Diagrama Entidad-Relación:** [TP4_DIAGRAMA-ER_Acevedo_Salomón_Savini_Privitello.jpg](docs/TP4_DIAGRAMA-ER_Acevedo_Salom%C3%B3n_Savini_Privitello.jpg)
+- **TP 5 — Diagramas de secuencia:**
+  - CU 20 (Gestionar preguntas): [TP5_CU20-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP5_CU20-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+  - CU 21 (Dar de alta pregunta): [TP5_CU21-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP5_CU21-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+  - CU 25 (Evaluar candidatos): [TP5_CU25-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP5_CU25-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+- **TP 6 — Diagramas de secuencia y despliegue:**
+  - CU 26 (Completar cuestionario): [TP6_CU26-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP6_CU26-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+  - CU 28 (Emitir orden de mérito): [TP6_CU28-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP6_CU28-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+  - Diagrama de despliegue: [TP6_DIAGRAMA-DESPLIEGUE_Acevedo_Salomón_Savini_Privitello.pdf](docs/TP6_DIAGRAMA-DESPLIEGUE_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
