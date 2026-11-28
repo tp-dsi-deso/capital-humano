@@ -208,15 +208,15 @@ export function Navbar({
                   >
                     Nueva evaluación
                   </a>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleFuncionalidadPendiente("Orden de mérito")
+                  <a
+                    href="/orden-merito"
+                    onClick={(e) =>
+                      handleLinkClick(e, "/orden-merito", "Orden de mérito")
                     }
-                    className="w-full text-left px-4 py-2 text-[14px] text-[var(--texto-primario)] hover:bg-[var(--superficie-secundaria)] cursor-pointer"
+                    className="block px-4 py-2 text-[14px] font-medium text-[var(--brand-primario-fuerte)] hover:bg-[var(--superficie-secundaria)]"
                   >
                     Orden de mérito
-                  </button>
+                  </a>
                   <button
                     type="button"
                     onClick={() =>

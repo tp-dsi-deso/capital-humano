@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { Button, Card, Navbar, PlusIcon } from "@/components/ui";
+import { AwardIcon, Button, Card, Navbar, PlusIcon } from "@/components/ui";
 
 export default function ConsultorHomePage() {
   const router = useRouter();
@@ -34,7 +34,7 @@ export default function ConsultorHomePage() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <Card className="bg-white flex flex-col justify-between gap-4">
             <div className="space-y-1.5">
               <h2 className="titulo-h2 text-[var(--brand-primario-fuerte)]">
@@ -81,6 +81,28 @@ export default function ConsultorHomePage() {
                 onClick={() => router.push("/preguntas")}
               >
                 Abrir gestor
+              </Button>
+            </div>
+          </Card>
+
+          <Card className="bg-white flex flex-col justify-between gap-4">
+            <div className="space-y-1.5">
+              <h2 className="titulo-h2 text-[var(--brand-primario-fuerte)]">
+                Orden de mérito
+              </h2>
+              <p className="cuerpo-pequeno text-[var(--texto-secundario)]">
+                Filtre puestos con o sin evaluaciones, consolide una o varias
+                evaluaciones para clasificar candidatos aptos y no aptos,
+                inspeccione desgloses y exporte en PDF o Excel.
+              </p>
+            </div>
+            <div className="flex justify-end">
+              <Button
+                variant="primary"
+                leftIcon={<AwardIcon size={16} />}
+                onClick={() => router.push("/orden-merito")}
+              >
+                Emitir orden de mérito
               </Button>
             </div>
           </Card>

@@ -12,13 +12,35 @@ import {
 } from "@/components/ui";
 import { emitirAlertaSonoraSuave } from "@/lib/soundAlert";
 
-const EJEMPLOS_SEED = [
-  { id: 1, etiqueta: "Cuestionario #1", detalle: "Completo (01.4)" },
-  { id: 2, etiqueta: "Cuestionario #2", detalle: "Tiempo agotado (01.3)" },
-  { id: 3, etiqueta: "Cuestionario #3", detalle: "Sin contestar (vencido)" },
-  { id: 4, etiqueta: "Cuestionario #4", detalle: "Activo vigente (01)" },
-  { id: 5, etiqueta: "Cuestionario #5", detalle: "En proceso (01.2)" },
-  { id: 6, etiqueta: "Cuestionario #6", detalle: "Sin accesos (01.5)" },
+const REFERENCIAS_ID_PRUEBA = [
+  {
+    id: "ID 4",
+    descripcion: "Candidato ingresa por primera vez (cuestionario activo vigente).",
+  },
+  {
+    id: "ID 5",
+    descripcion:
+      "Candidato reanuda un cuestionario en proceso (1 de 3 ingresos utilizados).",
+  },
+  {
+    id: "ID 1",
+    descripcion: "Candidato intenta ingresar a un cuestionario ya completado.",
+  },
+  {
+    id: "ID 2 (o ID 7)",
+    descripcion:
+      "Candidato excedió el tiempo máximo requerido para completar el cuestionario.",
+  },
+  {
+    id: "ID 6 (o ID 11)",
+    descripcion:
+      "Candidato ingresó más de tres veces (límite máximo de accesos alcanzado).",
+  },
+  {
+    id: "ID 3 (o ID 8)",
+    descripcion:
+      "Candidato no inició el cuestionario dentro del plazo de activación (sin contestar).",
+  },
 ];
 
 export default function AccesoCandidatoPage() {
@@ -31,7 +53,7 @@ export default function AccesoCandidatoPage() {
     const limpio = cuestionarioId.trim();
     const numero = Number(limpio);
     if (!limpio || !Number.isInteger(numero) || numero <= 0) {
-      setError("Ingrese un número de cuestionario válido (entero positivo).");
+      setError("Ingrese un ID válido (número entero positivo).");
       emitirAlertaSonoraSuave();
       return;
     }
@@ -67,8 +89,7 @@ export default function AccesoCandidatoPage() {
                 Portal del Candidato
               </h1>
               <p className="cuerpo-pequeno text-[var(--texto-secundario)] leading-relaxed">
-                Ingrese el identificador del cuestionario que desea abrir para
-                continuar con la evaluación.
+                Ingrese el ID del cuestionario para acceder a la evaluación.
               </p>
             </div>
 
@@ -86,7 +107,7 @@ export default function AccesoCandidatoPage() {
 
             <form onSubmit={ingresar} className="flex flex-col gap-4" noValidate>
               <FormField
-                label="ID de cuestionario"
+                label="ID"
                 htmlFor="input-cuestionario-id"
                 error={error || undefined}
               >
@@ -107,37 +128,29 @@ export default function AccesoCandidatoPage() {
 
               <div className="flex justify-end">
                 <Button type="submit" variant="primary">
-                  Abrir cuestionario
+                  Ingresar
                 </Button>
               </div>
             </form>
 
-            {/* Accesos rápidos a los cuestionarios precargados del seed */}
-            <div className="pt-4 border-t border-[#E4E5EA] space-y-2.5">
+            {/* Referencia de IDs precargados en la base de datos */}
+            <div className="pt-4 border-t border-[#E4E5EA] space-y-2">
               <p className="text-[12.5px] font-semibold uppercase tracking-wide text-[var(--texto-secundario)]">
-                Datos precargados para prueba rápida
+                IDs de referencia para pruebas
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {EJEMPLOS_SEED.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => router.push(`/cuestionario/${item.id}`)}
-                    className="rounded-[6px] border border-[#C9CBD3] bg-[#F7F8FA] px-3 py-2.5 text-left hover:border-[var(--brand-primario-fuerte)] hover:bg-[#ECEEF3] transition-colors cursor-pointer"
-                  >
-                    <p className="text-[13.5px] font-semibold text-[var(--brand-primario-fuerte)]">
-                      {item.etiqueta}
-                    </p>
-                    <p className="text-[12px] text-[var(--texto-secundario)]">
-                      {item.detalle}
-                    </p>
-                  </button>
+              <ul className="space-y-1.5 text-[13px] leading-relaxed text-[var(--texto-secundario)]">
+                {REFERENCIAS_ID_PRUEBA.map((item) => (
+                  <li key={item.id}>
+                    <strong className="font-semibold text-[var(--brand-primario-fuerte)]">
+                      {item.id}:
+                    </strong>{" "}
+                    {item.descripcion}
+                  </li>
                 ))}
-              </div>
-              <p className="text-[12px] text-[var(--texto-secundario)]">
-                Para probar un cuestionario activo nuevo de punta a punta,
-                genere una evaluación desde el perfil Consultor e ingrese el ID
-                asignado.
+              </ul>
+              <p className="pt-1 text-[12px] text-[var(--texto-secundario)]">
+                También puede ingresar el ID de un cuestionario nuevo generado
+                desde el perfil Consultor al crear una evaluación.
               </p>
             </div>
           </div>

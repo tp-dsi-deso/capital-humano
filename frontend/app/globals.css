@@ -129,6 +129,13 @@ body {
   background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%;
 }
 
+/* Fondo sutil — Orden de mérito (CU 028): trama de puntos ordenados sobre blanco */
+.bg-orden-merito-surface {
+  background-color: var(--superficie-primaria);
+  background-image: radial-gradient(rgba(37, 46, 78, 0.095) 1.15px, transparent 1.15px);
+  background-size: 22px 22px;
+}
+
 /* Micro-animaciones sobrias para confirmación de finalización */
 @keyframes ch-check-draw {
   from {
