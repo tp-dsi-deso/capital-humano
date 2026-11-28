@@ -1,10 +1,13 @@
 package com.sorbeterebanado.capital_humano.dto;
 
-//resumen de un puesto en la lista de puestos
+/**
+ * Resumen de un puesto para la grilla de búsqueda de orden de mérito.
+ */
 public record PuestoOrdenMeritoDTO(
         Long codigo,
         String nombre,
         String empresa,
         int cantidadCandidatos,
+                int cantidadEvaluaciones,
         int cantidadEvaluacionesCompletas) {
 }

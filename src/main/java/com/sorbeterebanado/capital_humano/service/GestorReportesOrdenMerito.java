@@ -1,5 +1,11 @@
 package com.sorbeterebanado.capital_humano.service;
 
+import com.sorbeterebanado.capital_humano.exportacion.DetalleOrdenMerito;
+import com.sorbeterebanado.capital_humano.exportacion.DocumentoExportado;
+import com.sorbeterebanado.capital_humano.exportacion.FactoriaExportador;
+import com.sorbeterebanado.capital_humano.exportacion.FormatoExportacion;
+import com.sorbeterebanado.capital_humano.exportacion.IExportadorFormato;
+import com.sorbeterebanado.capital_humano.exportacion.ReporteOrdenMerito;
 import com.sorbeterebanado.capital_humano.repository.dao.CuestionarioDAO;
 import com.sorbeterebanado.capital_humano.repository.dao.EvaluacionDAO;
 import com.sorbeterebanado.capital_humano.repository.dao.PuestoDAO;
@@ -48,6 +54,7 @@ public class GestorReportesOrdenMerito {
     private final PuestoDAO puestoDAO;
     private final EvaluacionDAO evaluacionDAO;
     private final CuestionarioDAO cuestionarioDAO;
+    private final FactoriaExportador factoriaExportador;
 
     //Resultado interno de si el candidato tiene o no cuestionarios completos
     private record Clasificacion(Candidato candidato, boolean apto, BigDecimal puntaje, String motivo,
@@ -123,6 +130,68 @@ public class GestorReportesOrdenMerito {
                 noAptos);
     }
 
+    /**
+     * Genera el orden de mérito y lo exporta en el formato indicado (PDF o Excel)
+     * mediante el patrón Bridge ({@link ReporteOrdenMerito} y
+     * {@link IExportadorFormato}).
+     *
+     * @param puestoId        código del puesto.
+     * @param evaluacionesIds evaluaciones seleccionadas.
+     * @param formato         formato de salida deseado.
+     * @param consultorEmisor identificador del consultor que emite el reporte.
+     * @return documento binario listo para descargar o imprimir.
+     */
+    public DocumentoExportado exportarOrdenMerito(
+                    Long puestoId,
+                    Collection<Long> evaluacionesIds,
+                    FormatoExportacion formato,
+                    String consultorEmisor) {
+            if (formato == null) {
+                    throw new ValidacionNegocioException(
+                                    "Debe indicar un formato de exportación válido (PDF o EXCEL).");
+            }
+
+            OrdenMeritoDTO orden = generarOrdenMerito(puestoId, evaluacionesIds, consultorEmisor);
+
+            List<DetalleOrdenMerito> detalles = new ArrayList<>(orden.totalAptos() + orden.totalNoAptos());
+            int posicion = 1;
+            for (CandidatoAptoDTO apto : orden.candidatosAptos()) {
+                    detalles.add(new DetalleOrdenMerito(
+                                    posicion++,
+                                    apto.nroCandidato(),
+                                    apto.apellido(),
+                                    apto.nombre(),
+                                    apto.tipoDocumento(),
+                                    apto.nroDocumento(),
+                                    apto.puntajeTotal(),
+                                    true,
+                                    null));
+            }
+            for (CandidatoNoAptoDTO noApto : orden.candidatosNoAptos()) {
+                    detalles.add(new DetalleOrdenMerito(
+                                    null,
+                                    noApto.nroCandidato(),
+                                    noApto.apellido(),
+                                    noApto.nombre(),
+                                    noApto.tipoDocumento(),
+                                    noApto.nroDocumento(),
+                                    noApto.puntajeTotal(),
+                                    false,
+                                    noApto.motivo()));
+            }
+
+            IExportadorFormato exportador = factoriaExportador.obtenerExportador(formato);
+            ReporteOrdenMerito reporte = new ReporteOrdenMerito(
+                            orden.puestoNombre(),
+                            orden.empresaNombre(),
+                            orden.evaluacionesConsideradas(),
+                            orden.consultorEmisor(),
+                            orden.fechaEmision(),
+                            detalles,
+                            exportador);
+
+            return reporte.exportar();
+    }
 
      //@param candidatoId     código del candidato
      //@param evaluacionesIds evaluaciones consideradas
@@ -275,7 +344,7 @@ public class GestorReportesOrdenMerito {
     }
 
         //arma DTOs
-    private PuestoOrdenMeritoDTO armarPuestoOrdenMeritoDTO(Puesto puesto) {
+        private PuestoOrdenMeritoDTO armarPuestoOrdenMeritoDTO(Puesto puesto) {
         Set<Evaluacion> evaluaciones = evaluacionDAO.buscarPorPuesto(puesto.getId());
         int candidatos = (int) evaluaciones.stream()
                 .flatMap(e -> e.getCuestionarios().stream())
@@ -287,12 +356,16 @@ public class GestorReportesOrdenMerito {
                         && e.getCuestionarios().stream().allMatch(this::estaCompleto))
                 .count();
         return new PuestoOrdenMeritoDTO(puesto.getId(), puesto.getNombre(), puesto.getEmpresa().getNombre(),
-                candidatos, completas);
+                        candidatos, evaluaciones.size(), completas);
     }
 
     private EvaluacionResumenDTO armarEvaluacionResumenDTO(Evaluacion evaluacion) {
+            int totalCandidatos = evaluacion.getCuestionarios().size();
+            int completos = (int) evaluacion.getCuestionarios().stream()
+                            .filter(this::estaCompleto)
+                            .count();
         return new EvaluacionResumenDTO(evaluacion.getId(), nombreEvaluacion(evaluacion.getId()),
-                evaluacion.getFechaCreacion());
+                        evaluacion.getFechaCreacion(), totalCandidatos, completos);
     }
 
     private CandidatoAptoDTO armarCandidatoAptoDTO(Clasificacion c) {
