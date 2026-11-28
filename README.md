@@ -29,7 +29,7 @@ cd capital-humano
 
 ### 2. Levantar la base de datos (PostgreSQL 17)
 
-Desde la raíz del repositorio:
+Desde la raíz del repositorio (con docker desktop abierto):
 
 ```bash
 docker compose up -d
@@ -96,3 +96,5 @@ docker compose up -d
   - CU 26 (Completar cuestionario): [TP6_CU26-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP6_CU26-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
   - CU 28 (Emitir orden de mérito): [TP6_CU28-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP6_CU28-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
   - Diagrama de despliegue: [TP6_DIAGRAMA-DESPLIEGUE_Acevedo_Salomón_Savini_Privitello.pdf](docs/TP6_DIAGRAMA-DESPLIEGUE_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
+ 
+  - Luego, los mockups hechos para diseñar el frontend fueron hechos en Figma: https://www.figma.com/design/6U7hZHvkHY53vSULQ1Gn4r/Casos-de-uso?node-id=233-21565&t=CF5UEppum2taArF4-1 
