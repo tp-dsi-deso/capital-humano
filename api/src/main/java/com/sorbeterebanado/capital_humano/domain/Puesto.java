@@ -1,7 +1,12 @@
 package com.sorbeterebanado.capital_humano.domain;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 import org.hibernate.annotations.SQLDelete;
 
 import java.util.ArrayList;
@@ -73,7 +78,7 @@ public class Puesto {
     }
 
     public PuestoCompetencia agregarCompetencia(Competencia competencia, Integer puntajeMinimo) {
-        var requisito = PuestoCompetencia.builder()
+        PuestoCompetencia requisito = PuestoCompetencia.builder()
                 .id(new PuestoCompetenciaId(this.id, competencia.getId()))
                 .puesto(this)
                 .competencia(competencia)
