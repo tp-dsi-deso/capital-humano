@@ -138,7 +138,7 @@ export function DetailModal({
           </div>
         )}
 
-        <div className="mt-4 flex items-center justify-end gap-3 shrink-0">
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3 shrink-0">
           {actions ? (
             actions
           ) : (

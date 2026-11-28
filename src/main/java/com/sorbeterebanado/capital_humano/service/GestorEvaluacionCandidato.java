@@ -30,6 +30,13 @@ import com.sorbeterebanado.capital_humano.repository.dao.EvaluacionDAO;
 import com.sorbeterebanado.capital_humano.repository.dao.PreguntaDAO;
 import com.sorbeterebanado.capital_humano.repository.dao.PuestoDAO;
 import com.sorbeterebanado.capital_humano.repository.projection.DisponibilidadFactor;
+import com.sorbeterebanado.capital_humano.exportacion.DetalleClaveCandidato;
+import com.sorbeterebanado.capital_humano.exportacion.DocumentoExportado;
+import com.sorbeterebanado.capital_humano.exportacion.FactoriaExportador;
+import com.sorbeterebanado.capital_humano.exportacion.FormatoExportacion;
+import com.sorbeterebanado.capital_humano.exportacion.IExportadorFormato;
+import com.sorbeterebanado.capital_humano.exportacion.ReporteClavesEvaluacion;
+import java.util.Comparator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,20 +74,22 @@ public class GestorEvaluacionCandidato {
     private final CuestionarioDAO cuestionarioDAO;
     private final PreguntaDAO preguntaDAO;
     private final ConfiguracionDAO configuracionDAO;
+    private final FactoriaExportador factoriaExportador;
     private final SecureRandom random = new SecureRandom();
 
     /**
-     * Crea el gestor inyectando los DAOs necesarios.
+     * Crea el gestor inyectando los DAOs y componentes necesarios.
      *
-     * @param candidatoDAO     acceso a datos de candidatos.
-     * @param puestoDAO        acceso a datos de puestos y disponibilidad de
-     *                         preguntas.
-     * @param consultorDAO     acceso a datos de consultores.
-     * @param evaluacionDAO    persistencia y consulta de evaluaciones.
-     * @param cuestionarioDAO  verificación de unicidad de claves de ingreso.
-     * @param preguntaDAO      consulta de preguntas activas por factor para el
-     *                         sorteo.
-     * @param configuracionDAO consulta de la configuración general vigente.
+     * @param candidatoDAO       acceso a datos de candidatos.
+     * @param puestoDAO          acceso a datos de puestos y disponibilidad de
+     *                           preguntas.
+     * @param consultorDAO       acceso a datos de consultores.
+     * @param evaluacionDAO      persistencia y consulta de evaluaciones.
+     * @param cuestionarioDAO    verificación de unicidad de claves de ingreso.
+     * @param preguntaDAO        consulta de preguntas activas por factor para el
+     *                           sorteo.
+     * @param configuracionDAO   consulta de la configuración general vigente.
+     * @param factoriaExportador fábrica de exportadores de reportes por formato.
      */
     public GestorEvaluacionCandidato(
             CandidatoDAO candidatoDAO,
@@ -89,7 +98,8 @@ public class GestorEvaluacionCandidato {
             EvaluacionDAO evaluacionDAO,
             CuestionarioDAO cuestionarioDAO,
             PreguntaDAO preguntaDAO,
-            ConfiguracionDAO configuracionDAO) {
+            ConfiguracionDAO configuracionDAO,
+            FactoriaExportador factoriaExportador) {
         this.candidatoDAO = candidatoDAO;
         this.puestoDAO = puestoDAO;
         this.consultorDAO = consultorDAO;
@@ -97,6 +107,7 @@ public class GestorEvaluacionCandidato {
         this.cuestionarioDAO = cuestionarioDAO;
         this.preguntaDAO = preguntaDAO;
         this.configuracionDAO = configuracionDAO;
+        this.factoriaExportador = factoriaExportador;
     }
 
     /**
@@ -303,6 +314,54 @@ public class GestorEvaluacionCandidato {
         }
 
         return armarEvaluacionGeneradaDTO(evaluacion);
+    }
+
+    /**
+     * Exporta el listado de candidatos y sus claves de ingreso correspondientes a
+     * una evaluación en formato PDF o Excel mediante el patrón Bridge.
+     *
+     * @param evaluacionId identificador de la evaluación generada.
+     * @param formato      formato de salida deseado ({@code PDF} o {@code EXCEL}).
+     * @return documento binario listo para descargar.
+     * @throws ValidacionNegocioException   si el identificador o el formato no son
+     *                                      válidos.
+     * @throws RecursoNoEncontradoException si no existe la evaluación solicitada.
+     */
+    @Transactional(readOnly = true)
+    public DocumentoExportado exportarClavesEvaluacion(Long evaluacionId, FormatoExportacion formato) {
+        if (evaluacionId == null || evaluacionId <= 0) {
+            throw new ValidacionNegocioException("El código de evaluación debe ser mayor a cero.");
+        }
+        if (formato == null) {
+            throw new ValidacionNegocioException("Debe indicar un formato de exportación válido (PDF o EXCEL).");
+        }
+
+        Evaluacion evaluacion = evaluacionDAO.buscarPorId(evaluacionId);
+        if (evaluacion == null) {
+            throw new RecursoNoEncontradoException("No se encontró la evaluación solicitada.");
+        }
+
+        List<DetalleClaveCandidato> detalles = evaluacion.getCuestionarios().stream()
+                .sorted(Comparator.comparing(c -> c.getCandidato().getId()))
+                .map(c -> new DetalleClaveCandidato(
+                        c.getCandidato().getId(),
+                        c.getCandidato().getApellido(),
+                        c.getCandidato().getNombre(),
+                        c.getCandidato().getTipoDoc(),
+                        c.getCandidato().getNroDoc(),
+                        c.getClaveIngreso()))
+                .toList();
+
+        IExportadorFormato exportador = factoriaExportador.obtenerExportador(formato);
+        ReporteClavesEvaluacion reporte = new ReporteClavesEvaluacion(
+                evaluacion.getId(),
+                evaluacion.getPuesto().getNombre(),
+                evaluacion.getPuesto().getEmpresa().getNombre(),
+                evaluacion.getFechaCreacion(),
+                detalles,
+                exportador);
+
+        return reporte.exportar();
     }
 
     // Métodos auxiliares privados

@@ -7,17 +7,24 @@ import {
   ChevronDownSmallIcon,
   DetailModal,
   FeedbackModal,
+  FileExcelIcon,
+  FilePdfIcon,
   Pagination,
   SortArrowsIcon,
 } from "@/components/ui";
 import { ApiNegocioError } from "@/lib/apiClient";
-import { generarEvaluacion } from "@/services/evaluacionService";
+import {
+  exportarClavesEvaluacionArchivo,
+  generarEvaluacion,
+} from "@/services/evaluacionService";
+import { descargarBlobEnNavegador } from "@/services/ordenMeritoService";
 import type {
   CandidatoBusquedaDTO,
   EvaluacionGeneradaDTO,
   PuestoDetalleDTO,
   SortDirection,
 } from "@/types/evaluacion";
+import type { FormatoExportacion } from "@/types/ordenMerito";
 
 type ConfirmSortColumn = "id" | "apellido" | "nombre" | "nroDocumento";
 
@@ -51,6 +58,11 @@ export function PantallaConfirmacionEvaluacion({
   const [guardando, setGuardando] = useState(false);
   const [resumenGenerado, setResumenGenerado] =
     useState<EvaluacionGeneradaDTO | null>(null);
+  const [exportando, setExportando] = useState<FormatoExportacion | null>(null);
+  const [estadoExportacion, setEstadoExportacion] = useState<{
+    variant: "success" | "error";
+    message: string;
+  } | null>(null);
   const [errorModal, setErrorModal] = useState<{
     mensaje: string;
     detalles?: string[];
@@ -116,6 +128,7 @@ export function PantallaConfirmacionEvaluacion({
         puestoId: detallePuesto.id,
         candidatosIds: candidatosAEvaluar.map((c) => c.id),
       });
+      setEstadoExportacion(null);
       setResumenGenerado(resumen);
     } catch (err) {
       if (err instanceof ApiNegocioError) {
@@ -136,7 +149,34 @@ export function PantallaConfirmacionEvaluacion({
     }
   };
 
+  const handleExportarClaves = async (formato: FormatoExportacion) => {
+    if (!resumenGenerado) return;
+    setExportando(formato);
+    try {
+      const { blob, nombreArchivo } = await exportarClavesEvaluacionArchivo(
+        resumenGenerado.id,
+        formato
+      );
+      descargarBlobEnNavegador(blob, nombreArchivo);
+      setEstadoExportacion({
+        variant: "success",
+        message: `Se generó y descargó correctamente el archivo "${nombreArchivo}".`,
+      });
+    } catch (err) {
+      setEstadoExportacion({
+        variant: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Ocurrió un error al generar el archivo solicitado.",
+      });
+    } finally {
+      setExportando(null);
+    }
+  };
+
   const cerrarResumenYFinalizar = () => {
+    setEstadoExportacion(null);
     setResumenGenerado(null);
     onEvaluacionFinalizada();
   };
@@ -331,12 +371,42 @@ export function PantallaConfirmacionEvaluacion({
             </span>
           )
         }
-        footerNote="La evaluación y sus cuestionarios se guardaron correctamente con claves alfanuméricas de 8 caracteres."
-        footerNoteVariant="success"
+        footerNote={
+          estadoExportacion?.message ??
+          "La evaluación y sus cuestionarios se guardaron correctamente. Puede exportar el listado de claves en Excel o PDF antes de finalizar."
+        }
+        footerNoteVariant={estadoExportacion?.variant ?? "success"}
         actions={
-          <Button variant="success" onClick={cerrarResumenYFinalizar}>
-            Finalizar y volver al inicio
-          </Button>
+          <div className="w-full flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button
+                variant="success"
+                leftIcon={<FileExcelIcon size={17} />}
+                disabled={exportando !== null}
+                onClick={() => void handleExportarClaves("EXCEL")}
+              >
+                {exportando === "EXCEL"
+                  ? "Generando Excel..."
+                  : "Exportar Excel"}
+              </Button>
+              <Button
+                variant="primary"
+                leftIcon={<FilePdfIcon size={17} />}
+                disabled={exportando !== null}
+                onClick={() => void handleExportarClaves("PDF")}
+              >
+                {exportando === "PDF" ? "Generando PDF..." : "Exportar PDF"}
+              </Button>
+            </div>
+
+            <Button
+              variant="secondary"
+              disabled={exportando !== null}
+              onClick={cerrarResumenYFinalizar}
+            >
+              Finalizar y volver al inicio
+            </Button>
+          </div>
         }
       >
         {resumenGenerado && (

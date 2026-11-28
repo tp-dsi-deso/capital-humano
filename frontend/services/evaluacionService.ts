@@ -4,6 +4,7 @@ import {
   getConsultorHeaders,
   parseApiError,
 } from "@/lib/apiClient";
+import type { ArchivoExportado } from "@/services/ordenMeritoService";
 import type {
   CandidatoBusquedaDTO,
   CriteriosBusquedaCandidato,
@@ -12,6 +13,7 @@ import type {
   PuestoBusquedaDTO,
   PuestoDetalleDTO,
 } from "@/types/evaluacion";
+import type { FormatoExportacion } from "@/types/ordenMerito";
 
 /**
  * HTTP GET /evaluaciones/candidatos?apellido=...&nombre=...&nroCandidato=...&estados=...
@@ -98,4 +100,64 @@ export async function generarEvaluacion(
     );
   }
   return (await res.json()) as EvaluacionGeneradaDTO;
+}
+
+function extraerNombreArchivoClaves(
+  contentDisposition: string | null,
+  evaluacionId: number,
+  formato: FormatoExportacion
+): string {
+  const ext = formato === "EXCEL" ? "xlsx" : "pdf";
+  const fallback = `claves-evaluacion-${evaluacionId}.${ext}`;
+  if (!contentDisposition) return fallback;
+
+  const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;\n]+)/i);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim().replace(/^"|"$/g, ""));
+    } catch {
+      return utf8Match[1].trim().replace(/^"|"$/g, "");
+    }
+  }
+
+  const asciiMatch = contentDisposition.match(/filename="?([^";\n]+)"?/i);
+  if (asciiMatch?.[1]) {
+    return asciiMatch[1].trim();
+  }
+
+  return fallback;
+}
+
+/**
+ * HTTP GET /evaluaciones/{evaluacionId}/exportar?formato=PDF|EXCEL
+ * Invoca el patrón Bridge de exportación para descargar el listado de claves
+ * de ingreso de los candidatos de la evaluación.
+ */
+export async function exportarClavesEvaluacionArchivo(
+  evaluacionId: number,
+  formato: FormatoExportacion
+): Promise<ArchivoExportado> {
+  const query = new URLSearchParams({ formato });
+  const res = await ejecutarFetch(
+    `${API_BASE_URL}/evaluaciones/${evaluacionId}/exportar?${query.toString()}`,
+    {
+      method: "GET",
+      headers: getConsultorHeaders(),
+      cache: "no-store",
+    }
+  );
+  if (!res.ok) {
+    throw await parseApiError(
+      res,
+      `No se pudo exportar el listado de claves en formato ${formato}.`
+    );
+  }
+
+  const blob = await res.blob();
+  const nombreArchivo = extraerNombreArchivoClaves(
+    res.headers.get("Content-Disposition"),
+    evaluacionId,
+    formato
+  );
+  return { blob, nombreArchivo };
 }
