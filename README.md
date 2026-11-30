@@ -20,16 +20,17 @@ Antes de ejecutar el proyecto, asegurarse de tener instalado:
 
 ## Cómo ejecutar el proyecto localmente
 
-### 1. Clonar el repositorio
+### 1. Descargar el repositorio desde release ("Entrega TP - Capital Humano")
+
+Descargar la versión y descomprimir, tal que quedaría un archivo llamado 'capital-humano-1.0.0'. Pararse desde la terminal en el archivo. 
 
 ```bash
-git clone https://github.com/tp-dsi-deso/capital-humano.git
-cd capital-humano
+cd capital-humano-1.0.0
 ```
 
 ### 2. Levantar la base de datos (PostgreSQL 17)
 
-Desde la raíz del repositorio (con docker desktop abierto):
+Abrir la aplicación Docker Desktop y dejarla ejecutándose. Desde la raíz del repositorio (es decir, cumplido el paso anterior), hacer:
 
 ```bash
 docker compose up -d
