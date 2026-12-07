@@ -13,6 +13,7 @@ import {
   FilterChip,
   PrinterIcon,
   Tooltip,
+  type FeedbackModalVariant,
 } from "@/components/ui";
 import {
   descargarBlobEnNavegador,
@@ -55,7 +56,7 @@ export function PantallaVisualizacionOrdenMerito({
     "PDF" | "EXCEL" | "IMPRIMIR" | null
   >(null);
   const [feedbackModal, setFeedbackModal] = useState<{
-    variant: "success" | "error" | "info";
+    variant: FeedbackModalVariant;
     title: string;
     message: string;
   } | null>(null);
@@ -76,7 +77,7 @@ export function PantallaVisualizacionOrdenMerito({
     }
     const soloMinimo = filtrosNoApto.includes("NO_ALCANZA_MINIMO");
     return ordenMerito.candidatosNoAptos.filter((c) =>
-      soloMinimo ? c.puntajeTotal !== null : c.puntajeTotal === null
+      soloMinimo ? c.puntajeTotal !== null : c.puntajeTotal === null,
     );
   }, [ordenMerito.candidatosNoAptos, filtrosNoApto]);
 
@@ -84,7 +85,7 @@ export function PantallaVisualizacionOrdenMerito({
     setFiltrosNoApto((prev) =>
       prev.includes(filtro)
         ? prev.filter((item) => item !== filtro)
-        : [...prev, filtro]
+        : [...prev, filtro],
     );
   };
 
@@ -96,14 +97,14 @@ export function PantallaVisualizacionOrdenMerito({
     try {
       const data = await obtenerDetalleCandidatoOrdenMerito(
         nroCandidato,
-        evaluacionesIds
+        evaluacionesIds,
       );
       setDetalleCandidato(data);
     } catch (err) {
       setErrorDetalle(
         err instanceof Error
           ? err.message
-          : "No se pudo obtener el detalle del candidato."
+          : "No se pudo obtener el detalle del candidato.",
       );
     } finally {
       setCargandoDetalle(false);
@@ -116,7 +117,7 @@ export function PantallaVisualizacionOrdenMerito({
       const { blob, nombreArchivo } = await exportarOrdenMeritoArchivo(
         puestoId,
         evaluacionesIds,
-        formato
+        formato,
       );
       descargarBlobEnNavegador(blob, nombreArchivo);
       setFeedbackModal({
@@ -147,7 +148,7 @@ export function PantallaVisualizacionOrdenMerito({
       const { blob, nombreArchivo } = await exportarOrdenMeritoArchivo(
         puestoId,
         evaluacionesIds,
-        "PDF"
+        "PDF",
       );
       const pdfUrl = URL.createObjectURL(blob);
       const ventana = window.open(pdfUrl, "_blank", "noopener,noreferrer");

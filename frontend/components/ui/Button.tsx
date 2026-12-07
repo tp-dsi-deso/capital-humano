@@ -7,6 +7,9 @@ export type ButtonVariant =
   | "secondary"
   | "danger"
   | "success"
+  | "success-outline"
+  | "warning"
+  | "warning-outline"
   | "neutral";
 
 export interface ButtonProps
@@ -51,6 +54,24 @@ const VARIANT_CLASSES: Record<
       "bg-[var(--neutro-boton-fondo)] text-[var(--brand-primario-fuerte)] border border-[var(--borde-divisor)] hover:bg-[var(--neutro-boton-hover)] active:bg-[var(--neutro-boton-activo)]",
     disabled:
       "bg-[var(--neutro-boton-disabled)] text-[var(--brand-primario-medio)] border border-[var(--borde-neutro)]",
+  },
+  "success-outline": {
+    enabled:
+      "bg-[var(--superficie-primaria)] text-[var(--estado-exito-fuerte)] border-2 border-[var(--estado-exito-fuerte)] hover:bg-[var(--superficie-exito-sutil)] active:bg-[var(--superficie-sutil)]",
+    disabled:
+      "bg-[var(--superficie-primaria)] text-[var(--estado-exito-medio)] border-2 border-[var(--estado-exito-medio)]",
+  },
+  warning: {
+    enabled:
+      "bg-[var(--estado-advertencia-fuerte)] text-white hover:bg-[var(--estado-advertencia-hover)] active:bg-[var(--estado-advertencia-activo)] border border-transparent",
+    disabled:
+      "bg-[var(--estado-advertencia-medio)] text-white border border-transparent",
+  },
+  "warning-outline": {
+    enabled:
+      "bg-[var(--superficie-primaria)] text-[var(--estado-advertencia-fuerte)] border-2 border-[var(--estado-advertencia-fuerte)] hover:bg-[var(--superficie-advertencia-sutil)] active:bg-[var(--superficie-sutil)]",
+    disabled:
+      "bg-[var(--superficie-primaria)] text-[var(--estado-advertencia-medio)] border-2 border-[var(--estado-advertencia-medio)]",
   },
 };
 

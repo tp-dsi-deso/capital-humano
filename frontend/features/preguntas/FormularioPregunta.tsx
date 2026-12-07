@@ -1038,7 +1038,7 @@ export function FormularioPregunta({
                           handleOpcionChange(
                             row.uid,
                             "descripcion",
-                            e.target.value
+                            e.target.value,
                           )
                         }
                       />
@@ -1064,10 +1064,7 @@ export function FormularioPregunta({
                             e.preventDefault();
                             return;
                           }
-                          if (
-                            row.isSuggestedWeight &&
-                            /^[0-9]$/.test(e.key)
-                          ) {
+                          if (row.isSuggestedWeight && /^[0-9]$/.test(e.key)) {
                             e.preventDefault();
                             handleOpcionChange(row.uid, "ponderacion", e.key);
                           }
@@ -1076,7 +1073,7 @@ export function FormularioPregunta({
                           handleOpcionChange(
                             row.uid,
                             "ponderacion",
-                            e.target.value
+                            e.target.value,
                           )
                         }
                       />
@@ -1156,8 +1153,8 @@ export function FormularioPregunta({
               {guardando
                 ? "Guardando..."
                 : isAlta
-                ? "Guardar pregunta"
-                : "Guardar cambios"}
+                  ? "Guardar pregunta"
+                  : "Guardar cambios"}
             </Button>
           </div>
         </form>
@@ -1179,12 +1176,11 @@ export function FormularioPregunta({
       {/* Modal: Alta exitosa */}
       <ConfirmModal
         open={Boolean(modalAltaExitosa)}
-        variant="default"
+        variant="success"
         title="¡Pregunta guardada con éxito!"
         message={`La pregunta "${modalAltaExitosa}" se ha registrado correctamente en el sistema. ¿Desea cargar otra pregunta?`}
         cancelLabel="Volver"
         confirmLabel="Cargar otra"
-        confirmVariant="primary"
         onCancel={() => {
           setModalAltaExitosa(null);
           router.push("/preguntas?refrescar=1");

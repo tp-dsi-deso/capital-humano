@@ -22,6 +22,7 @@ import {
   SpinnerStatusIcon,
   TextInput,
   Tooltip,
+  type FeedbackModalVariant,
 } from "@/components/ui";
 import { ApiNegocioError } from "@/lib/apiClient";
 import {
@@ -64,7 +65,7 @@ export function PantallaGestionPreguntas() {
 
   // Modal de detalle de pregunta
   const [detalleModal, setDetalleModal] = useState<PreguntaDetalleDTO | null>(
-    null
+    null,
   );
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
 
@@ -76,7 +77,7 @@ export function PantallaGestionPreguntas() {
   // Modales de feedback
   const [modalFeedback, setModalFeedback] = useState<{
     open: boolean;
-    variant: "error" | "success" | "info";
+    variant: FeedbackModalVariant;
     title: string;
     message: string;
     detalles?: string[];
@@ -114,13 +115,13 @@ export function PantallaGestionPreguntas() {
         mostrarError(
           "Error de búsqueda",
           err,
-          "No fue posible consultar las preguntas."
+          "No fue posible consultar las preguntas.",
         );
       } finally {
         setBuscando(false);
       }
     },
-    []
+    [],
   );
 
   useEffect(() => {
@@ -144,7 +145,7 @@ export function PantallaGestionPreguntas() {
 
   const preguntaSeleccionada = useMemo(
     () => resultados.find((p) => p.id === selectedId) ?? null,
-    [resultados, selectedId]
+    [resultados, selectedId],
   );
 
   const resultadosOrdenados = useMemo(() => {
@@ -208,7 +209,7 @@ export function PantallaGestionPreguntas() {
       setSelectedId(null);
       setModalFeedback({
         open: true,
-        variant: "error",
+        variant: "warning",
         title: "Pregunta bloqueada",
         message:
           "La pregunta seleccionada se encuentra en uso o posee historial en evaluaciones y no puede ser modificada ni eliminada.",
@@ -221,7 +222,7 @@ export function PantallaGestionPreguntas() {
 
   const handleVerDetalle = async (
     e: React.MouseEvent,
-    codigoPregunta: number
+    codigoPregunta: number,
   ) => {
     e.stopPropagation();
     if (cargandoDetalle) return;
@@ -233,7 +234,7 @@ export function PantallaGestionPreguntas() {
       mostrarError(
         "Error al cargar detalle",
         err,
-        "No se pudo obtener el detalle de la pregunta."
+        "No se pudo obtener el detalle de la pregunta.",
       );
     } finally {
       setCargandoDetalle(false);
@@ -262,7 +263,7 @@ export function PantallaGestionPreguntas() {
       mostrarError(
         "Error al cargar pregunta",
         err,
-        "No se pudo obtener el detalle de la pregunta a eliminar."
+        "No se pudo obtener el detalle de la pregunta a eliminar.",
       );
     } finally {
       setCargandoDetalle(false);
@@ -298,7 +299,7 @@ export function PantallaGestionPreguntas() {
       mostrarError(
         "No se pudo eliminar la pregunta",
         err,
-        "Ocurrió un error al eliminar la pregunta."
+        "Ocurrió un error al eliminar la pregunta.",
       );
     } finally {
       setEliminando(false);
@@ -389,7 +390,7 @@ export function PantallaGestionPreguntas() {
 
   const renderTablaOpcionesDetalle = (
     detalle: PreguntaDetalleDTO,
-    isDanger = false
+    isDanger = false,
   ) => (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[480px] border-collapse text-left text-[14px]">
@@ -410,10 +411,7 @@ export function PantallaGestionPreguntas() {
         </thead>
         <tbody className="divide-y divide-[var(--borde-divisor)]/55">
           {detalle.opciones.map((op) => (
-            <tr
-              key={op.orden}
-              className="hover:bg-white/70 transition-colors"
-            >
+            <tr key={op.orden} className="hover:bg-white/70 transition-colors">
               <td className="py-2.5 pr-2 tabular-nums text-[var(--texto-primario)]">
                 {op.orden}
               </td>
@@ -624,8 +622,8 @@ export function PantallaGestionPreguntas() {
                           noEditable
                             ? "bg-[#E2E2E4] text-[var(--texto-secundario)] hover:bg-[#dadadd]"
                             : seleccionada
-                            ? "bg-white text-[var(--brand-primario-fuerte)] outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] z-10"
-                            : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80",
+                              ? "bg-white text-[var(--brand-primario-fuerte)] outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] z-10"
+                              : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80",
                         ].join(" ")}
                       >
                         <div
@@ -726,10 +724,7 @@ export function PantallaGestionPreguntas() {
           detalleModal && (
             <span>
               Total ponderación:{" "}
-              {detalleModal.opciones.reduce(
-                (acc, o) => acc + o.ponderacion,
-                0
-              )}{" "}
+              {detalleModal.opciones.reduce((acc, o) => acc + o.ponderacion, 0)}{" "}
               puntos
             </span>
           )
@@ -761,7 +756,7 @@ export function PantallaGestionPreguntas() {
               Total ponderación:{" "}
               {confirmandoBajaDetalle.opciones.reduce(
                 (acc, o) => acc + o.ponderacion,
-                0
+                0,
               )}{" "}
               puntos
             </span>

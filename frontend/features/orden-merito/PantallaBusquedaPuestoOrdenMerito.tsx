@@ -296,7 +296,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
                     <FilterChip
                       label="Con evaluaciones"
                       selected={criterios.estadosEvaluacion.includes(
-                        "CON_EVALUACIONES"
+                        "CON_EVALUACIONES",
                       )}
                       onToggle={() => toggleChipEstado("CON_EVALUACIONES")}
                     />
@@ -305,7 +305,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
                     <FilterChip
                       label="Sin evaluaciones"
                       selected={criterios.estadosEvaluacion.includes(
-                        "SIN_EVALUACIONES"
+                        "SIN_EVALUACIONES",
                       )}
                       onToggle={() => toggleChipEstado("SIN_EVALUACIONES")}
                       rightIcon={<LockIcon size={14} />}
@@ -384,8 +384,8 @@ export function PantallaBusquedaPuestoOrdenMerito({
               ) : puestosPaginados.length === 0 ? (
                 <div className="flex-1 flex items-center justify-center py-16 px-6 text-center">
                   <p className="cuerpo-pequeno text-[var(--texto-primario)] max-w-[460px]">
-                    No se han encontrado resultados con los criterios de búsqueda
-                    ingresados
+                    No se han encontrado resultados con los criterios de
+                    búsqueda ingresados
                   </p>
                 </div>
               ) : (
@@ -535,7 +535,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
 
       <FeedbackModal
         open={modalFeedback.open}
-        variant="error"
+        variant="warning"
         title={modalFeedback.title}
         message={modalFeedback.message}
         onClose={() => setModalFeedback((prev) => ({ ...prev, open: false }))}

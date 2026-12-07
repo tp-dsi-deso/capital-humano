@@ -18,6 +18,7 @@ import {
   SortArrowsIcon,
   TextInput,
   Tooltip,
+  type FeedbackModalVariant,
 } from "@/components/ui";
 import { buscarCandidatos } from "@/services/evaluacionService";
 import type {
@@ -83,10 +84,10 @@ export function PantallaSeleccionCandidatosEvaluacion({
 
   // Selecciones con checkbox en grilla izquierda y derecha
   const [selectedSearchIds, setSelectedSearchIds] = useState<Set<number>>(
-    new Set()
+    new Set(),
   );
   const [selectedToRemoveIds, setSelectedToRemoveIds] = useState<Set<number>>(
-    new Set()
+    new Set(),
   );
 
   // Ordenamiento y paginación grilla izquierda (Resultados de búsqueda)
@@ -104,12 +105,13 @@ export function PantallaSeleccionCandidatosEvaluacion({
     EstadoDisponibilidadCandidato[]
   >([]);
 
-  // Modales de error / bloqueo (Flujos alternativos 3.A, 4.A, 5.B)
+  // Modales de error / bloqueo
   const [modalFeedback, setModalFeedback] = useState<{
     open: boolean;
+    variant: FeedbackModalVariant;
     title: string;
     message: string;
-  }>({ open: false, title: "", message: "" });
+  }>({ open: false, variant: "warning", title: "", message: "" });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -136,7 +138,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
 
   const idsYaAgregados = useMemo(
     () => new Set(candidatosAEvaluar.map((c) => c.id)),
-    [candidatosAEvaluar]
+    [candidatosAEvaluar],
   );
 
   const tieneAlgunCriterio =
@@ -153,19 +155,19 @@ export function PantallaSeleccionCandidatosEvaluacion({
       !estadosAplicados.includes("BLOQUEADO");
     if (!soloDisponiblesNoEnLista) return resultadosBusqueda;
     return resultadosBusqueda.filter(
-      (c) => c.evaluable && !idsYaAgregados.has(c.id)
+      (c) => c.evaluable && !idsYaAgregados.has(c.id),
     );
   }, [resultadosBusqueda, estadosAplicados, idsYaAgregados]);
 
   const resultadosOrdenados = useMemo(
     () => ordenarCandidatos(resultadosVisibles, searchSortCol, searchSortDir),
-    [resultadosVisibles, searchSortCol, searchSortDir]
+    [resultadosVisibles, searchSortCol, searchSortDir],
   );
 
   useEffect(() => {
     const totalPages = Math.max(
       1,
-      Math.ceil(resultadosVisibles.length / searchPageSize)
+      Math.ceil(resultadosVisibles.length / searchPageSize),
     );
     if (searchPage > totalPages) {
       setSearchPage(totalPages);
@@ -179,15 +181,15 @@ export function PantallaSeleccionCandidatosEvaluacion({
 
   const candidatosAEvaluarOrdenados = useMemo(
     () => ordenarCandidatos(candidatosAEvaluar, evalSortCol, evalSortDir),
-    [candidatosAEvaluar, evalSortCol, evalSortDir]
+    [candidatosAEvaluar, evalSortCol, evalSortDir],
   );
 
   const seleccionablesEnPagina = useMemo(
     () =>
       resultadosPaginados.filter(
-        (c) => c.evaluable && !idsYaAgregados.has(c.id)
+        (c) => c.evaluable && !idsYaAgregados.has(c.id),
       ),
-    [resultadosPaginados, idsYaAgregados]
+    [resultadosPaginados, idsYaAgregados],
   );
 
   const todosPaginaSeleccionados =
@@ -230,6 +232,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
     } catch (err) {
       setModalFeedback({
         open: true,
+        variant: "error",
         title: "Error de búsqueda",
         message:
           err instanceof Error
@@ -273,10 +276,11 @@ export function PantallaSeleccionCandidatosEvaluacion({
   };
 
   const toggleSelectSearchRow = (candidato: CandidatoBusquedaDTO) => {
-    // Flujo alternativo 3.A: intento de seleccionar candidato bloqueado
+    // Intento de seleccionar candidato bloqueado
     if (!candidato.evaluable) {
       setModalFeedback({
         open: true,
+        variant: "warning",
         title: "Candidato bloqueado",
         message:
           "El candidato posee un cuestionario activo o en proceso y no puede ser evaluado nuevamente.",
@@ -311,22 +315,11 @@ export function PantallaSeleccionCandidatosEvaluacion({
   };
 
   const presionarAgregar = () => {
-    // Flujo alternativo 4.A
-    if (selectedSearchIds.size === 0) {
-      setModalFeedback({
-        open: true,
-        title: "Selección requerida",
-        message:
-          "Debe seleccionar uno o más candidatos para agregar a la lista.",
-      });
-      return;
-    }
+    if (selectedSearchIds.size === 0) return;
 
     const nuevos = resultadosBusqueda.filter(
       (c) =>
-        selectedSearchIds.has(c.id) &&
-        c.evaluable &&
-        !idsYaAgregados.has(c.id)
+        selectedSearchIds.has(c.id) && c.evaluable && !idsYaAgregados.has(c.id),
     );
 
     if (nuevos.length > 0) {
@@ -359,22 +352,14 @@ export function PantallaSeleccionCandidatosEvaluacion({
   const presionarQuitar = () => {
     if (selectedToRemoveIds.size === 0) return;
     const restantes = candidatosAEvaluar.filter(
-      (c) => !selectedToRemoveIds.has(c.id)
+      (c) => !selectedToRemoveIds.has(c.id),
     );
     onCandidatosAEvaluarChange(restantes);
     setSelectedToRemoveIds(new Set());
   };
 
   const presionarSiguiente = () => {
-    // Flujo alternativo 5.B
-    if (candidatosAEvaluar.length === 0) {
-      setModalFeedback({
-        open: true,
-        title: "Lista vacía",
-        message: "Debe agregar al menos un candidato para continuar.",
-      });
-      return;
-    }
+    if (candidatosAEvaluar.length === 0) return;
     setListaDesplegada(false);
     onSiguiente();
   };
@@ -384,7 +369,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
     col: SortColumn,
     activeCol: SortColumn,
     activeDir: SortDirection,
-    onSort: (c: SortColumn) => void
+    onSort: (c: SortColumn) => void,
   ) => (
     <button
       type="button"
@@ -458,7 +443,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
             "id",
             evalSortCol,
             evalSortDir,
-            handleSortEval
+            handleSortEval,
           )}
         </div>
         <div>
@@ -467,7 +452,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
             "nombre",
             evalSortCol,
             evalSortDir,
-            handleSortEval
+            handleSortEval,
           )}
         </div>
         <div>
@@ -476,7 +461,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
             "apellido",
             evalSortCol,
             evalSortDir,
-            handleSortEval
+            handleSortEval,
           )}
         </div>
         <div className="flex justify-center">
@@ -582,7 +567,10 @@ export function PantallaSeleccionCandidatosEvaluacion({
                     placeholder="Ej: Laura..."
                     value={criterios.nombre}
                     onChange={(e) =>
-                      onCriteriosChange({ ...criterios, nombre: e.target.value })
+                      onCriteriosChange({
+                        ...criterios,
+                        nombre: e.target.value,
+                      })
                     }
                   />
                 </FormField>
@@ -704,7 +692,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
                     "id",
                     searchSortCol,
                     searchSortDir,
-                    handleSortSearch
+                    handleSortSearch,
                   )}
                 </div>
                 <div>
@@ -713,7 +701,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
                     "nombre",
                     searchSortCol,
                     searchSortDir,
-                    handleSortSearch
+                    handleSortSearch,
                   )}
                 </div>
                 <div>
@@ -722,7 +710,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
                     "apellido",
                     searchSortCol,
                     searchSortDir,
-                    handleSortSearch
+                    handleSortSearch,
                   )}
                 </div>
                 <div className="flex justify-center">
@@ -785,10 +773,10 @@ export function PantallaSeleccionCandidatosEvaluacion({
                             bloqueado
                               ? "bg-[#E2E2E4] text-[var(--texto-secundario)] cursor-pointer hover:bg-[#dadadd]"
                               : yaAgregado
-                              ? "bg-[#ECEEF4] text-[var(--texto-secundario)] cursor-default"
-                              : seleccionado
-                              ? "bg-white text-[var(--brand-primario-fuerte)] font-bold outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] cursor-pointer z-10"
-                              : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80 cursor-pointer",
+                                ? "bg-[#ECEEF4] text-[var(--texto-secundario)] cursor-default"
+                                : seleccionado
+                                  ? "bg-white text-[var(--brand-primario-fuerte)] font-bold outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] cursor-pointer z-10"
+                                  : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80 cursor-pointer",
                           ].join(" ")}
                         >
                           <div className="tabular-nums">{candidato.id}</div>
@@ -956,7 +944,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
 
       <FeedbackModal
         open={modalFeedback.open}
-        variant="error"
+        variant={modalFeedback.variant}
         title={modalFeedback.title}
         message={modalFeedback.message}
         onClose={() => setModalFeedback((prev) => ({ ...prev, open: false }))}

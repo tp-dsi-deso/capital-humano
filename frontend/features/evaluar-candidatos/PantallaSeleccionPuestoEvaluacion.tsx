@@ -290,11 +290,7 @@ export function PantallaSeleccionPuestoEvaluacion({
   };
 
   const presionarSiguiente = () => {
-    // Flujo alternativo 10.A
-    if (!detallePuesto) {
-      setModalError("Debe seleccionar una función o puesto.");
-      return;
-    }
+    if (!detallePuesto) return;
 
     // Flujo alternativo 9.A: Alguna competencia no posee al menos un factor activo con >= 2 preguntas
     const competenciasNoEvaluables = detallePuesto.competencias
@@ -353,7 +349,7 @@ export function PantallaSeleccionPuestoEvaluacion({
   }, [candidatosAEvaluar]);
 
   const limpiarHabilitado = Boolean(
-    selectedEmpresaCodigo || selectedPuestoNombre || detallePuesto
+    selectedEmpresaCodigo || selectedPuestoNombre || detallePuesto,
   );
 
   const renderSortHeader = (label: string, col: CompSortColumn) => (
@@ -519,7 +515,7 @@ export function PantallaSeleccionPuestoEvaluacion({
                 const estado = obtenerEstadoCompetencia(comp);
                 const cantFactores = comp.factores.length;
                 const cantEvaluables = comp.factores.filter(
-                  (f) => f.evaluable
+                  (f) => f.evaluable,
                 ).length;
                 const cantInsuficientes = cantFactores - cantEvaluables;
 
@@ -531,19 +527,19 @@ export function PantallaSeleccionPuestoEvaluacion({
                           : "factores excluidos"
                       } (menos de 2 preguntas)`
                     : estado === "INHABILITADO"
-                    ? cantFactores === 0
-                      ? "Sin factores activos. Bloquea la evaluación."
-                      : "Ningún factor tiene al menos 2 preguntas. Bloquea la evaluación."
-                    : "";
+                      ? cantFactores === 0
+                        ? "Sin factores activos. Bloquea la evaluación."
+                        : "Ningún factor tiene al menos 2 preguntas. Bloquea la evaluación."
+                      : "";
 
                 const tooltipFactores =
                   estado === "HABILITADO_PARCIAL"
                     ? `${cantEvaluables} de ${cantFactores} factores evaluables`
                     : estado === "INHABILITADO" && cantFactores > 0
-                    ? `Ninguno de los ${cantFactores} factores alcanza las 2 preguntas`
-                    : cantFactores === 0
-                    ? "Sin factores activos asociados"
-                    : "";
+                      ? `Ninguno de los ${cantFactores} factores alcanza las 2 preguntas`
+                      : cantFactores === 0
+                        ? "Sin factores activos asociados"
+                        : "";
 
                 return (
                   <div key={comp.id} className="flex flex-col">
@@ -659,8 +655,8 @@ export function PantallaSeleccionPuestoEvaluacion({
                                     esAdvertenciaNoBloqueante
                                       ? "pl-6 md:pl-0 font-semibold text-[var(--estado-advertencia-fuerte)]"
                                       : insuficiente
-                                      ? "pl-6 md:pl-0 font-semibold text-[var(--estado-error-fuerte)]"
-                                      : "pl-6 md:pl-0 text-[var(--texto-secundario)]"
+                                        ? "pl-6 md:pl-0 font-semibold text-[var(--estado-error-fuerte)]"
+                                        : "pl-6 md:pl-0 text-[var(--texto-secundario)]"
                                   }
                                 >
                                   {factor.cantidadPreguntasDisponibles}{" "}
@@ -679,7 +675,7 @@ export function PantallaSeleccionPuestoEvaluacion({
                                       onClick={() =>
                                         presionarIrAAgregarPregunta(
                                           comp.id,
-                                          factor.id
+                                          factor.id,
                                         )
                                       }
                                       className="text-[14px] font-medium text-[var(--link-fondo-claro)] hover:underline cursor-pointer"
@@ -751,10 +747,10 @@ export function PantallaSeleccionPuestoEvaluacion({
         onClose={() => setModalNuevaPestania(false)}
       />
 
-      {/* Modal Flujo alternativo 9.A: Competencias no evaluables */}
+      {/* Competencias no evaluables */}
       <FeedbackModal
         open={Boolean(modalNoEvaluables)}
-        variant="error"
+        variant="warning"
         title="Competencias no evaluables"
         message={
           <div className="space-y-2">
@@ -814,10 +810,7 @@ export function PantallaSeleccionPuestoEvaluacion({
             </thead>
             <tbody className="divide-y divide-[#9FA3B0]/55">
               {candidatosAEvaluar.map((c) => (
-                <tr
-                  key={c.id}
-                  className="hover:bg-white/70 transition-colors"
-                >
+                <tr key={c.id} className="hover:bg-white/70 transition-colors">
                   <td className="py-2.5 pr-2 tabular-nums text-[var(--texto-primario)]">
                     {c.id}
                   </td>
