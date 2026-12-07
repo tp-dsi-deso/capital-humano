@@ -760,7 +760,7 @@ export function PantallaSeleccionPuestoEvaluacion({
                   Las siguientes competencias no poseen al menos un factor
                   activo con 2 preguntas disponibles y no pueden ser evaluadas:
                 </p>
-                <ul className="list-disc pl-5 font-semibold text-[var(--estado-error-fuerte)]">
+                <ul className="list-disc pl-5 font-semibold text-[var(--estado-advertencia-fuerte)]">
                   {modalNoEvaluables.map((nombre) => (
                     <li key={nombre}>{nombre}</li>
                   ))}
@@ -772,10 +772,6 @@ export function PantallaSeleccionPuestoEvaluacion({
                 ser evaluado.
               </p>
             )}
-            <p className="text-[13px] text-[var(--texto-secundario)]">
-              Expanda cada competencia inhabilitada para revisar sus factores o
-              seleccione otro puesto válido.
-            </p>
           </div>
         }
         onClose={() => setModalNoEvaluables(null)}
