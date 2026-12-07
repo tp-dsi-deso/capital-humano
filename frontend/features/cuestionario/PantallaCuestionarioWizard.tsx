@@ -30,9 +30,9 @@ export interface PantallaCuestionarioWizardProps {
 }
 
 /**
- * Pantallas 02 y 02.1: Resolución por bloques con barra inferior fija,
- * cronómetro en vivo, validación de preguntas obligatorias (6.A),
- * confirmación sostenida (1,5 s) al avanzar y modal de salida.
+ * Resolución por bloques con barra inferior fija,
+ * cronómetro en vivo, validación de preguntas obligatorias,
+ * confirmación sostenida al avanzar y modal de salida.
  */
 export function PantallaCuestionarioWizard({
   bloque,
@@ -53,11 +53,9 @@ export function PantallaCuestionarioWizard({
   const [segundosRestantes, setSegundosRestantes] = useState<number>(
     Math.max(0, bloque.tiempoRestanteSegundos)
   );
-  const [mostrarHintHold, setMostrarHintHold] = useState(false);
 
   const preguntaRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const expiracionDisparadaRef = useRef(false);
-  const hintTimeoutRef = useRef<number | null>(null);
   const salidaConfirmadaRef = useRef(false);
 
   // Al cambiar de bloque, restaurar borrador (si recargó) o limpiar selecciones y subir al inicio
@@ -66,7 +64,6 @@ export function PantallaCuestionarioWizard({
       leerBorradorBloque(bloque.cuestionarioId, bloque.numeroBloque)
     );
     setPreguntasFaltantes(new Set());
-    setMostrarHintHold(false);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -115,14 +112,6 @@ export function PantallaCuestionarioWizard({
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (hintTimeoutRef.current !== null) {
-        window.clearTimeout(hintTimeoutRef.current);
-      }
     };
   }, []);
 
@@ -178,16 +167,6 @@ export function PantallaCuestionarioWizard({
     }
   };
 
-  const handleShortClick = () => {
-    setMostrarHintHold(true);
-    if (hintTimeoutRef.current !== null) {
-      window.clearTimeout(hintTimeoutRef.current);
-    }
-    hintTimeoutRef.current = window.setTimeout(() => {
-      setMostrarHintHold(false);
-    }, 3200);
-  };
-
   const handleConfirmarAvance = () => {
     if (!todasRespondidas) {
       handleValidarFaltantes();
@@ -228,7 +207,7 @@ export function PantallaCuestionarioWizard({
               {bloque.preguntas.map((pregunta, idx) => {
                 const opcionElegida = selecciones[pregunta.idPregunta];
                 const estaFaltante = preguntasFaltantes.has(
-                  pregunta.idPregunta
+                  pregunta.idPregunta,
                 );
                 const numeroVisible =
                   pregunta.numeroCorrelativo > 0
@@ -292,7 +271,7 @@ export function PantallaCuestionarioWizard({
                               onClick={() =>
                                 seleccionarOpcion(
                                   pregunta.idPregunta,
-                                  opcion.idOpcion
+                                  opcion.idOpcion,
                                 )
                               }
                               className={[
@@ -359,22 +338,13 @@ export function PantallaCuestionarioWizard({
                 Al avanzar no podrá modificar ni revisar las respuestas de este
                 bloque.
               </p>
-              {mostrarHintHold && (
-                <p
-                  role="status"
-                  className="text-[12.5px] font-semibold text-[var(--estado-advertencia-fuerte)]"
-                >
-                  Mantenga presionado el botón durante 1,5 segundos para
-                  confirmar el envío del bloque.
-                </p>
-              )}
             </div>
 
             {/* Derecha: Siguiente bloque / Finalizar cuestionario (hold 1,5 s) */}
             <div className="flex justify-end">
               <HoldConfirmButton
                 variant={esUltimoBloque ? "success" : "primary"}
-                durationMs={1500}
+                durationMs={1000}
                 softDisabled={!todasRespondidas}
                 loading={enviando}
                 loadingLabel={
@@ -383,20 +353,18 @@ export function PantallaCuestionarioWizard({
                 disabled={segundosRestantes <= 0}
                 onConfirm={handleConfirmarAvance}
                 onSoftDisabledClick={handleValidarFaltantes}
-                onShortClick={handleShortClick}
               >
-                {esUltimoBloque
-                  ? "Finalizar cuestionario"
-                  : "Siguiente bloque"}
+                {esUltimoBloque ? "Finalizar cuestionario" : "Siguiente bloque"}
               </HoldConfirmButton>
             </div>
           </div>
         </footer>
       </div>
 
-      {/* Modal 02.1: Salir del cuestionario */}
+      {/* Salir del cuestionario */}
       <ConfirmModal
         open={mostrarModalSalir}
+        variant="warning"
         title="Salir del cuestionario"
         message={
           ingresosRestantes > 0 ? (
@@ -414,9 +382,9 @@ export function PantallaCuestionarioWizard({
             <p>
               Está por salir del cuestionario, por lo que las respuestas de este
               bloque no se guardarán.{" "}
-              <strong className="text-[var(--estado-error-fuerte)]">
-                Ya utilizó el último ingreso disponible ({bloque.accesoActual} de{" "}
-                {bloque.cantMaxAccesos})
+              <strong className="text-[var(--estado-advertencia-fuerte)]">
+                Ya utilizó el último ingreso disponible ({bloque.accesoActual}{" "}
+                de {bloque.cantMaxAccesos})
               </strong>
               : si sale ahora no podrá volver a ingresar y el cuestionario
               quedará registrado como incompleto. ¿Está seguro?
@@ -425,7 +393,6 @@ export function PantallaCuestionarioWizard({
         }
         cancelLabel="Cancelar"
         confirmLabel="Confirmar"
-        confirmVariant={ingresosRestantes === 0 ? "danger" : "primary"}
         onCancel={onCerrarModalSalir}
         onConfirm={handleConfirmarSalir}
       />

@@ -1,12 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Button,
-  ClockIcon,
-  GridBlocksIcon,
-  LogInIcon,
-} from "@/components/ui";
+import { Button, ClockIcon, GridBlocksIcon, LogInIcon } from "@/components/ui";
 import type { ResumenReanudacionDTO } from "@/types/cuestionario";
 import { BannerTopografico } from "./BannerTopografico";
 import { BloquesStepper } from "./BloquesStepper";
@@ -26,7 +21,7 @@ export interface PantallaReanudacionCuestionarioProps {
 
 /**
  * Pantalla 01.2: Reanudación para cuestionarios EN_PROCESO vigentes con accesos disponibles.
- * Muestra el temporizador en vivo y exige mantener presionado "Continuar" durante 1,5 s.
+ * Muestra el temporizador en vivo y exige mantener presionado "Continuar".
  */
 export function PantallaReanudacionCuestionario({
   datos,
@@ -36,12 +31,10 @@ export function PantallaReanudacionCuestionario({
   onTiempoAgotado,
 }: PantallaReanudacionCuestionarioProps) {
   const [segundosRestantes, setSegundosRestantes] = useState<number>(
-    Math.max(0, datos.tiempoRestanteSegundos)
+    Math.max(0, datos.tiempoRestanteSegundos),
   );
-  const [mostrarHintHold, setMostrarHintHold] = useState(false);
 
   const expiracionDisparadaRef = useRef(false);
-  const hintTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     expiracionDisparadaRef.current = false;
@@ -56,7 +49,10 @@ export function PantallaReanudacionCuestionario({
 
     const deadlineMs = Date.now() + inicial * 1000;
     const intervalId = window.setInterval(() => {
-      const restantes = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+      const restantes = Math.max(
+        0,
+        Math.ceil((deadlineMs - Date.now()) / 1000),
+      );
       setSegundosRestantes(restantes);
       if (restantes <= 0 && !expiracionDisparadaRef.current) {
         expiracionDisparadaRef.current = true;
@@ -70,26 +66,8 @@ export function PantallaReanudacionCuestionario({
     };
   }, [datos.cuestionarioId, datos.tiempoRestanteSegundos, onTiempoAgotado]);
 
-  useEffect(() => {
-    return () => {
-      if (hintTimeoutRef.current !== null) {
-        window.clearTimeout(hintTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const handleShortClick = () => {
-    setMostrarHintHold(true);
-    if (hintTimeoutRef.current !== null) {
-      window.clearTimeout(hintTimeoutRef.current);
-    }
-    hintTimeoutRef.current = window.setTimeout(() => {
-      setMostrarHintHold(false);
-    }, 3200);
-  };
-
   const lineasInstrucciones = parsearInstruccionesConfigurables(
-    datos.instrucciones
+    datos.instrucciones,
   );
   const proximoIngreso = datos.accesosUtilizados + 1;
   const esUltimoIngreso = proximoIngreso >= datos.cantMaxAccesos;
@@ -201,33 +179,24 @@ export function PantallaReanudacionCuestionario({
 
         {/* Barra de acciones */}
         <div className="border-t border-[#9FA3B0] bg-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-          <Button variant="secondary" onClick={onCancelar} disabled={reanudando}>
+          <Button
+            variant="secondary"
+            onClick={onCancelar}
+            disabled={reanudando}
+          >
             Cancelar
           </Button>
 
-          <div className="flex flex-col items-end gap-1">
-            <HoldConfirmButton
-              variant="primary"
-              durationMs={1500}
-              loading={reanudando}
-              loadingLabel="Reanudando..."
-              disabled={segundosRestantes <= 0}
-              onConfirm={onContinuar}
-              onShortClick={handleShortClick}
-            >
-              Continuar
-            </HoldConfirmButton>
-            <span
-              aria-live="polite"
-              className={`text-[12px] transition-colors ${
-                mostrarHintHold
-                  ? "font-semibold text-[var(--estado-advertencia-fuerte)]"
-                  : "text-[var(--texto-secundario)]"
-              }`}
-            >
-              Mantenga presionado 1,5 s para confirmar
-            </span>
-          </div>
+          <HoldConfirmButton
+            variant="primary"
+            durationMs={1000}
+            loading={reanudando}
+            loadingLabel="Reanudando..."
+            disabled={segundosRestantes <= 0}
+            onConfirm={onContinuar}
+          >
+            Continuar
+          </HoldConfirmButton>
         </div>
       </section>
     </div>
