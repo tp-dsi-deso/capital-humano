@@ -96,8 +96,7 @@ public class GestorCompetencia {
 
                 agregarFactores(nuevaCompetencia, datos.factores());
 
-                if (!competenciaDAO.insertar(nuevaCompetencia)
-                                || nuevaCompetencia.getId() == null) {
+                if (!competenciaDAO.insertar(nuevaCompetencia)) {
 
                         throw new IllegalStateException(
                                         "No se pudo registrar la competencia.");
@@ -113,10 +112,6 @@ public class GestorCompetencia {
 
                 for (Factor factor : nuevaCompetencia.getFactores()) {
 
-                        if (factor.getId() == null) {
-                                throw new IllegalStateException(
-                                                "No se pudo registrar uno de los factores.");
-                        }
 
                         registrarAuditoria(
                                         ldapConsultor,
