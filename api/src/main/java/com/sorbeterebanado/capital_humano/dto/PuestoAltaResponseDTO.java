@@ -21,4 +21,3 @@ public record PuestoAltaResponseDTO(
         List<PuestoCompetenciaAltaResponseDTO> competencias
 ) {
 }
-
