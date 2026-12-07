@@ -5,25 +5,44 @@
   --brand-primario-fuerte: #252e4e;
   --brand-primario-hover: #1d243e;
   --brand-primario-activo: #171d33;
-  --brand-primario-medio: rgba(37, 46, 78, 0.45);
-  /* #252E4E 45% - primario disabled */
+  /* Mezcla opaca sobre superficie primaria para evitar transparencias en botones deshabilitados */
+  --brand-primario-medio: color-mix(
+    in srgb,
+    var(--brand-primario-fuerte) 45%,
+    var(--superficie-primaria)
+  );
 
   /* Estados */
   --estado-error-fuerte: #9f4343;
   --estado-error-hover: #893838;
   --estado-error-activo: #752e2e;
-  --estado-error-medio: rgba(159, 67, 67, 0.6);
-  /* #9F4343 60% - peligro disabled */
+  --estado-error-medio: color-mix(
+    in srgb,
+    var(--estado-error-fuerte) 60%,
+    var(--superficie-primaria)
+  );
+
   --estado-exito-fuerte: #3d6953;
   --estado-exito-hover: #325744;
   --estado-exito-activo: #294838;
-  --estado-exito-medio: rgba(61, 105, 83, 0.65);
-  /* #3D6953 65% - éxito disabled */
-  --estado-advertencia-fuerte: #9a5b13;
+  --estado-exito-medio: color-mix(
+    in srgb,
+    var(--estado-exito-fuerte) 65%,
+    var(--superficie-primaria)
+  );
+
+  --estado-advertencia-fuerte: #a85a24;
+  --estado-advertencia-hover: #8f4b1d;
+  --estado-advertencia-activo: #793e17;
+  --estado-advertencia-medio: color-mix(
+    in srgb,
+    var(--estado-advertencia-fuerte) 60%,
+    var(--superficie-primaria)
+  );
   --superficie-advertencia-sutil: #fdf6ec;
   --borde-advertencia: #e6c79c;
-  --deshabilitado: rgba(89, 82, 82, 0.1);
-  /* #595252 10% - neutro disabled */
+
+  --deshabilitado: color-mix(in srgb, #595252 10%, var(--superficie-primaria));
 
   /* Superficies y texto */
   --superficie-primaria: #ffffff;

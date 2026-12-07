@@ -26,7 +26,7 @@ const VARIANT_CLASSES: Record<
     enabled:
       "bg-[var(--brand-primario-fuerte)] text-white hover:bg-[var(--brand-primario-hover)] active:bg-[var(--brand-primario-activo)] border border-transparent",
     disabled:
-      "bg-[var(--brand-primario-medio)] text-white/95 border border-transparent",
+      "bg-[var(--brand-primario-medio)] text-white border border-transparent",
   },
   secondary: {
     enabled:
@@ -38,13 +38,13 @@ const VARIANT_CLASSES: Record<
     enabled:
       "bg-[var(--estado-error-fuerte)] text-white hover:bg-[var(--estado-error-hover)] active:bg-[var(--estado-error-activo)] border border-transparent",
     disabled:
-      "bg-[var(--estado-error-medio)] text-white/95 border border-transparent",
+      "bg-[var(--estado-error-medio)] text-white border border-transparent",
   },
   success: {
     enabled:
       "bg-[var(--estado-exito-fuerte)] text-white hover:bg-[var(--estado-exito-hover)] active:bg-[var(--estado-exito-activo)] border border-transparent",
     disabled:
-      "bg-[var(--estado-exito-medio)] text-white/95 border border-transparent",
+      "bg-[var(--estado-exito-medio)] text-white border border-transparent",
   },
   neutral: {
     enabled:

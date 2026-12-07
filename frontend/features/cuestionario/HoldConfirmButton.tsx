@@ -23,13 +23,13 @@ const VARIANT_CLASSES: Record<
   primary: {
     enabled:
       "bg-[var(--brand-primario-fuerte)] text-white hover:bg-[var(--brand-primario-hover)]",
-    disabled: "bg-[var(--brand-primario-medio)] text-white/95",
+    disabled: "bg-[var(--brand-primario-medio)] text-white",
     progressFill: "bg-white/28",
   },
   success: {
     enabled:
       "bg-[var(--estado-exito-fuerte)] text-white hover:bg-[var(--estado-exito-hover)]",
-    disabled: "bg-[var(--estado-exito-medio)] text-white/95",
+    disabled: "bg-[var(--estado-exito-medio)] text-white",
     progressFill: "bg-white/28",
   },
 };
