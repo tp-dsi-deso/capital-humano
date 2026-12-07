@@ -99,7 +99,7 @@ public class GestorReportesOrdenMerito {
         Map<Long, List<ResultadoCompetencia>> resultados = extraerResultados(cuestionarios);
 
         Map<Long, List<Cuestionario>> porCandidato = cuestionarios.stream()
-                .collect(Collectors.groupingBy(c -> c.getCandidato().getId(), LinkedHashMap::new,
+                .collect(Collectors.groupingBy(c -> c.getCandidato().getNro(), LinkedHashMap::new,
                         Collectors.toList()));
 
         List<Clasificacion> clasificados = porCandidato.values().stream()
@@ -220,7 +220,7 @@ public class GestorReportesOrdenMerito {
                 .toList();
 
         return new DetalleCandidatoEvaluacionesDTO(
-                candidato.getId(),
+                candidato.getNro(),
                 candidato.getApellido() + ", " + candidato.getNombre(),
                 candidato.getTipoDoc(),
                 candidato.getNroDoc(),
@@ -348,7 +348,7 @@ public class GestorReportesOrdenMerito {
         Set<Evaluacion> evaluaciones = evaluacionDAO.buscarPorPuesto(puesto.getId());
         int candidatos = (int) evaluaciones.stream()
                 .flatMap(e -> e.getCuestionarios().stream())
-                .map(c -> c.getCandidato().getId())
+                .map(c -> c.getCandidato().getNro())
                 .distinct()
                 .count();
         int completas = (int) evaluaciones.stream()
@@ -370,13 +370,13 @@ public class GestorReportesOrdenMerito {
 
     private CandidatoAptoDTO armarCandidatoAptoDTO(Clasificacion c) {
         Candidato cand = c.candidato();
-        return new CandidatoAptoDTO(cand.getId(), cand.getTipoDoc(), cand.getNroDoc(), cand.getApellido(),
+        return new CandidatoAptoDTO(cand.getNro(), cand.getTipoDoc(), cand.getNroDoc(), cand.getApellido(),
                 cand.getNombre(), c.puntaje());
     }
 
     private CandidatoNoAptoDTO armarCandidatoNoAptoDTO(Clasificacion c) {
         Candidato cand = c.candidato();
-        return new CandidatoNoAptoDTO(cand.getId(), cand.getTipoDoc(), cand.getNroDoc(), cand.getApellido(),
+        return new CandidatoNoAptoDTO(cand.getNro(), cand.getTipoDoc(), cand.getNroDoc(), cand.getApellido(),
                 cand.getNombre(), c.motivo(), c.puntaje(), c.tieneCuestionariosCompletos());
     }
 
