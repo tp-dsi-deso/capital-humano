@@ -152,19 +152,19 @@ public class GestorEvaluacionCandidato {
         }
 
         List<Long> idsCandidatos = todos.stream()
-                .map(Candidato::getId)
+                .map(Candidato::getNro)
                 .toList();
         Set<Long> idsBloqueados = candidatoDAO.buscarIdsConCuestionarioActivoOEnProceso(idsCandidatos);
 
         if (!incluirDisponibles) {
             return todos.stream()
-                    .filter(c -> idsBloqueados.contains(c.getId()))
+                    .filter(c -> idsBloqueados.contains(c.getNro()))
                     .map(c -> aCandidatoBusquedaDTO(c, false))
                     .toList();
         }
 
         return todos.stream()
-                .map(c -> aCandidatoBusquedaDTO(c, !idsBloqueados.contains(c.getId())))
+                .map(c -> aCandidatoBusquedaDTO(c, !idsBloqueados.contains(c.getNro())))
                 .toList();
     }
 
@@ -277,7 +277,7 @@ public class GestorEvaluacionCandidato {
                 throw new RecursoNoEncontradoException(
                         "No se encontró el candidato con número " + candidatoId + ".");
             }
-            if (idsBloqueados.contains(candidato.getId())) {
+            if (idsBloqueados.contains(candidato.getNro())) {
                 candidatosBloqueados.add(candidato.getApellido() + ", " + candidato.getNombre());
             } else {
                 candidatos.add(candidato);
@@ -342,9 +342,9 @@ public class GestorEvaluacionCandidato {
         }
 
         List<DetalleClaveCandidato> detalles = evaluacion.getCuestionarios().stream()
-                .sorted(Comparator.comparing(c -> c.getCandidato().getId()))
+                .sorted(Comparator.comparing(c -> c.getCandidato().getNro()))
                 .map(c -> new DetalleClaveCandidato(
-                        c.getCandidato().getId(),
+                        c.getCandidato().getNro(),
                         c.getCandidato().getApellido(),
                         c.getCandidato().getNombre(),
                         c.getCandidato().getTipoDoc(),
@@ -539,7 +539,7 @@ public class GestorEvaluacionCandidato {
 
     private CandidatoBusquedaDTO aCandidatoBusquedaDTO(Candidato candidato, boolean evaluable) {
         return new CandidatoBusquedaDTO(
-                candidato.getId(),
+                candidato.getNro(),
                 candidato.getNombre(),
                 candidato.getApellido(),
                 candidato.getTipoDoc(),

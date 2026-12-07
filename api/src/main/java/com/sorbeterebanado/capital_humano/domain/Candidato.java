@@ -13,7 +13,7 @@ import java.time.LocalDate;
  */
 
 @Entity
-@SQLDelete(sql = "UPDATE candidato SET eliminado = true WHERE id = ?")
+@SQLDelete(sql = "UPDATE candidato SET eliminado = true WHERE nro = ?")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

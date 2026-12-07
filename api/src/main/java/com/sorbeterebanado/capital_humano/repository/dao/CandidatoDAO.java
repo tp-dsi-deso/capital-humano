@@ -49,7 +49,7 @@ public class CandidatoDAO {
      */
     @Transactional
     public boolean insertar(Candidato candidato) {
-        if (candidato == null || candidato.getId() != null) {
+        if (candidato == null || candidato.getNro() != null) {
             return false;
         }
         repository.save(candidato);
@@ -67,8 +67,8 @@ public class CandidatoDAO {
      */
     @Transactional
     public boolean actualizar(Candidato candidato) {
-        if (candidato == null || candidato.getId() == null
-                || !repository.existsByIdAndEliminadoFalse(candidato.getId())) {
+        if (candidato == null || candidato.getNro() == null
+                || !repository.existsByIdAndEliminadoFalse(candidato.getNro())) {
             return false;
         }
         repository.save(candidato);
@@ -171,7 +171,7 @@ public class CandidatoDAO {
         if (candidatos == null || candidatos.isEmpty()) {
             return 0;
         }
-        var nuevos = candidatos.stream().filter(c -> c != null && c.getId() == null).toList();
+        var nuevos = candidatos.stream().filter(c -> c != null && c.getNro() == null).toList();
         repository.saveAll(nuevos);
         repository.flush();
         return nuevos.size();
