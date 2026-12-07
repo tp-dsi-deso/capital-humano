@@ -123,48 +123,15 @@ export function Navbar({
               Puestos
             </button>
 
-            <div className="relative flex items-stretch">
-              <button
-                type="button"
-                aria-expanded={openMenu === "competencias"}
-                onClick={() =>
-                  setOpenMenu(
-                    openMenu === "competencias" ? null : "competencias"
-                  )
-                }
-                className={navItemClass("competencias")}
-              >
-                <span>Competencias</span>
-                <ChevronDownNavIcon
-                  size={10}
-                  className={`text-[var(--brand-primario-fuerte)] transition-transform duration-150 ${
-                    openMenu === "competencias" ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-              {openMenu === "competencias" && (
-                <div className="absolute left-0 top-full mt-1 w-56 rounded-[8px] border border-[#C9CBD3] bg-white py-1.5 shadow-lg z-40">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleFuncionalidadPendiente("Gestionar competencias")
-                    }
-                    className="w-full text-left px-4 py-2 text-[14px] text-[var(--texto-primario)] hover:bg-[var(--superficie-secundaria)] cursor-pointer"
-                  >
-                    Gestionar competencias
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleFuncionalidadPendiente("Gestionar factores")
-                    }
-                    className="w-full text-left px-4 py-2 text-[14px] text-[var(--texto-primario)] hover:bg-[var(--superficie-secundaria)] cursor-pointer"
-                  >
-                    Gestionar factores
-                  </button>
-                </div>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() =>
+                handleFuncionalidadPendiente("Gestionar competencias")
+              }
+              className={navItemClass("competencias")}
+            >
+              Competencias
+            </button>
 
             <a
               href="/preguntas"
