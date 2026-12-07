@@ -2,52 +2,52 @@
 
 :root {
   /* Marca */
-  --brand-primario-fuerte: #252E4E;
-  --brand-primario-hover: #1D243E;
-  --brand-primario-activo: #171D33;
+  --brand-primario-fuerte: #252e4e;
+  --brand-primario-hover: #1d243e;
+  --brand-primario-activo: #171d33;
   --brand-primario-medio: rgba(37, 46, 78, 0.45);
   /* #252E4E 45% - primario disabled */
 
   /* Estados */
-  --estado-error-fuerte: #9F4343;
+  --estado-error-fuerte: #9f4343;
   --estado-error-hover: #893838;
-  --estado-error-activo: #752E2E;
-  --estado-error-medio: rgba(159, 67, 67, 0.60);
+  --estado-error-activo: #752e2e;
+  --estado-error-medio: rgba(159, 67, 67, 0.6);
   /* #9F4343 60% - peligro disabled */
-  --estado-exito-fuerte: #3D6953;
+  --estado-exito-fuerte: #3d6953;
   --estado-exito-hover: #325744;
   --estado-exito-activo: #294838;
   --estado-exito-medio: rgba(61, 105, 83, 0.65);
   /* #3D6953 65% - éxito disabled */
-  --estado-advertencia-fuerte: #9A5B13;
-  --superficie-advertencia-sutil: #FDF6EC;
-  --borde-advertencia: #E6C79C;
-  --deshabilitado: rgba(89, 82, 82, 0.10);
+  --estado-advertencia-fuerte: #9a5b13;
+  --superficie-advertencia-sutil: #fdf6ec;
+  --borde-advertencia: #e6c79c;
+  --deshabilitado: rgba(89, 82, 82, 0.1);
   /* #595252 10% - neutro disabled */
 
   /* Superficies y texto */
-  --superficie-primaria: #FFFFFF;
-  --superficie-secundaria: #F5F5F5;
-  --superficie-sutil: #EFEFEF;
-  --superficie-bloqueada: #E2E2E4;
-  --superficie-exito-sutil: #EDF3F0;
-  --superficie-error-sutil: #F9EFEF;
+  --superficie-primaria: #ffffff;
+  --superficie-secundaria: #f5f5f5;
+  --superficie-sutil: #efefef;
+  --superficie-bloqueada: #e2e2e4;
+  --superficie-exito-sutil: #edf3f0;
+  --superficie-error-sutil: #f9efef;
   --texto-primario: #000000;
   --texto-secundario: #595259;
 
   /* Bordes y controles neutros */
-  --borde-neutro: #D9D9D9;
-  --borde-campo: #A6A9B6;
-  --borde-divisor: #9FA3B0;
+  --borde-neutro: #d9d9d9;
+  --borde-campo: #a6a9b6;
+  --borde-divisor: #9fa3b0;
   --borde-tarjeta: rgba(37, 46, 78, 0.55);
-  --neutro-boton-fondo: #C4C6CE;
-  --neutro-boton-hover: #B5B8C2;
-  --neutro-boton-activo: #A7ABB7;
-  --neutro-boton-disabled: #D2D3D8;
+  --neutro-boton-fondo: #c4c6ce;
+  --neutro-boton-hover: #b5b8c2;
+  --neutro-boton-activo: #a7abb7;
+  --neutro-boton-disabled: #d2d3d8;
 
   /* Enlaces */
-  --link-fondo-claro: #3E5BC0;
-  --link-fondo-oscuro: #65CCFF;
+  --link-fondo-claro: #3e5bc0;
+  --link-fondo-oscuro: #65ccff;
 
   /* Espaciado base */
   --padding-frame: 12px;
@@ -77,12 +77,18 @@ html,
 body {
   background-color: var(--superficie-primaria);
   color: var(--texto-primario);
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  font-family:
+    "Inter",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    Arial,
+    sans-serif;
   margin: 0;
   padding: 0;
 }
 
-/* Fondo geométrico — Evaluar candidatos (CU 025): grilla ortogonal minimalista */
+/* Fondo — Evaluar candidatos (creación de cuestionario por consultor): grilla ortogonal minimalista */
 .bg-capital-grid {
   background-color: var(--superficie-primaria);
   background-image:
@@ -98,45 +104,84 @@ body {
   background-size: 124px 124px;
 }
 
-/* Fondos geométricos — Portal del Candidato (CU 026): micro-grilla arquitectónica por estado */
+/* Fondo — Resolver cuestionario (resolución por candidato): micro-grilla por estado (neutro, éxito y fracaso) */
 .bg-cuestionario-neutral {
-  background-color: #FAFAFC;
+  background-color: #fafafc;
   background-image:
     linear-gradient(to right, rgba(37, 46, 78, 0.055) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(37, 46, 78, 0.055) 1px, transparent 1px),
-    radial-gradient(circle at 12% 18%, rgba(37, 46, 78, 0.055) 0, transparent 42%),
-    radial-gradient(circle at 88% 72%, rgba(37, 46, 78, 0.045) 0, transparent 38%);
-  background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%;
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(37, 46, 78, 0.055) 0,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 88% 72%,
+      rgba(37, 46, 78, 0.045) 0,
+      transparent 38%
+    );
+  background-size:
+    16px 16px,
+    16px 16px,
+    100% 100%,
+    100% 100%;
 }
 
 .bg-cuestionario-success {
-  background-color: #FAFDFB;
+  background-color: #fafdfb;
   background-image:
     linear-gradient(to right, rgba(61, 105, 83, 0.065) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(61, 105, 83, 0.065) 1px, transparent 1px),
-    radial-gradient(circle at 12% 20%, rgba(61, 105, 83, 0.07) 0, transparent 44%),
-    radial-gradient(circle at 88% 76%, rgba(61, 105, 83, 0.06) 0, transparent 40%);
-  background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%;
+    radial-gradient(
+      circle at 12% 20%,
+      rgba(61, 105, 83, 0.07) 0,
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 88% 76%,
+      rgba(61, 105, 83, 0.06) 0,
+      transparent 40%
+    );
+  background-size:
+    16px 16px,
+    16px 16px,
+    100% 100%,
+    100% 100%;
 }
 
 .bg-cuestionario-error {
-  background-color: #FDFBFB;
+  background-color: #fdfbfb;
   background-image:
     linear-gradient(to right, rgba(159, 67, 67, 0.07) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(159, 67, 67, 0.07) 1px, transparent 1px),
-    radial-gradient(circle at 12% 20%, rgba(159, 67, 67, 0.075) 0, transparent 44%),
-    radial-gradient(circle at 88% 76%, rgba(159, 67, 67, 0.065) 0, transparent 40%);
-  background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%;
+    radial-gradient(
+      circle at 12% 20%,
+      rgba(159, 67, 67, 0.075) 0,
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 88% 76%,
+      rgba(159, 67, 67, 0.065) 0,
+      transparent 40%
+    );
+  background-size:
+    16px 16px,
+    16px 16px,
+    100% 100%,
+    100% 100%;
 }
 
-/* Fondo sutil — Orden de mérito (CU 028): trama de puntos ordenados sobre blanco */
+/* Fondo — Orden de mérito: trama de puntos ordenados sobre blanco */
 .bg-orden-merito-surface {
   background-color: var(--superficie-primaria);
-  background-image: radial-gradient(rgba(37, 46, 78, 0.095) 1.15px, transparent 1.15px);
+  background-image: radial-gradient(
+    rgba(37, 46, 78, 0.095) 1.15px,
+    transparent 1.15px
+  );
   background-size: 22px 22px;
 }
 
-/* Micro-animaciones sobrias para confirmación de finalización */
+/* Micro-animaciones de finalización de cuestionario */
 @keyframes ch-check-draw {
   from {
     stroke-dashoffset: 36;
@@ -193,7 +238,7 @@ body {
   }
 }
 
-/* Transiciones sutiles entre pasos (CU 025) */
+/* Transiciones de vistas, wizards, modales y tooltips */
 @keyframes ch-step-forward {
   from {
     opacity: 0;
@@ -271,7 +316,7 @@ body {
   animation: ch-fade-in 110ms ease-out backwards;
 }
 
-/* Escala Tipográfica - Capital Humano */
+/* Tipografía */
 .titulo-h1 {
   font-size: 36px;
   line-height: 44px;
@@ -353,7 +398,7 @@ body {
   color: var(--texto-secundario);
 }
 
-/* Elevaciones del UI Kit */
+/* Tarjetas y sombras de botones */
 .ch-card {
   background-color: var(--superficie-secundaria);
   border: 1px solid var(--borde-tarjeta);
@@ -367,5 +412,8 @@ body {
 
 /* Cursor personalizado para controles deshabilitados usando --estado-error-fuerte (#9F4343) */
 .cursor-disabled-ch {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7.8' fill='%23FFFFFF' fill-opacity='0.92' stroke='%239F4343' stroke-width='1.8'/%3E%3Cline x1='5.6' y1='14.4' x2='14.4' y2='5.6' stroke='%239F4343' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") 10 10, default;
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7.8' fill='%23FFFFFF' fill-opacity='0.92' stroke='%239F4343' stroke-width='1.8'/%3E%3Cline x1='5.6' y1='14.4' x2='14.4' y2='5.6' stroke='%239F4343' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")
+      10 10,
+    default;
 }
