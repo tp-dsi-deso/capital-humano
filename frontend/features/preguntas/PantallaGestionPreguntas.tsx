@@ -22,6 +22,7 @@ import {
   SpinnerStatusIcon,
   TextInput,
   Tooltip,
+  TrashIcon,
   type FeedbackModalVariant,
 } from "@/components/ui";
 import { ApiNegocioError } from "@/lib/apiClient";
@@ -388,20 +389,11 @@ export function PantallaGestionPreguntas() {
     </div>
   );
 
-  const renderTablaOpcionesDetalle = (
-    detalle: PreguntaDetalleDTO,
-    isDanger = false,
-  ) => (
-    <div className="overflow-x-auto">
+  const renderTablaOpcionesDetalle = (detalle: PreguntaDetalleDTO) => (
+    <div className="overflow-x-auto rounded-[4px] bg-[var(--superficie-primaria)] px-3 py-1">
       <table className="w-full min-w-[480px] border-collapse text-left text-[14px]">
-        <thead className="sticky top-0 z-10 bg-[var(--superficie-secundaria)]">
-          <tr
-            className={`border-b-2 ${
-              isDanger
-                ? "border-[var(--estado-error-fuerte)]/60"
-                : "border-[var(--brand-primario-fuerte)]"
-            } text-[var(--texto-primario)]`}
-          >
+        <thead className="sticky top-0 z-10 bg-[var(--superficie-primaria)]">
+          <tr className="border-b-2 border-[var(--brand-primario-fuerte)] text-[var(--texto-primario)]">
             <th className="py-2.5 pr-2 font-semibold w-[48px]">N°</th>
             <th className="py-2.5 px-2 font-semibold">Opción de respuesta</th>
             <th className="py-2.5 pl-2 font-semibold text-right w-[125px]">
@@ -409,9 +401,12 @@ export function PantallaGestionPreguntas() {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[var(--borde-divisor)]/55">
+        <tbody className="divide-y divide-[var(--brand-primario-fuerte)]/60">
           {detalle.opciones.map((op) => (
-            <tr key={op.orden} className="hover:bg-white/70 transition-colors">
+            <tr
+              key={op.orden}
+              className="hover:bg-[var(--superficie-secundaria)]/60 transition-colors"
+            >
               <td className="py-2.5 pr-2 tabular-nums text-[var(--texto-primario)]">
                 {op.orden}
               </td>
@@ -711,11 +706,8 @@ export function PantallaGestionPreguntas() {
       {/* Modal: Detalles de pregunta */}
       <DetailModal
         open={Boolean(detalleModal)}
-        title={
-          detalleModal
-            ? `Detalles de pregunta #${detalleModal.id} - ${detalleModal.nombrePregunta}`
-            : ""
-        }
+        titleIcon={<EyeIcon size={22} />}
+        title={detalleModal ? detalleModal.nombrePregunta : ""}
         onClose={() => setDetalleModal(null)}
         headerContent={
           detalleModal && renderCabeceraPreguntaDetalle(detalleModal)
@@ -739,9 +731,10 @@ export function PantallaGestionPreguntas() {
       <DetailModal
         open={Boolean(confirmandoBajaDetalle)}
         variant="danger"
+        titleIcon={<TrashIcon size={22} />}
         title={
           confirmandoBajaDetalle
-            ? `¿Eliminar pregunta? #${confirmandoBajaDetalle.id} - ${confirmandoBajaDetalle.nombrePregunta}`
+            ? `Eliminar ${confirmandoBajaDetalle.nombrePregunta}`
             : ""
         }
         onClose={() => !eliminando && setConfirmandoBajaDetalle(null)}
@@ -784,7 +777,7 @@ export function PantallaGestionPreguntas() {
         }
       >
         {confirmandoBajaDetalle &&
-          renderTablaOpcionesDetalle(confirmandoBajaDetalle, true)}
+          renderTablaOpcionesDetalle(confirmandoBajaDetalle)}
       </DetailModal>
 
       {/* Modales de feedback */}
