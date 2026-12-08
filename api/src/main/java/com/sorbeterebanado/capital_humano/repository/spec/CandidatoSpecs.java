@@ -24,7 +24,7 @@ public final class CandidatoSpecs {
     /**
      * Filtros de {@code buscarCandidatos}: candidatos activos ordenados por apellido y nombre.
      *
-     * @param nroCandidato   id del candidato; {@code null} no filtra.
+     * @param nroCandidato   nro del candidato; {@code null} no filtra.
      * @param apellido       texto contenido en el apellido (sin distinguir mayúsculas); vacío no filtra.
      * @param nombre         texto contenido en el nombre (sin distinguir mayúsculas); vacío no filtra.
      * @param soloEvaluables si es {@code true}, excluye a los que tienen un cuestionario ACTIVO o EN_PROCESO.
@@ -36,7 +36,7 @@ public final class CandidatoSpecs {
             var predicados = new ArrayList<Predicate>();
             predicados.add(cb.isFalse(root.get("eliminado")));
             if (nroCandidato != null) {
-                predicados.add(cb.equal(root.get("id"), nroCandidato));
+                predicados.add(cb.equal(root.get("nro"), nroCandidato));
             }
             if (!Texto.esVacio(apellido)) {
                 predicados.add(contiene(cb, root.get("apellido"), apellido));
@@ -48,13 +48,13 @@ public final class CandidatoSpecs {
                 Subquery<Long> abiertos = query.subquery(Long.class);
                 Root<Cuestionario> cuestionario = abiertos.from(Cuestionario.class);
                 abiertos.select(cuestionario.<Long>get("id")).where(
-                        cb.equal(cuestionario.get("candidato").get("id"), root.get("id")),
+                        cb.equal(cuestionario.get("candidato").get("nro"), root.get("nro")),
                         cuestionario.get("estado").in(EstadosCuestionario.ABIERTOS));
                 predicados.add(cb.not(cb.exists(abiertos)));
             }
             if (!Joins.esConteo(query)) {
                 query.orderBy(cb.asc(cb.lower(root.get("apellido"))), cb.asc(cb.lower(root.get("nombre"))),
-                        cb.asc(root.get("id")));
+                        cb.asc(root.get("nro")));
             }
             return cb.and(predicados.toArray(Predicate[]::new));
         };
