@@ -30,7 +30,7 @@ public class Puesto {
     @Column(nullable = false, length = 150)
     private String nombre;
 
-    @Column(length = 1000)
+    @Column(nullable = false, length = 1000)
     private String descripcion;
 
     @Column(nullable = false)
