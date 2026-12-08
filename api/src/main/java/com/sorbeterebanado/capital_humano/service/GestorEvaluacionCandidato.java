@@ -154,7 +154,7 @@ public class GestorEvaluacionCandidato {
         List<Long> idsCandidatos = todos.stream()
                 .map(Candidato::getNro)
                 .toList();
-        Set<Long> idsBloqueados = candidatoDAO.buscarIdsConCuestionarioActivoOEnProceso(idsCandidatos);
+        Set<Long> idsBloqueados = candidatoDAO.buscarNrosConCuestionarioActivoOEnProceso(idsCandidatos);
 
         if (!incluirDisponibles) {
             return todos.stream()
@@ -235,7 +235,7 @@ public class GestorEvaluacionCandidato {
             throw new ValidacionNegocioException("Los datos de la evaluación son obligatorios.");
         }
 
-        Set<Long> candidatosIds = new LinkedHashSet<>(datos.candidatosIds());
+        Set<Long> candidatosNros = new LinkedHashSet<>(datos.candidatosNros());
 
         Consultor consultor = consultorDAO.buscarPorIdLdap(usuarioIdLdap.trim().toUpperCase(Locale.ROOT));
         if (consultor == null) {
@@ -268,14 +268,14 @@ public class GestorEvaluacionCandidato {
         }
 
         // Re-validación de existencia y disponibilidad de todos los candidatos.
-        Set<Long> idsBloqueados = candidatoDAO.buscarIdsConCuestionarioActivoOEnProceso(candidatosIds);
+        Set<Long> idsBloqueados = candidatoDAO.buscarNrosConCuestionarioActivoOEnProceso(candidatosNros);
         List<Candidato> candidatos = new ArrayList<>();
         List<String> candidatosBloqueados = new ArrayList<>();
-        for (Long candidatoId : candidatosIds) {
-            Candidato candidato = candidatoDAO.buscarPorId(candidatoId);
+        for (Long candidatoNro : candidatosNros) {
+            Candidato candidato = candidatoDAO.buscarPorNro(candidatoNro);
             if (candidato == null) {
                 throw new RecursoNoEncontradoException(
-                        "No se encontró el candidato con número " + candidatoId + ".");
+                        "No se encontró el candidato con número " + candidatoNro + ".");
             }
             if (idsBloqueados.contains(candidato.getNro())) {
                 candidatosBloqueados.add(candidato.getApellido() + ", " + candidato.getNombre());
