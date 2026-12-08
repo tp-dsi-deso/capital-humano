@@ -11,6 +11,10 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Carga automatica: PostgreSQL ejecuta estos scripts en orden alfabetico
+      # SOLO la primera vez, cuando el volumen pgdata esta vacio.
+      - ./api/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./api/src/main/resources/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
 
 volumes:
   pgdata:
