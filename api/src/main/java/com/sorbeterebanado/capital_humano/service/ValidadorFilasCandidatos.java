@@ -129,9 +129,10 @@ public class ValidadorFilasCandidatos {
 
         Long nro = parsearNroCandidato(n, valores.get(Columna.NRO_CANDIDATO), errores);
         String tipoDoc = valores.get(Columna.TIPO_DOCUMENTO).toUpperCase(Locale.ROOT);
-        if (!tipoDoc.isEmpty() && !TIPOS_DOCUMENTO.contains(tipoDoc)) {
-            errores.add(new ErrorFila(n, "tipo de documento '%s' inválido: se esperaba DNI, LE, LC o PP"
-            .formatted(valores.get(Columna.TIPO_DOCUMENTO))));
+        if (!tipoDoc.isEmpty() && !Candidato.esTipoDocumentoValido(tipoDoc)) {
+            errores.add(new ErrorFila(n, "tipo de documento '%s' inválido: se esperaba %s"
+                    .formatted(valores.get(Columna.TIPO_DOCUMENTO),
+                            String.join(", ", Candidato.TIPOS_DOCUMENTO_VALIDOS))));
         }
         LocalDate fecha = parsearFecha(n, valores.get(Columna.FECHA_NACIMIENTO), errores);
         String genero = parsearGenero(n, valores.get(Columna.GENERO), errores);
