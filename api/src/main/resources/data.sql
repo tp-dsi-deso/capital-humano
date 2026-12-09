@@ -322,7 +322,7 @@ INSERT INTO public.candidato (id, apellido, eliminado, email, escolaridad, fecha
     ON CONFLICT DO NOTHING;
 
 -- 11) EVALUACION (5 evaluaciones distribuidas en 4 puestos)
-INSERT INTO public.evaluacion (id, fecha_creacion, consultor_id, puesto_id) VALUES
+INSERT INTO public.evaluacion (nro, fecha_creacion, consultor_id, puesto_id) VALUES
     (1, '2026-10-15 09:00:00', 1, 1),
     (2, (CURRENT_TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires') - INTERVAL '12 days', 2, 3),
     (3, '2026-11-05 10:00:00', 1, 1),
@@ -341,7 +341,7 @@ INSERT INTO public.evaluacion (id, fecha_creacion, consultor_id, puesto_id) VALU
 --   #8  ACTIVO creado hace 12 días (al abrirlo cierra en vivo por Sin contestar)
 --   #11 INCOMPLETO ya cerrado por exceso de ingresos (01.5 persistido)
 --   #9, #10, #12..#16 COMPLETO para Orden de Mérito (aptos, no aptos por mínimo, multi-evaluación)
-INSERT INTO public.cuestionario (id, cant_accesos, clave_ingreso, estado, fecha_creacion, fecha_hora_finalizacion, fecha_primer_ingreso, fecha_ultimo_ingreso, puntaje_obtenido, candidato_id, configuracion_id, evaluacion_id) VALUES
+INSERT INTO public.cuestionario (id, cant_accesos, clave_ingreso, estado, fecha_creacion, fecha_hora_finalizacion, fecha_primer_ingreso, fecha_ultimo_ingreso, puntaje_obtenido, candidato_nro, configuracion_id, evaluacion_id) VALUES
     (1, 1, 'AB12CD34', 'COMPLETO', '2026-10-15 09:05:00', '2026-10-16 10:38:02', '2026-10-16 10:15:00', '2026-10-16 10:15:00', 7.00, 1, 1, 1),
     (2, 2, 'EF56GH78', 'INCOMPLETO', '2026-10-15 09:06:00', '2026-10-17 16:00:05', '2026-10-17 15:00:00', '2026-10-17 15:35:00', NULL, 2, 1, 1),
     (3, 0, 'JK90LM12', 'SIN_CONTESTAR', '2026-10-15 09:07:00', '2026-10-22 09:08:00', NULL, NULL, NULL, 3, 1, 1),
@@ -736,7 +736,6 @@ INSERT INTO public.auditoria (id, codigo_entidad_afectada, entidad_afectada, fec
 -- Sincronización de secuencias IDENTITY y SEQUENCE (Hibernate allocationSize = 50)
 -- =====================================================================
 SELECT setval(pg_get_serial_sequence('public.auditoria', 'id'), COALESCE(MAX(id), 1)) FROM public.auditoria;
-SELECT setval(pg_get_serial_sequence('public.candidato', 'id'), COALESCE(MAX(id), 1)) FROM public.candidato;
 SELECT setval(pg_get_serial_sequence('public.competencia', 'id'), COALESCE(MAX(id), 1)) FROM public.competencia;
 SELECT setval(pg_get_serial_sequence('public.configuracion_general', 'id'), COALESCE(MAX(id), 1)) FROM public.configuracion_general;
 SELECT setval(pg_get_serial_sequence('public.consultor', 'id'), COALESCE(MAX(id), 1)) FROM public.consultor;
