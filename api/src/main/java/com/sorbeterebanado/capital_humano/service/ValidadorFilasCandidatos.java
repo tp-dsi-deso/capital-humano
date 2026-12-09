@@ -77,7 +77,6 @@ public class ValidadorFilasCandidatos {
     List<DatosFila> validarFilas(ContenidoCsv csv, List<ErrorFila> errores) {
         List<DatosFila> validas = new ArrayList<>();
         Map<Long, Integer> nrosVistos = new HashMap<>();
-        Map<String, Integer> documentosVistos = new HashMap<>();
 
         for (FilaCsv fila : csv.filas()) {
             if (fila.celdas().length != csv.totalColumnas()) {
