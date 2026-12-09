@@ -25,7 +25,6 @@ import java.util.Set;
  */
 @Component
 public class ValidadorFilasCandidatos {
-    private static final Set<String> TIPOS_DOCUMENTO = Set.of("DNI", "LE", "LC", "PP");
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("uuuu-MM-dd")
             .withResolverStyle(ResolverStyle.STRICT);
 
