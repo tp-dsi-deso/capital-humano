@@ -294,7 +294,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
           {vista.kind === "cargando" && (
             <LoadingState
               variant="card"
-              title={`Cargando cuestionario #${cuestionarioId}...`}
+              title={`Cargando cuestionario...`}
               subtitle="Verificando el estado de su evaluación."
             />
           )}
