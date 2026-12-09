@@ -5,6 +5,9 @@ import lombok.*;
 import org.hibernate.annotations.SQLDelete;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+
 
 /**
  * Representa a un postulante importado desde un archivo externo el sistema para
@@ -19,6 +22,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 public class Candidato {
+    public static final List<String> TIPOS_DOCUMENTO_VALIDOS = List.of("DNI", "LE", "LC", "PP");
+    
     @Id
     private Long nro;
 
@@ -51,4 +56,17 @@ public class Candidato {
     @Column(nullable = false)
     @Builder.Default
     private boolean eliminado = false;
+
+    /**
+     * Indica si el tipo de documento ingresado pertenece al conjunto de valores
+     * admitidos por el sistema (ignorando espacios en los extremos y mayúsculas).
+     *
+     * @param tipoDoc tipo de documento a validar.
+     * @return {@code true} si está dentro de {@link #TIPOS_DOCUMENTO_VALIDOS};
+     *         {@code false} si es {@code null} o no corresponde a un tipo válido.
+     */
+     public static boolean esTipoDocumentoValido(String tipoDoc) {
+        return tipoDoc != null
+                && TIPOS_DOCUMENTO_VALIDOS.contains(tipoDoc.trim().toUpperCase(Locale.ROOT));
+    }
 }

@@ -314,7 +314,7 @@ INSERT INTO public.candidato (id, apellido, eliminado, email, escolaridad, fecha
     (18, 'Ortega', false, 'fortega@mail.com', 'Universitario completo', '1988-02-17', 'Masculino', 'Argentina', 'Federico', '33887123', 'DNI'),
     (19, 'Acosta', false, 'macosta@mail.com', 'Terciario completo', '2001-08-23', 'Femenino', 'Paraguaya', 'Milagros', '42890321', 'DNI'),
     (20, 'Medina', false, 'imedina@mail.com', 'Universitario completo', '1994-03-31', 'Masculino', 'Argentina', 'Ignacio', '37543219', 'DNI'),
-    (21, 'Cabrera', false, 'pcabrera@mail.com', 'Posgrado completo', '1996-10-12', 'Femenino', 'Española', 'Paula', 'AAB459120', 'PASAPORTE'),
+    (21, 'Cabrera', false, 'pcabrera@mail.com', 'Posgrado completo', '1996-10-12', 'Femenino', 'Española', 'Paula', 'AAB459120', 'PP'),
     (22, 'Ríos', false, 'erios@mail.com', 'Universitario completo', '1992-07-07', 'Masculino', 'Argentina', 'Ezequiel', '36221098', 'DNI'),
     (23, 'Ibarra', false, 'libarra@mail.com', 'Universitario completo', '1996-05-20', 'Femenino', 'Argentina', 'Luciana', '39102938', 'DNI'),
     (24, 'Peralta', false, 'gperalta@mail.com', 'Secundario completo', '2001-12-01', 'Masculino', 'Argentina', 'Gael', '43001928', 'DNI'),
