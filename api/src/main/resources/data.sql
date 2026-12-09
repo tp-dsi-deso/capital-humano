@@ -293,7 +293,7 @@ INSERT INTO public.configuracion_general (id, cant_max_accesos, cant_preguntas_p
     ON CONFLICT DO NOTHING;
 
 -- 10) CANDIDATO (24 activos: 19 disponibles + 5 bloqueados; #25 dado de baja lógica)
-INSERT INTO public.candidato (id, apellido, eliminado, email, escolaridad, fecha_nacimiento, genero, nacionalidad, nombre, nro_doc, tipo_doc) VALUES
+INSERT INTO public.candidato (nro, apellido, eliminado, email, escolaridad, fecha_nacimiento, genero, nacionalidad, nombre, nro_doc, tipo_doc) VALUES
     (1, 'Fernández', false, 'mfernandez@mail.com', 'Universitario completo', '1995-04-12', 'Femenino', 'Argentina', 'María', '38123456', 'DNI'),
     (2, 'Rossi', false, 'srossi@mail.com', 'Terciario completo', '1990-09-30', 'Masculino', 'Argentina', 'Sergio', '35987654', 'DNI'),
     (3, 'Martínez', false, 'cmartinez@mail.com', 'Universitario en curso', '1998-01-22', 'Femenino', 'Uruguaya', 'Camila', '40555123', 'DNI'),
@@ -322,7 +322,7 @@ INSERT INTO public.candidato (id, apellido, eliminado, email, escolaridad, fecha
     ON CONFLICT DO NOTHING;
 
 -- 11) EVALUACION (5 evaluaciones distribuidas en 4 puestos)
-INSERT INTO public.evaluacion (nro, fecha_creacion, consultor_id, puesto_id) VALUES
+INSERT INTO public.evaluacion (id, fecha_creacion, consultor_id, puesto_id) VALUES
     (1, '2026-10-15 09:00:00', 1, 1),
     (2, (CURRENT_TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires') - INTERVAL '12 days', 2, 3),
     (3, '2026-11-05 10:00:00', 1, 1),
