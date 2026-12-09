@@ -42,7 +42,11 @@
   --superficie-advertencia-sutil: #fdf6ec;
   --borde-advertencia: #e6c79c;
 
-  --deshabilitado: color-mix(in srgb, #595252 10%, var(--superficie-primaria));
+--deshabilitado: color-mix(
+  in srgb,
+  var(--texto-secundario) 10%,
+  var(--superficie-primaria)
+);
 
   /* Superficies y texto */
   --superficie-primaria: #ffffff;
