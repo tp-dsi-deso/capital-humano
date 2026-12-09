@@ -110,7 +110,7 @@ public class LectorCsvCandidatos {
                 throw new ValidacionNegocioException(MSG_VACIO);
             }
             if (cabecera.indexOf('\0') >= 0) {
-                throw new ValidacionNegocioException("El archivo no es un CSV de texto válido (extensión .csv).");
+                throw new ValidacionNegocioException("El archivo no es un CSV de texto válido.");
             }
             Map<Columna, Integer> indices = mapearCabecera(cabecera);
             int totalColumnas = cabecera.split(SEPARADOR, -1).length;
