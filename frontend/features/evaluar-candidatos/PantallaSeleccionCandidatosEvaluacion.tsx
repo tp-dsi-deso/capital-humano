@@ -427,7 +427,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
               type="button"
               onClick={() => setListaDesplegada(false)}
               aria-label="Cerrar lista de candidatos a evaluar"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#C5C7CE] bg-white text-[var(--brand-primario-fuerte)] hover:bg-[#EFEFF2] transition-colors cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--borde-suave)] bg-white text-[var(--brand-primario-fuerte)] hover:bg-[var(--superficie-sutil)] transition-colors cursor-pointer"
             >
               <ClearXIcon size={13} />
             </button>
@@ -477,7 +477,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
               className={[
                 "inline-flex items-center justify-center transition-colors",
                 candidatosAEvaluar.length === 0
-                  ? "text-[var(--brand-primario-medio)] cursor-disabled-ch"
+                  ? "text-[var(--brand-primario-disabled)] cursor-not-allowed"
                   : "text-[var(--brand-primario-fuerte)] cursor-pointer hover:opacity-80",
               ].join(" ")}
             >
@@ -507,7 +507,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
             </p>
           </div>
         ) : (
-          <div className="flex flex-col divide-y divide-[#9FA3B0]/70">
+          <div className="flex flex-col divide-y divide-[var(--borde-medio)]/70">
             {candidatosAEvaluarOrdenados.map((c) => {
               const checked = selectedToRemoveIds.has(c.id);
               return (
@@ -554,7 +554,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
           <Card className="@container p-4 min-[1280px]:p-5">
             <form onSubmit={presionarBuscar}>
               <div className="flex items-center gap-2.5 mb-3.5">
-                <SearchIcon size={18} className="text-[#1D1B20]" />
+                <SearchIcon size={18} className="text-[var(--texto-primario)]" />
                 <h2 className="titulo-h3 text-[var(--texto-primario)]">
                   Criterios de búsqueda
                 </h2>
@@ -726,7 +726,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
                       className={[
                         "inline-flex items-center justify-center transition-colors",
                         seleccionablesEnPagina.length === 0
-                          ? "text-[var(--brand-primario-medio)] cursor-disabled-ch"
+                          ? "text-[var(--brand-primario-disabled)] cursor-not-allowed"
                           : "text-[var(--brand-primario-fuerte)] cursor-pointer hover:opacity-80",
                       ].join(" ")}
                     >
@@ -757,7 +757,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
                     </p>
                   </div>
                 ) : (
-                  <div className="flex flex-col divide-y divide-[#9FA3B0]/70">
+                  <div className="flex flex-col divide-y divide-[var(--borde-medio)]/70">
                     {resultadosPaginados.map((candidato) => {
                       const yaAgregado = idsYaAgregados.has(candidato.id);
                       const seleccionado = selectedSearchIds.has(candidato.id);
@@ -771,9 +771,9 @@ export function PantallaSeleccionCandidatosEvaluacion({
                           className={[
                             "grid grid-cols-[56px_minmax(0,1fr)_minmax(0,1fr)_36px] min-[1280px]:grid-cols-[84px_minmax(0,1fr)_minmax(0,1fr)_44px] items-center px-1.5 min-[1280px]:px-2 py-2.5 text-[14px] transition-colors select-none",
                             bloqueado
-                              ? "bg-[#E2E2E4] text-[var(--texto-secundario)] cursor-pointer hover:bg-[#dadadd]"
+                              ? "bg-[var(--superficie-bloqueada)] text-[var(--texto-secundario)] cursor-pointer"
                               : yaAgregado
-                                ? "bg-[#ECEEF4] text-[var(--texto-secundario)] cursor-default"
+                                ? "bg-[var(--superficie-marca-sutil)] text-[var(--texto-secundario)] cursor-default"
                                 : seleccionado
                                   ? "bg-white text-[var(--brand-primario-fuerte)] font-bold outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] cursor-pointer z-10"
                                   : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80 cursor-pointer",
@@ -802,7 +802,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
                               </Tooltip>
                             ) : yaAgregado ? (
                               <Tooltip content="Ya agregado a Candidatos a evaluar">
-                                <span className="text-[var(--brand-primario-medio)]">
+                                <span className="text-[var(--brand-primario-disabled)]">
                                   <CheckCircleSelectedIcon size={20} />
                                 </span>
                               </Tooltip>
@@ -824,7 +824,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
               </div>
 
               {/* Paginación */}
-              <div className="mt-auto pt-2 border-t border-[var(--borde-neutro)]">
+              <div className="mt-auto pt-2 border-t border-[var(--borde-suave)]">
                 <Pagination
                   pageSize={searchPageSize}
                   onPageSizeChange={(size) => {
@@ -845,7 +845,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
           <Card className="flex flex-col flex-1 min-h-[580px] p-4 min-[1280px]:p-5">
             {renderContenidoCandidatosAEvaluar(false)}
 
-            <div className="mt-auto pt-4 border-t border-[var(--borde-divisor)] flex justify-end">
+            <div className="mt-auto pt-4 border-t border-[var(--borde-medio)] flex justify-end">
               <Tooltip
                 content="Agregue al menos un candidato"
                 enabled={candidatosAEvaluar.length === 0}
@@ -879,13 +879,13 @@ export function PantallaSeleccionCandidatosEvaluacion({
             aria-label="Lista de candidatos a evaluar"
             className="mx-auto w-full max-w-[920px] px-2.5 sm:px-4"
           >
-            <div className="flex flex-col rounded-t-[10px] border-t-2 border-x border-[var(--brand-primario-fuerte)] bg-[var(--superficie-secundaria)] p-4 shadow-[0_-10px_28px_rgba(37,46,78,0.24)]">
+            <div className="flex flex-col rounded-t-[10px] border-t-2 border-x border-[var(--brand-primario-fuerte)] bg-[var(--superficie-secundaria)] p-4 shadow-[var(--sombra-panel-emergente)]">
               {renderContenidoCandidatosAEvaluar(true)}
             </div>
           </div>
         )}
 
-        <div className="w-full border-t-2 border-[var(--brand-primario-fuerte)] bg-[var(--superficie-primaria)] shadow-[0_-4px_16px_rgba(37,46,78,0.16)]">
+        <div className="w-full border-t-2 border-[var(--brand-primario-fuerte)] bg-[var(--superficie-primaria)] shadow-[var(--sombra-barra-inferior)]">
           <div className="mx-auto flex max-w-[920px] flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <span

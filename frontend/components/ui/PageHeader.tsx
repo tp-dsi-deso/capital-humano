@@ -30,7 +30,7 @@ export function PageHeader({
               type="button"
               onClick={onBack}
               aria-label="Volver"
-              className="inline-flex items-center justify-center rounded-md p-1 text-[#1E1E1E] hover:bg-black/5 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center rounded-md p-1 text-[var(--texto-primario)] hover:bg-black/5 transition-colors cursor-pointer"
             >
               <ArrowBackIcon size={26} />
             </button>

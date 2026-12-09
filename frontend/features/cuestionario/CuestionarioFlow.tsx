@@ -300,7 +300,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
           )}
 
           {vista.kind === "error" && (
-            <div className="mx-auto my-auto w-full max-w-[560px] rounded-[8px] border-2 border-[var(--estado-error-fuerte)] bg-white p-7 shadow-[0_3px_10px_rgba(37,46,78,0.10)] flex flex-col gap-4">
+            <div className="mx-auto my-auto w-full max-w-[560px] rounded-[8px] border-2 border-[var(--estado-error-fuerte)] bg-white p-7 shadow-[var(--sombra-tarjeta)] flex flex-col gap-4">
               <div className="flex items-center gap-3 text-[var(--estado-error-fuerte)]">
                 <AlertCircleIcon size={24} className="shrink-0" />
                 <h1 className="text-[20px] font-bold text-[var(--texto-primario)]">

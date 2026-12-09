@@ -189,7 +189,7 @@ export function PantallaCuestionarioWizard({
       <div className="flex-1 flex flex-col justify-between">
         <div className="mx-auto w-full max-w-[820px] px-4 sm:px-6 pt-5 pb-10 flex flex-col gap-5">
           {/* Barra superior flotante de progreso de bloques */}
-          <div className="rounded-[8px] border border-[#7C8296] bg-white px-5 py-3.5 shadow-[0_3px_10px_rgba(37,46,78,0.10)]">
+          <div className="rounded-[8px] border border-[var(--borde-tarjeta)] bg-white px-5 py-3.5 shadow-[var(--sombra-tarjeta)]">
             <BloquesStepper
               totalBloques={bloque.totalBloques}
               bloquesCompletados={bloquesCompletados}
@@ -201,9 +201,9 @@ export function PantallaCuestionarioWizard({
           {/* Tarjeta principal de preguntas del bloque */}
           <section
             key={`bloque-${bloque.numeroBloque}`}
-            className="rounded-[6px] border border-[#7C8296] bg-white px-5 sm:px-7 py-6 shadow-[0_3px_10px_rgba(37,46,78,0.10)] animate-step-forward"
+            className="rounded-[6px] border border-[var(--borde-tarjeta)] bg-white px-5 sm:px-7 py-6 shadow-[var(--sombra-tarjeta)] animate-step-forward"
           >
-            <div className="divide-y divide-[#9FA3B0]/70">
+            <div className="divide-y divide-[var(--borde-medio)]/70">
               {bloque.preguntas.map((pregunta, idx) => {
                 const opcionElegida = selecciones[pregunta.idPregunta];
                 const estaFaltante = preguntasFaltantes.has(
@@ -277,8 +277,8 @@ export function PantallaCuestionarioWizard({
                               className={[
                                 "w-full flex items-center gap-3 rounded-[8px] px-4 py-3 text-left text-[15px] transition-all cursor-pointer select-none",
                                 seleccionada
-                                  ? "border-2 border-[var(--estado-exito-fuerte)] bg-[#EEF4F0] text-[var(--estado-exito-fuerte)] font-medium shadow-[0_1px_4px_rgba(61,105,83,0.12)]"
-                                  : "border border-[#A6A9B6] bg-white text-[var(--texto-primario)] hover:border-[var(--brand-primario-fuerte)] hover:bg-[#F7F8FA]",
+                                  ? "border-2 border-[var(--estado-exito-fuerte)] bg-[var(--superficie-exito-sutil)] text-[var(--estado-exito-fuerte)] font-medium shadow-[var(--sombra-exito-sutil)]"
+                                  : "border border-[var(--borde-medio)] bg-white text-[var(--texto-primario)] hover:border-[var(--brand-primario-fuerte)] hover:bg-[var(--superficie-secundaria)]",
                                 enviando ? "opacity-75 cursor-wait" : "",
                               ].join(" ")}
                             >
@@ -309,7 +309,7 @@ export function PantallaCuestionarioWizard({
         </div>
 
         {/* Barra inferior fija */}
-        <footer className="sticky bottom-0 z-20 w-full bg-white border-t border-[#8E93A6] shadow-[0_-2px_10px_rgba(37,46,78,0.08)]">
+        <footer className="sticky bottom-0 z-20 w-full bg-white border-t border-[var(--borde-medio)] shadow-[var(--sombra-barra-inferior)]">
           <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-3.5 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3">
             {/* Izquierda: Salir */}
             <div className="flex justify-start">

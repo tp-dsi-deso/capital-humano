@@ -892,10 +892,10 @@ export function FormularioPregunta({
                       }
                     }}
                     className={[
-                      "w-full rounded-[6px] bg-[var(--superficie-primaria)] px-3 py-2 text-[15px] transition-colors focus:outline-none focus:ring-2",
+                      "w-full rounded-[6px] bg-[var(--superficie-primaria)] px-3 py-2 text-[15px] shadow-[var(--sombra-campo)] transition-colors focus:outline-none focus:ring-2",
                       fieldErrors.nombre
                         ? "border-[1.5px] border-[var(--estado-error-fuerte)] text-[var(--estado-error-fuerte)] placeholder:text-[var(--estado-error-fuerte)]/85 focus:ring-[var(--estado-error-fuerte)]/25"
-                        : "border border-[#A6A9B6] text-[var(--texto-primario)] placeholder:text-[var(--texto-secundario)]/75 focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
+                        : "border border-[var(--borde-medio)] text-[var(--texto-primario)] placeholder:text-[var(--texto-secundario)]/75 focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
                     ].join(" ")}
                   />
                 </FormField>
@@ -921,10 +921,10 @@ export function FormularioPregunta({
                       }
                     }}
                     className={[
-                      "w-full rounded-[6px] bg-[var(--superficie-primaria)] px-3 py-2 text-[15px] transition-colors focus:outline-none focus:ring-2 resize-y",
+                      "w-full rounded-[6px] bg-[var(--superficie-primaria)] px-3 py-2 text-[15px] shadow-[var(--sombra-campo)] transition-colors focus:outline-none focus:ring-2 resize-y",
                       fieldErrors.enunciado
                         ? "border-[1.5px] border-[var(--estado-error-fuerte)] text-[var(--estado-error-fuerte)] placeholder:text-[var(--estado-error-fuerte)]/85 focus:ring-[var(--estado-error-fuerte)]/25"
-                        : "border border-[#A6A9B6] text-[var(--texto-primario)] placeholder:text-[var(--texto-secundario)]/75 focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
+                        : "border border-[var(--borde-medio)] text-[var(--texto-primario)] placeholder:text-[var(--texto-secundario)]/75 focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
                     ].join(" ")}
                   />
                 </FormField>

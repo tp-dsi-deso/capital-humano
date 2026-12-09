@@ -44,7 +44,7 @@ export function Pagination({
             aria-label="Filas por página"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="appearance-none rounded-[6px] border border-[#A6A9B6] bg-[var(--superficie-primaria)] pl-2.5 pr-7 py-1 text-[13px] text-[var(--texto-primario)] cursor-pointer focus:outline-none focus:border-[var(--brand-primario-fuerte)]"
+            className="appearance-none rounded-[6px] border border-[var(--borde-medio)] bg-[var(--superficie-primaria)] pl-2.5 pr-7 py-1 text-[13px] text-[var(--texto-primario)] cursor-pointer focus:outline-none focus:border-[var(--brand-primario-fuerte)]"
           >
             {pageSizeOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -75,8 +75,8 @@ export function Pagination({
             className={[
               "inline-flex h-8 w-8 items-center justify-center rounded-[7px] text-white transition-colors ch-shadow-btn",
               canGoPrev
-                ? "bg-[var(--brand-primario-fuerte)] hover:bg-[#1d243e] cursor-pointer"
-                : "bg-[var(--brand-primario-medio)] cursor-disabled-ch",
+                ? "bg-[var(--brand-primario-fuerte)] hover:bg-[var(--brand-primario-hover)] cursor-pointer"
+                : "bg-[var(--brand-primario-disabled)] cursor-not-allowed",
             ].join(" ")}
           >
             <ChevronLeftIcon size={8} />
@@ -89,8 +89,8 @@ export function Pagination({
             className={[
               "inline-flex h-8 w-8 items-center justify-center rounded-[7px] text-white transition-colors ch-shadow-btn",
               canGoNext
-                ? "bg-[var(--brand-primario-fuerte)] hover:bg-[#1d243e] cursor-pointer"
-                : "bg-[var(--brand-primario-medio)] cursor-disabled-ch",
+                ? "bg-[var(--brand-primario-fuerte)] hover:bg-[var(--brand-primario-hover)] cursor-pointer"
+                : "bg-[var(--brand-primario-disabled)] cursor-not-allowed",
             ].join(" ")}
           >
             <ChevronRightIcon size={8} />

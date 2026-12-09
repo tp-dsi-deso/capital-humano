@@ -24,13 +24,13 @@ const VARIANT_CLASSES: Record<
   primary: {
     enabled:
       "bg-[var(--brand-primario-fuerte)] text-white hover:bg-[var(--brand-primario-hover)]",
-    disabled: "bg-[var(--brand-primario-medio)] text-white",
+    disabled: "bg-[var(--brand-primario-disabled)] text-white",
     progressFill: "bg-white/28",
   },
   success: {
     enabled:
       "bg-[var(--estado-exito-fuerte)] text-white hover:bg-[var(--estado-exito-hover)]",
-    disabled: "bg-[var(--estado-exito-medio)] text-white",
+    disabled: "bg-[var(--estado-exito-disabled)] text-white",
     progressFill: "bg-white/28",
   },
 };
@@ -179,7 +179,7 @@ export function HoldConfirmButton({
           "relative overflow-hidden inline-flex items-center justify-center rounded-[8px] px-6 py-2.5 text-[16px] font-medium leading-none transition-colors duration-150 select-none touch-none ch-shadow-btn border border-transparent",
           isVisuallyDisabled
             ? `${styles.disabled} ${
-                disabled || loading ? "cursor-disabled-ch" : "cursor-pointer"
+                disabled || loading ? "cursor-not-allowed" : "cursor-pointer"
               }`
             : `${styles.enabled} cursor-pointer`,
           holding ? "scale-[0.99]" : "",

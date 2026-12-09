@@ -81,10 +81,10 @@ export function PantallaReanudacionCuestionario({
         subtitle="Revise el estado actual antes de consumir un nuevo acceso al cuestionario."
       />
 
-      <section className="rounded-[6px] border border-[#7C8296] bg-white shadow-[0_3px_10px_rgba(37,46,78,0.10)] overflow-hidden">
+      <section className="rounded-[6px] border border-[var(--borde-tarjeta)] bg-white shadow-[var(--sombra-tarjeta)] overflow-hidden">
         <div className="p-5 sm:p-6 flex flex-col gap-5">
           {/* Progreso actual */}
-          <div className="rounded-[8px] border border-[#8E93A6] bg-white px-5 py-4 flex flex-col gap-4">
+          <div className="rounded-[8px] border border-[var(--borde-tarjeta)] bg-white px-5 py-4 flex flex-col gap-4">
             <div className="flex items-center gap-2 text-[var(--brand-primario-fuerte)]">
               <GridBlocksIcon size={19} className="shrink-0" />
               <h2 className="text-[16px] font-semibold text-[var(--texto-primario)]">
@@ -106,7 +106,7 @@ export function PantallaReanudacionCuestionario({
                 "rounded-[8px] border p-4 flex flex-col gap-1.5",
                 tiempoCritico
                   ? "border-[var(--estado-error-fuerte)] bg-[var(--superficie-error-sutil)]"
-                  : "border-[#8E93A6] bg-white",
+                  : "border-[var(--borde-tarjeta)] bg-white",
               ].join(" ")}
             >
               <div
@@ -135,7 +135,7 @@ export function PantallaReanudacionCuestionario({
               </p>
             </div>
 
-            <div className="rounded-[8px] border border-[#8E93A6] bg-white p-4 flex flex-col gap-1.5">
+            <div className="rounded-[8px] border border-[var(--borde-tarjeta)] bg-white p-4 flex flex-col gap-1.5">
               <div className="flex items-center gap-2 text-[var(--brand-primario-fuerte)]">
                 <LogInIcon size={19} className="shrink-0" />
                 <h2 className="text-[16px] font-medium text-[var(--texto-primario)]">
@@ -159,7 +159,7 @@ export function PantallaReanudacionCuestionario({
           </div>
 
           {/* Recordemos... (configurable desde ConfiguracionGeneral) */}
-          <div className="rounded-[8px] bg-[#F3F3F5] border border-[#E1E2E8] p-4 sm:p-5 space-y-2.5">
+          <div className="rounded-[8px] bg-[var(--superficie-secundaria)] border border-[var(--borde-suave)] p-4 sm:p-5 space-y-2.5">
             <h2 className="text-[16px] font-semibold text-[var(--texto-primario)]">
               Recordemos...
             </h2>
@@ -178,7 +178,7 @@ export function PantallaReanudacionCuestionario({
         </div>
 
         {/* Barra de acciones */}
-        <div className="border-t border-[#9FA3B0] bg-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="border-t border-[var(--borde-medio)] bg-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <Button
             variant="secondary"
             onClick={onCancelar}

@@ -119,7 +119,7 @@ export function ModalDetalleCandidatoOrdenMerito({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#9FA3B0]/55">
+            <tbody className="divide-y divide-[var(--borde-medio)]/55">
               {detalle.evaluaciones.map((item) => {
                 const esCompleto = item.estadoCuestionario === "COMPLETO";
                 const badge = getBadgeEstadoCuestionario(
@@ -127,10 +127,7 @@ export function ModalDetalleCandidatoOrdenMerito({
                 );
 
                 return (
-                  <tr
-                    key={item.codigoEvaluacion}
-                    className="hover:bg-white/70 transition-colors"
-                  >
+                  <tr key={item.codigoEvaluacion}>
                     <td className="py-3 pr-2 font-medium text-[var(--brand-primario-fuerte)]">
                       {item.nombreEvaluacion}
                     </td>

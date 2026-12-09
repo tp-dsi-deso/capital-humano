@@ -16,18 +16,18 @@ const THEME_STYLES: Record<
   { border: string; stroke: string; strokeOpacity: number }
 > = {
   neutral: {
-    border: "border-[#7C8296]",
+    border: "border-[var(--banner-borde-neutro)]",
     stroke: "var(--brand-primario-medio)",
     strokeOpacity: 0.5,
   },
   success: {
-    border: "border-[#6E9280]",
-    stroke: "#3D6953",
+    border: "border-[var(--banner-borde-exito)]",
+    stroke: "var(--estado-exito-fuerte)",
     strokeOpacity: 0.72,
   },
   error: {
-    border: "border-[#B06C6C]",
-    stroke: "#9F4343",
+    border: "border-[var(--banner-borde-error)]",
+    stroke: "var(--estado-error-fuerte)",
     strokeOpacity: 0.72,
   },
 };
@@ -105,7 +105,7 @@ export function BannerTopografico({
 
   return (
     <section
-      className={`relative overflow-hidden rounded-[6px] border ${styles.border} bg-white px-6 sm:px-14 py-7 text-center shadow-[0_3px_10px_rgba(37,46,78,0.10)]`}
+      className={`relative overflow-hidden rounded-[6px] border ${styles.border} bg-white px-6 sm:px-14 py-7 text-center shadow-[var(--sombra-tarjeta)]`}
     >
       <ContourWavesSvg
         stroke={styles.stroke}
@@ -127,7 +127,7 @@ export function BannerTopografico({
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
               <path
                 d="M5 12.5L9.8 17.3L19 7.5"
-                stroke="#3D6953"
+                stroke="var(--estado-exito-fuerte)"
                 strokeWidth="2.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"

@@ -126,12 +126,12 @@ export function BloquesStepper({
       case "uncompleted":
         return "bg-[var(--estado-error-fuerte)]/75";
       default:
-        return "bg-[#B5B8C2]";
+        return "bg-[var(--stepper-inactivo-conector)]";
     }
   };
 
   const getEllipsisToneClass = (prevBlockNro: number | null) => {
-    if (prevBlockNro === null) return "text-[#7A7E8C]";
+    if (prevBlockNro === null) return "text-[var(--texto-inactivo)]";
     const estadoPrev = getEstado(prevBlockNro);
     if (estadoPrev === "completed" && !marcarPendientesComoIncompletos) {
       return atenuarCompletados
@@ -141,7 +141,7 @@ export function BloquesStepper({
     if (estadoPrev === "uncompleted") {
       return "text-[var(--estado-error-fuerte)]";
     }
-    return "text-[#7A7E8C]";
+    return "text-[var(--texto-inactivo)]";
   };
 
   return (
@@ -223,7 +223,7 @@ export function BloquesStepper({
 
               {estado === "pending" && (
                 <span
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border-[1.6px] border-[#969AA8] text-[13px] font-medium text-[#7A7E8C] tabular-nums"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border-[1.6px] border-[var(--stepper-inactivo-borde)] text-[13px] font-medium text-[var(--texto-inactivo)] tabular-nums"
                   title={`Bloque ${nro} pendiente`}
                 >
                   {nro}
@@ -250,7 +250,7 @@ export function BloquesStepper({
                       ? "font-bold text-[var(--brand-primario-fuerte)]"
                       : estado === "uncompleted"
                         ? "font-medium text-[var(--estado-error-fuerte)]"
-                        : "font-medium text-[#8B8F9E]",
+                        : "font-medium text-[var(--texto-inactivo)]",
                 ].join(" ")}
               >
                 Bloque {nro}

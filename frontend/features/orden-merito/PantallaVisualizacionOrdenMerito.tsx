@@ -236,7 +236,7 @@ export function PantallaVisualizacionOrdenMerito({
         </div>
 
         {/* Barra de exportación (Patrón Bridge) */}
-        <div className="mt-5 pt-4 border-t border-[#D9D9D9] flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-5 pt-4 border-t border-[var(--borde-suave)] flex flex-wrap items-center justify-between gap-3">
           <p className="text-[13.5px] text-[var(--texto-secundario)]">
             Exporte o imprima el listado oficial consolidado de candidatos aptos
             y no aptos.
@@ -291,7 +291,7 @@ export function PantallaVisualizacionOrdenMerito({
         </div>
 
         {ordenMerito.candidatosAptos.length === 0 ? (
-          <div className="rounded-[6px] border border-[#D9D9D9] bg-white px-4 py-8 text-center text-[14.5px] text-[var(--texto-secundario)]">
+          <div className="rounded-[6px] border border-[var(--borde-suave)] bg-white px-4 py-8 text-center text-[14.5px] text-[var(--texto-secundario)]">
             Ningún candidato alcanzó los puntajes mínimos en todas las
             evaluaciones seleccionadas.
           </div>
@@ -308,13 +308,13 @@ export function PantallaVisualizacionOrdenMerito({
                 <div className="text-center">Detalle</div>
               </div>
 
-              <div className="divide-y divide-[#9FA3B0]/65">
+              <div className="divide-y divide-[var(--borde-medio)]/65">
                 {ordenMerito.candidatosAptos.map((cand, idx) => {
                   const pos = idx + 1;
                   return (
                     <div
                       key={cand.nroCandidato}
-                      className="grid grid-cols-[72px_84px_1.1fr_1.1fr_1.1fr_120px_70px] items-center px-2 py-3 text-[14px] text-[var(--texto-primario)] hover:bg-white/75 transition-colors"
+                      className="grid grid-cols-[72px_84px_1.1fr_1.1fr_1.1fr_120px_70px] items-center px-2 py-3 text-[14px] text-[var(--texto-primario)]"
                     >
                       <div>
                         <span
@@ -324,7 +324,7 @@ export function PantallaVisualizacionOrdenMerito({
                               ? "bg-[var(--estado-exito-fuerte)] text-white"
                               : pos <= 3
                                 ? "bg-[var(--superficie-exito-sutil)] text-[var(--estado-exito-fuerte)] border border-[var(--estado-exito-fuerte)]/40"
-                                : "bg-[#EFEFEF] text-[var(--texto-primario)] border border-[#C9CBD3]",
+                                : "bg-[var(--superficie-sutil)] text-[var(--texto-primario)] border border-[var(--borde-suave)]",
                           ].join(" ")}
                         >
                           #{pos}
@@ -357,7 +357,7 @@ export function PantallaVisualizacionOrdenMerito({
                             onClick={() =>
                               void abrirDetalleCandidato(cand.nroCandidato)
                             }
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--brand-primario-fuerte)] hover:bg-[#E2E5EE] transition-colors cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--brand-primario-fuerte)] hover:bg-[var(--superficie-marca-sutil)] transition-colors cursor-pointer"
                           >
                             <EyeIcon size={18} />
                           </button>
@@ -406,7 +406,7 @@ export function PantallaVisualizacionOrdenMerito({
         </div>
 
         {noAptosFiltrados.length === 0 ? (
-          <div className="rounded-[6px] border border-[#D9D9D9] bg-white px-4 py-8 text-center text-[14.5px] text-[var(--texto-secundario)]">
+          <div className="rounded-[6px] border border-[var(--borde-suave)] bg-white px-4 py-8 text-center text-[14.5px] text-[var(--texto-secundario)]">
             {ordenMerito.candidatosNoAptos.length === 0
               ? "Todos los candidatos evaluados cumplieron los requisitos mínimos."
               : "No hay candidatos no aptos para el filtro seleccionado."}
@@ -424,11 +424,11 @@ export function PantallaVisualizacionOrdenMerito({
                 <div className="text-center">Detalle</div>
               </div>
 
-              <div className="divide-y divide-[#9FA3B0]/65">
+              <div className="divide-y divide-[var(--borde-medio)]/65">
                 {noAptosFiltrados.map((cand) => (
                   <div
                     key={cand.nroCandidato}
-                    className="grid grid-cols-[72px_130px_1fr_1fr_92px_2fr_68px] items-center px-2 py-3 text-[14px] text-[var(--texto-primario)] hover:bg-white/75 transition-colors"
+                    className="grid grid-cols-[72px_130px_1fr_1fr_92px_2fr_68px] items-center px-2 py-3 text-[14px] text-[var(--texto-primario)]"
                   >
                     <div className="tabular-nums text-[var(--texto-secundario)]">
                       {cand.nroCandidato}
@@ -460,7 +460,7 @@ export function PantallaVisualizacionOrdenMerito({
                           onClick={() =>
                             void abrirDetalleCandidato(cand.nroCandidato)
                           }
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--brand-primario-fuerte)] hover:bg-[#E2E5EE] transition-colors cursor-pointer"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--brand-primario-fuerte)] hover:bg-[var(--superficie-marca-sutil)] transition-colors cursor-pointer"
                         >
                           <EyeIcon size={18} />
                         </button>

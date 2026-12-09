@@ -403,10 +403,7 @@ export function PantallaGestionPreguntas() {
         </thead>
         <tbody className="divide-y divide-[var(--brand-primario-fuerte)]/60">
           {detalle.opciones.map((op) => (
-            <tr
-              key={op.orden}
-              className="hover:bg-[var(--superficie-secundaria)]/60 transition-colors"
-            >
+            <tr key={op.orden}>
               <td className="py-2.5 pr-2 tabular-nums text-[var(--texto-primario)]">
                 {op.orden}
               </td>
@@ -441,7 +438,7 @@ export function PantallaGestionPreguntas() {
         <Card>
           <form onSubmit={presionarBuscar}>
             <div className="flex items-center gap-2.5 mb-4">
-              <SearchIcon size={18} className="text-[#1D1B20]" />
+              <SearchIcon size={18} className="text-[var(--texto-primario)]" />
               <h2 className="titulo-h3 text-[var(--texto-primario)]">
                 Criterios de búsqueda
               </h2>
@@ -602,7 +599,7 @@ export function PantallaGestionPreguntas() {
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col divide-y divide-[#9FA3B0]/70">
+                <div className="flex flex-col divide-y divide-[var(--borde-medio)]/70">
                   {resultadosPaginados.map((p) => {
                     const seleccionada = selectedId === p.id;
                     const noEditable = !p.editable;
@@ -615,7 +612,7 @@ export function PantallaGestionPreguntas() {
                         className={[
                           "grid grid-cols-[1.1fr_1.15fr_2fr_76px] items-center px-2 py-3 text-[14px] transition-colors select-none cursor-pointer",
                           noEditable
-                            ? "bg-[#E2E2E4] text-[var(--texto-secundario)] hover:bg-[#dadadd]"
+                            ? "bg-[var(--superficie-bloqueada)] text-[var(--texto-secundario)]"
                             : seleccionada
                               ? "bg-white text-[var(--brand-primario-fuerte)] outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] z-10"
                               : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80",
@@ -687,7 +684,7 @@ export function PantallaGestionPreguntas() {
             </div>
           </div>
 
-          <div className="mt-auto pt-2 border-t border-[#D9D9D9]">
+          <div className="mt-auto pt-2 border-t border-[var(--borde-suave)]">
             <Pagination
               pageSize={pageSize}
               pageSizeOptions={[10, 25, 50]}

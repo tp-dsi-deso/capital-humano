@@ -77,11 +77,11 @@ export function PantallaInstruccionesCuestionario({
         }
       />
 
-      <section className="rounded-[6px] border border-[#7C8296] bg-white shadow-[0_3px_10px_rgba(37,46,78,0.10)] overflow-hidden">
+      <section className="rounded-[6px] border border-[var(--borde-tarjeta)] bg-white shadow-[var(--sombra-tarjeta)] overflow-hidden">
         <div className="p-5 sm:p-6 flex flex-col gap-5">
           {/* Tres tarjetas de reglas fijas del negocio */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="rounded-[8px] border border-[#8E93A6] bg-[#ECEEF3] p-4 flex flex-col gap-2">
+            <div className="rounded-[8px] border border-[var(--borde-tarjeta)] bg-[var(--superficie-marca-sutil)] p-4 flex flex-col gap-2">
               <div className="flex items-center gap-2 text-[var(--brand-primario-fuerte)]">
                 <ClockIcon size={19} className="shrink-0" />
                 <h2 className="text-[16px] font-semibold text-[var(--texto-primario)]">
@@ -98,7 +98,7 @@ export function PantallaInstruccionesCuestionario({
               </p>
             </div>
 
-            <div className="rounded-[8px] border border-[#8E93A6] bg-[#ECEEF3] p-4 flex flex-col gap-2">
+            <div className="rounded-[8px] border border-[var(--borde-tarjeta)] bg-[var(--superficie-marca-sutil)] p-4 flex flex-col gap-2">
               <div className="flex items-center gap-2 text-[var(--brand-primario-fuerte)]">
                 <LogInIcon size={19} className="shrink-0" />
                 <h2 className="text-[16px] font-semibold text-[var(--texto-primario)]">
@@ -115,7 +115,7 @@ export function PantallaInstruccionesCuestionario({
               </p>
             </div>
 
-            <div className="rounded-[8px] border border-[#8E93A6] bg-[#ECEEF3] p-4 flex flex-col gap-2">
+            <div className="rounded-[8px] border border-[var(--borde-tarjeta)] bg-[var(--superficie-marca-sutil)] p-4 flex flex-col gap-2">
               <div className="flex items-center gap-2 text-[var(--brand-primario-fuerte)]">
                 <GridBlocksIcon size={19} className="shrink-0" />
                 <h2 className="text-[16px] font-semibold text-[var(--texto-primario)]">
@@ -133,7 +133,7 @@ export function PantallaInstruccionesCuestionario({
           </div>
 
           {/* Caja de instrucciones configurables (ConfiguracionGeneral) + checkbox */}
-          <div className="rounded-[8px] bg-[#F3F3F5] border border-[#E1E2E8] p-4 sm:p-5 flex flex-col gap-4">
+          <div className="rounded-[8px] bg-[var(--superficie-secundaria)] border border-[var(--borde-suave)] p-4 sm:p-5 flex flex-col gap-4">
             <div className="space-y-2.5">
               <h2 className="text-[16px] font-semibold text-[var(--texto-primario)]">
                 Antes de empezar...
@@ -159,7 +159,7 @@ export function PantallaInstruccionesCuestionario({
                   "flex items-center gap-3 rounded-[6px] bg-white px-4 py-3 border transition-colors cursor-pointer select-none",
                   mostrarErrorAceptacion && !aceptoReglas
                     ? "border-[var(--estado-error-fuerte)] bg-[var(--superficie-error-sutil)]"
-                    : "border-[#D9DCE4] hover:border-[var(--brand-primario-fuerte)]/60",
+                    : "border-[var(--borde-suave)] hover:border-[var(--brand-primario-fuerte)]/60",
                 ].join(" ")}
               >
                 <input
@@ -192,7 +192,7 @@ export function PantallaInstruccionesCuestionario({
         </div>
 
         {/* Barra de acciones */}
-        <div className="border-t border-[#9FA3B0] bg-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="border-t border-[var(--borde-medio)] bg-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <Button variant="secondary" onClick={onCancelar} disabled={iniciando}>
             Cancelar
           </Button>

@@ -272,11 +272,11 @@ export function PantallaConfirmacionEvaluacion({
               <div>{renderSortHeader("Documento", "nroDocumento")}</div>
             </div>
 
-            <div className="divide-y divide-[#9FA3B0]/70">
+            <div className="divide-y divide-[var(--borde-medio)]/70">
               {candidatosPaginados.map((c) => (
                 <div
                   key={c.id}
-                  className="grid grid-cols-[90px_1.3fr_1.3fr_0.9fr_1.2fr] items-center px-2 py-3 text-[14px] text-[var(--texto-primario)] hover:bg-white/60 transition-colors"
+                  className="grid grid-cols-[90px_1.3fr_1.3fr_0.9fr_1.2fr] items-center px-2 py-3 text-[14px] text-[var(--texto-primario)]"
                 >
                   <div className="tabular-nums">{c.id}</div>
                   <div className="truncate pr-2">{c.apellido}</div>
@@ -289,7 +289,7 @@ export function PantallaConfirmacionEvaluacion({
           </div>
         </div>
 
-        <div className="mt-3 pt-2 border-t border-[#D9D9D9]">
+        <div className="mt-3 pt-2 border-t border-[var(--borde-suave)]">
           <Pagination
             pageSize={pageSize}
             onPageSizeChange={(size) => {
@@ -424,12 +424,9 @@ export function PantallaConfirmacionEvaluacion({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#9FA3B0]/55">
+              <tbody className="divide-y divide-[var(--borde-medio)]/55">
                 {resumenGenerado.cuestionarios.map((q) => (
-                  <tr
-                    key={q.id}
-                    className="hover:bg-white/70 transition-colors"
-                  >
+                  <tr key={q.id}>
                     <td className="py-2.5 pr-2 tabular-nums text-[var(--texto-primario)]">
                       {q.candidato.id}
                     </td>
@@ -516,12 +513,9 @@ export function PantallaConfirmacionEvaluacion({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#9FA3B0]/55">
+            <tbody className="divide-y divide-[var(--borde-medio)]/55">
               {detallePuesto.competencias.map((comp, idx) => (
-                <tr
-                  key={comp.id}
-                  className="align-top hover:bg-white/60 transition-colors"
-                >
+                <tr key={comp.id} className="align-top">
                   <td className="py-3 pr-2 tabular-nums text-[var(--texto-primario)]">
                     {idx + 1}
                   </td>
@@ -535,7 +529,7 @@ export function PantallaConfirmacionEvaluacion({
                           key={f.id}
                           className={
                             f.evaluable
-                              ? "rounded border border-[#C9CBD3] bg-white px-2.5 py-0.5 text-[12px] text-[var(--texto-primario)]"
+                              ? "rounded border border-[var(--borde-suave)] bg-white px-2.5 py-0.5 text-[12px] text-[var(--texto-primario)]"
                               : "rounded border border-[var(--borde-advertencia)] bg-[var(--superficie-advertencia-sutil)] px-2.5 py-0.5 text-[12px] text-[var(--estado-advertencia-fuerte)]"
                           }
                         >

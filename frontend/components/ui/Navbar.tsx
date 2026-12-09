@@ -85,19 +85,19 @@ export function Navbar({
     [
       "relative inline-flex items-center gap-1.5 px-4 h-full ui-navbar-link transition-colors cursor-pointer select-none",
       activeSection === section
-        ? "bg-[#EFEFF2] text-[var(--brand-primario-fuerte)] font-semibold border-b-[3px] border-[var(--brand-primario-fuerte)]"
-        : "text-[var(--texto-primario)] hover:bg-[#F5F5F7] border-b-[3px] border-transparent",
+        ? "bg-[var(--superficie-sutil)] text-[var(--brand-primario-fuerte)] font-semibold border-b-[3px] border-[var(--brand-primario-fuerte)]"
+        : "text-[var(--texto-primario)] hover:bg-[var(--superficie-secundaria)] border-b-[3px] border-transparent",
     ].join(" ");
 
   return (
     <>
       <header
         ref={headerRef}
-        className="sticky top-0 z-30 w-full bg-[var(--superficie-primaria)] border-b border-[#C9CBD3] shadow-[0_1px_4px_rgba(37,46,78,0.06)]"
+        className="sticky top-0 z-30 w-full bg-[var(--superficie-primaria)] border-b border-[var(--borde-suave)] shadow-[var(--sombra-navbar)]"
       >
         <div className="mx-auto flex h-[64px] max-w-[1440px] items-stretch px-4 sm:px-6">
           {/* Marca */}
-          <div className="flex items-center pr-5 sm:pr-6 border-r border-[#D9D9D9] shrink-0">
+          <div className="flex items-center pr-5 sm:pr-6 border-r border-[var(--borde-suave)] shrink-0">
             <a
               href="/consultor"
               onClick={(e) => handleLinkClick(e, "/consultor", "Inicio")}
@@ -113,7 +113,7 @@ export function Navbar({
           {/* Links centrales */}
           <nav
             aria-label="Navegación principal"
-            className="hidden lg:flex flex-1 items-stretch justify-center gap-1 px-4 border-r border-[#D9D9D9]"
+            className="hidden lg:flex flex-1 items-stretch justify-center gap-1 px-4 border-r border-[var(--borde-suave)]"
           >
             <button
               type="button"
@@ -161,7 +161,7 @@ export function Navbar({
                 />
               </button>
               {openMenu === "evaluaciones" && (
-                <div className="absolute left-0 top-full mt-1 w-60 rounded-[8px] border border-[#C9CBD3] bg-white py-1.5 shadow-lg z-40">
+                <div className="absolute left-0 top-full mt-1 w-60 rounded-[8px] border border-[var(--borde-suave)] bg-white py-1.5 shadow-lg z-40">
                   <a
                     href="/evaluar-candidatos"
                     onClick={(e) =>
@@ -222,7 +222,7 @@ export function Navbar({
           </div>
 
           {/* Notificaciones y perfil de Consultor */}
-          <div className="flex items-center gap-4 pl-4 sm:pl-5 border-l border-[#D9D9D9] shrink-0">
+          <div className="flex items-center gap-4 pl-4 sm:pl-5 border-l border-[var(--borde-suave)] shrink-0">
             <Tooltip content="Sin notificaciones pendientes" position="bottom">
               <button
                 type="button"
@@ -242,7 +242,7 @@ export function Navbar({
                 onClick={() =>
                   setOpenMenu(openMenu === "consultor" ? null : "consultor")
                 }
-                className="flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                className="flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 hover:bg-[var(--superficie-secundaria)] transition-colors cursor-pointer"
               >
                 <UserIcon
                   size={24}
@@ -267,7 +267,7 @@ export function Navbar({
               {openMenu === "consultor" && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full mt-2 w-60 rounded-[8px] border border-[#C9CBD3] bg-white py-1.5 shadow-lg z-40"
+                  className="absolute right-0 top-full mt-2 w-60 rounded-[8px] border border-[var(--borde-suave)] bg-white py-1.5 shadow-lg z-40"
                 >
                   <button
                     type="button"
@@ -289,7 +289,7 @@ export function Navbar({
                   >
                     Configuración del sistema
                   </button>
-                  <div className="my-1.5 border-t border-[#E4E5EA]" />
+                  <div className="my-1.5 border-t border-[var(--borde-suave)]" />
                   <button
                     type="button"
                     role="menuitem"
@@ -300,7 +300,7 @@ export function Navbar({
                         "Cerrar sesión"
                       )
                     }
-                    className="w-full text-left px-4 py-2 text-[14px] font-medium text-[var(--estado-error-fuerte)] hover:bg-[#F9EFEF] cursor-pointer"
+                    className="w-full text-left px-4 py-2 text-[14px] font-medium text-[var(--estado-error-fuerte)] hover:bg-[var(--superficie-error-sutil)] cursor-pointer"
                   >
                     Cerrar sesión
                   </button>

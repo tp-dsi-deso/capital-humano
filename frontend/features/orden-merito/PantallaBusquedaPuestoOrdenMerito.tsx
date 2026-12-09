@@ -235,7 +235,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
         <Card>
           <form onSubmit={handleSubmitBuscar}>
             <div className="flex items-center gap-2.5 mb-4">
-              <SearchIcon size={18} className="text-[#1D1B20]" />
+              <SearchIcon size={18} className="text-[var(--texto-primario)]" />
               <h2 className="titulo-h3 text-[var(--texto-primario)]">
                 Criterios de búsqueda
               </h2>
@@ -389,7 +389,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#9FA3B0]/70">
+                <div className="divide-y divide-[var(--borde-medio)]/70">
                   {puestosPaginados.map((puesto) => {
                     const bloqueado = puesto.cantidadEvaluaciones === 0;
                     const seleccionado =
@@ -420,7 +420,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
                         className={[
                           "grid grid-cols-[90px_1.5fr_1.3fr_120px_165px_36px] items-center px-2 py-2.5 text-[14px] transition-colors select-none cursor-pointer",
                           bloqueado
-                            ? "bg-[#E2E2E4] text-[var(--texto-secundario)] hover:bg-[#dadadd]"
+                            ? "bg-[var(--superficie-bloqueada)] text-[var(--texto-secundario)]"
                             : seleccionado
                               ? "bg-white text-[var(--brand-primario-fuerte)] font-bold outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] z-10"
                               : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80",
@@ -486,7 +486,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
             </div>
           </div>
 
-          <div className="mt-auto pt-2 border-t border-[#D9D9D9]">
+          <div className="mt-auto pt-2 border-t border-[var(--borde-suave)]">
             <Pagination
               pageSize={pageSize}
               onPageSizeChange={(size) => {

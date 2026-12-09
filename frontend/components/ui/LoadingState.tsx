@@ -57,7 +57,7 @@ export function LoadingState({
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className={`mx-auto my-auto w-full max-w-[520px] rounded-[8px] border border-[#7C8296] bg-white p-8 text-center shadow-[0_3px_10px_rgba(37,46,78,0.10)] flex flex-col items-center gap-3 animate-view-enter ${
+      className={`mx-auto my-auto w-full max-w-[520px] rounded-[8px] border border-[var(--borde-tarjeta)] bg-white p-8 text-center shadow-[var(--sombra-tarjeta)] flex flex-col items-center gap-3 animate-view-enter ${
         variant === "card" ? className : ""
       }`}
     >

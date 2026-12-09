@@ -36,22 +36,22 @@ const MODAL_VARIANT_STYLES: Record<
   { border: string; iconColor: string; buttonVariant: ButtonVariant }
 > = {
   error: {
-    border: "border-[var(--estado-error-fuerte)]",
+    border: "border-[var(--modal-borde-error)]",
     iconColor: "text-[var(--estado-error-fuerte)]",
     buttonVariant: "danger",
   },
   info: {
-    border: "border-[var(--brand-primario-fuerte)]",
+    border: "border-[var(--modal-borde-info)]",
     iconColor: "text-[var(--brand-primario-fuerte)]",
     buttonVariant: "primary",
   },
   success: {
-    border: "border-[var(--estado-exito-fuerte)]",
+    border: "border-[var(--modal-borde-exito)]",
     iconColor: "text-[var(--estado-exito-fuerte)]",
     buttonVariant: "success",
   },
   warning: {
-    border: "border-[var(--estado-advertencia-fuerte)]",
+    border: "border-[var(--modal-borde-advertencia)]",
     iconColor: "text-[var(--estado-advertencia-fuerte)]",
     buttonVariant: "warning",
   },
@@ -122,7 +122,7 @@ export function FeedbackModal({
       {/* stopPropagation evita que un clic dentro del panel cierre el modal por accidente */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-[490px] rounded-[6px] border-2 ${style.border} bg-[var(--superficie-primaria)] px-6 py-5 shadow-2xl animate-modal-panel`}
+        className={`w-full max-w-[490px] rounded-[8px] border-[3px] ${style.border} bg-[var(--superficie-primaria)] px-6 py-5 shadow-[var(--sombra-modal)] animate-modal-panel`}
       >
         <div className="flex items-center gap-3 mb-4">
           <span className="inline-flex items-center justify-center shrink-0">
@@ -183,25 +183,25 @@ const CONFIRM_VARIANT_STYLES: Record<
   }
 > = {
   default: {
-    border: "border-[var(--brand-primario-fuerte)]",
+    border: "border-[var(--modal-borde-info)]",
     iconColor: "text-[var(--brand-primario-fuerte)]",
     cancelVariant: "secondary",
     defaultConfirmVariant: "primary",
   },
   info: {
-    border: "border-[var(--brand-primario-fuerte)]",
+    border: "border-[var(--modal-borde-info)]",
     iconColor: "text-[var(--brand-primario-fuerte)]",
     cancelVariant: "secondary",
     defaultConfirmVariant: "primary",
   },
   warning: {
-    border: "border-[var(--estado-advertencia-fuerte)]",
+    border: "border-[var(--modal-borde-advertencia)]",
     iconColor: "text-[var(--estado-advertencia-fuerte)]",
     cancelVariant: "warning-outline",
     defaultConfirmVariant: "warning",
   },
   success: {
-    border: "border-[var(--estado-exito-fuerte)]",
+    border: "border-[var(--modal-borde-exito)]",
     iconColor: "text-[var(--estado-exito-fuerte)]",
     cancelVariant: "success-outline",
     defaultConfirmVariant: "success",
@@ -266,7 +266,7 @@ export function ConfirmModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] animate-modal-backdrop"
     >
       <div
-        className={`w-full max-w-[520px] rounded-[6px] border-2 ${style.border} bg-[var(--superficie-primaria)] px-6 py-5 shadow-2xl animate-modal-panel`}
+        className={`w-full max-w-[520px] rounded-[8px] border-[3px] ${style.border} bg-[var(--superficie-primaria)] px-6 py-5 shadow-[var(--sombra-modal)] animate-modal-panel`}
       >
         <div className="flex items-center gap-3 mb-4">
           {renderIcon()}

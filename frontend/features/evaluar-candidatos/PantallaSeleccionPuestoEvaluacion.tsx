@@ -509,7 +509,7 @@ export function PantallaSeleccionPuestoEvaluacion({
           </div>
         ) : (
           <>
-            <div className="flex flex-col divide-y divide-[#9FA3B0]/80">
+            <div className="flex flex-col divide-y divide-[var(--borde-medio)]/80">
               {competenciasPaginadas.map((comp) => {
                 const isExpanded = expandedCompIds.has(comp.id);
                 const estado = obtenerEstadoCompetencia(comp);
@@ -623,7 +623,7 @@ export function PantallaSeleccionPuestoEvaluacion({
 
                     {/* Sublista de factores expandida */}
                     {isExpanded && (
-                      <div className="bg-[#EFEFF2]/70 border-t border-[#C5C7CE] divide-y divide-[#C5C7CE]/70">
+                      <div className="bg-[var(--superficie-sutil)]/70 border-t border-[var(--borde-suave)] divide-y divide-[var(--borde-suave)]/70">
                         {cantFactores === 0 ? (
                           <div className="flex flex-wrap items-center justify-between gap-2 px-8 py-3 text-[14px]">
                             <p className="font-medium text-[var(--estado-error-fuerte)]">
@@ -695,7 +695,7 @@ export function PantallaSeleccionPuestoEvaluacion({
               })}
             </div>
 
-            <div className="mt-auto pt-3 border-t border-[#D9D9D9]">
+            <div className="mt-auto pt-3 border-t border-[var(--borde-suave)]">
               <Pagination
                 pageSize={pageSize}
                 onPageSizeChange={(size) => {
@@ -804,9 +804,9 @@ export function PantallaSeleccionPuestoEvaluacion({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#9FA3B0]/55">
+            <tbody className="divide-y divide-[var(--borde-medio)]/55">
               {candidatosAEvaluar.map((c) => (
-                <tr key={c.id} className="hover:bg-white/70 transition-colors">
+                <tr key={c.id}>
                   <td className="py-2.5 pr-2 tabular-nums text-[var(--texto-primario)]">
                     {c.id}
                   </td>

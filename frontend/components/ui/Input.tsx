@@ -67,11 +67,11 @@ export function TextInput({
     <input
       aria-invalid={hasError || undefined}
       className={[
-        "w-full rounded-[6px] bg-[var(--superficie-primaria)] px-3 py-2 text-[15px] transition-colors focus:outline-none focus:ring-2",
+        "w-full rounded-[6px] bg-[var(--superficie-primaria)] px-3 py-2 text-[15px] shadow-[var(--sombra-campo)] transition-colors focus:outline-none focus:ring-2",
         hasError
           ? "border-[1.5px] border-[var(--estado-error-fuerte)] text-[var(--estado-error-fuerte)] placeholder:text-[var(--estado-error-fuerte)]/85 focus:ring-[var(--estado-error-fuerte)]/25"
-          : "border border-[#A6A9B6] text-[var(--texto-primario)] placeholder:text-[var(--texto-secundario)]/75 focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
-        "disabled:bg-[var(--deshabilitado)] disabled:text-[var(--texto-secundario)] disabled:cursor-disabled-ch",
+          : "border border-[var(--borde-medio)] text-[var(--texto-primario)] placeholder:text-[var(--texto-secundario)]/75 focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
+        "disabled:bg-[var(--deshabilitado)] disabled:text-[var(--texto-secundario)] disabled:cursor-not-allowed",
         className,
       ].join(" ")}
       {...props}
@@ -84,8 +84,10 @@ export interface SelectOption {
   label: string;
 }
 
-export interface SelectProps
-  extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "children"> {
+export interface SelectProps extends Omit<
+  React.SelectHTMLAttributes<HTMLSelectElement>,
+  "children"
+> {
   options: SelectOption[];
   placeholder?: string;
   hasError?: boolean;
@@ -110,16 +112,16 @@ export function SelectInput({
         value={value}
         aria-invalid={hasError || undefined}
         className={[
-          "w-full appearance-none rounded-[6px] bg-[var(--superficie-primaria)] pl-3 pr-9 py-2 text-[15px] transition-colors focus:outline-none focus:ring-2 cursor-pointer",
+          "w-full appearance-none rounded-[6px] bg-[var(--superficie-primaria)] pl-3 pr-9 py-2 text-[15px] shadow-[var(--sombra-campo)] transition-colors focus:outline-none focus:ring-2 cursor-pointer",
           hasError
             ? "border-[1.5px] border-[var(--estado-error-fuerte)] text-[var(--estado-error-fuerte)] focus:ring-[var(--estado-error-fuerte)]/25"
             : [
-                "border border-[#A6A9B6] focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
+                "border border-[var(--borde-medio)] focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
                 isPlaceholderSelected
                   ? "text-[var(--texto-secundario)]"
                   : "text-[var(--texto-primario)]",
               ].join(" "),
-          "disabled:bg-[var(--deshabilitado)] disabled:cursor-disabled-ch",
+          "disabled:bg-[var(--deshabilitado)] disabled:cursor-not-allowed",
         ].join(" ")}
         {...props}
       >
@@ -158,8 +160,7 @@ export function SelectInput({
   );
 }
 
-export interface TextareaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   hasError?: boolean;
 }
 
@@ -172,11 +173,11 @@ export function TextareaInput({
     <textarea
       aria-invalid={hasError || undefined}
       className={[
-        "w-full rounded-[6px] bg-[var(--superficie-primaria)] px-3 py-2 text-[15px] transition-colors focus:outline-none focus:ring-2 resize-y",
+        "w-full rounded-[6px] bg-[var(--superficie-primaria)] px-3 py-2 text-[15px] shadow-[var(--sombra-campo)] transition-colors focus:outline-none focus:ring-2 resize-y",
         hasError
           ? "border-[1.5px] border-[var(--estado-error-fuerte)] text-[var(--estado-error-fuerte)] placeholder:text-[var(--estado-error-fuerte)]/85 focus:ring-[var(--estado-error-fuerte)]/25"
-          : "border border-[#A6A9B6] text-[var(--texto-primario)] placeholder:text-[var(--texto-secundario)]/75 focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
-        "disabled:bg-[var(--deshabilitado)] disabled:text-[var(--texto-secundario)] disabled:cursor-disabled-ch",
+          : "border border-[var(--borde-medio)] text-[var(--texto-primario)] placeholder:text-[var(--texto-secundario)]/75 focus:border-[var(--brand-primario-fuerte)] focus:ring-[var(--brand-primario-fuerte)]/20",
+        "disabled:bg-[var(--deshabilitado)] disabled:text-[var(--texto-secundario)] disabled:cursor-not-allowed",
         className,
       ].join(" ")}
       {...props}
