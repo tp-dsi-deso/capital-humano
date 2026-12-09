@@ -271,19 +271,8 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
     }
   })();
 
-  // Fondo temático por estado (neutro / verde / rojo)
-  const bgClass = (() => {
-    if (vista.kind === "finalizado") return "bg-cuestionario-success";
-    if (vista.kind === "cerrado") {
-      return vista.datos.motivo === "CUESTIONARIO_COMPLETADO"
-        ? "bg-cuestionario-success"
-        : "bg-cuestionario-error";
-    }
-    return "bg-cuestionario-neutral";
-  })();
-
   return (
-    <div className={`min-h-screen flex flex-col ${bgClass}`}>
+    <div className="min-h-screen flex flex-col bg-cuestionario-neutral">
       <NavbarCandidato
         header={headerInfo}
         onSolicitarCerrarSesion={handleSolicitarCerrarSesionDesdeNavbar}

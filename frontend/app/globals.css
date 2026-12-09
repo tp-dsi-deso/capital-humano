@@ -123,71 +123,14 @@ body {
   background-size: 124px 124px;
 }
 
-/* Fondo — Resolver cuestionario (resolución por candidato): micro-grilla por estado (neutro, éxito y fracaso) */
+/* Fondo — Resolver cuestionario (resolución por candidato): ondas fijas en color de marca */
 .bg-cuestionario-neutral {
-  background-color: #fafafc;
-  background-image:
-    linear-gradient(to right, rgba(37, 46, 78, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 46, 78, 0.055) 1px, transparent 1px),
-    radial-gradient(
-      circle at 12% 18%,
-      rgba(37, 46, 78, 0.055) 0,
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at 88% 72%,
-      rgba(37, 46, 78, 0.045) 0,
-      transparent 38%
-    );
-  background-size:
-    16px 16px,
-    16px 16px,
-    100% 100%,
-    100% 100%;
-}
-
-.bg-cuestionario-success {
-  background-color: #fafdfb;
-  background-image:
-    linear-gradient(to right, rgba(61, 105, 83, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(61, 105, 83, 0.065) 1px, transparent 1px),
-    radial-gradient(
-      circle at 12% 20%,
-      rgba(61, 105, 83, 0.07) 0,
-      transparent 44%
-    ),
-    radial-gradient(
-      circle at 88% 76%,
-      rgba(61, 105, 83, 0.06) 0,
-      transparent 40%
-    );
-  background-size:
-    16px 16px,
-    16px 16px,
-    100% 100%,
-    100% 100%;
-}
-
-.bg-cuestionario-error {
-  background-color: #fdfbfb;
-  background-image:
-    linear-gradient(to right, rgba(159, 67, 67, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(159, 67, 67, 0.07) 1px, transparent 1px),
-    radial-gradient(
-      circle at 12% 20%,
-      rgba(159, 67, 67, 0.075) 0,
-      transparent 44%
-    ),
-    radial-gradient(
-      circle at 88% 76%,
-      rgba(159, 67, 67, 0.065) 0,
-      transparent 40%
-    );
-  background-size:
-    16px 16px,
-    16px 16px,
-    100% 100%,
-    100% 100%;
+  background-color: var(--superficie-primaria);
+  background-image: url("/bg-cuestionario.svg");
+  background-repeat: no-repeat;
+  background-position: center bottom -450px;
+  background-size: cover;
+  background-attachment: fixed;
 }
 
 /* Fondo — Orden de mérito: trama de puntos ordenados sobre blanco */
