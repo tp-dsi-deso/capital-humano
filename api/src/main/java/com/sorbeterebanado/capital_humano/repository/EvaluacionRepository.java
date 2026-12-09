@@ -100,7 +100,7 @@ public interface EvaluacionRepository extends JpaRepository<Evaluacion, Long> {
     @Query("""
             select new com.sorbeterebanado.capital_humano.repository.projection.PuestoConEvaluaciones(
                 p.id, p.nombre, emp.id, emp.nombre,
-                count(distinct e.id), count(distinct c.candidato.id), count(c.id),
+                count(distinct e.id), count(distinct c.candidato.nro), count(c.id),
                 count(case when c.estado = :completo then c.id end))
             from Evaluacion e
             join e.puesto p join p.empresa emp join e.cuestionarios c

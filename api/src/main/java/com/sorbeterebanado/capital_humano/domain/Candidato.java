@@ -13,16 +13,14 @@ import java.time.LocalDate;
  */
 
 @Entity
-@Table(uniqueConstraints = @UniqueConstraint(name = "uk_candidato_documento", columnNames = { "tipo_doc", "nro_doc" }))
-@SQLDelete(sql = "UPDATE candidato SET eliminado = true WHERE id = ?")
+@SQLDelete(sql = "UPDATE candidato SET eliminado = true WHERE nro = ?")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class Candidato {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long nro;
 
     @Column(nullable = false, length = 100)
     private String apellido;

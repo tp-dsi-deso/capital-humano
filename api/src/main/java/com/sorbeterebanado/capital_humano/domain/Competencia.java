@@ -25,7 +25,7 @@ public class Competencia {
     @Column(nullable = false, length = 150)
     private String nombre;
 
-    @Column(length = 1000)
+    @Column(nullable = false, length = 1000)
     private String descripcion;
 
     @Column(nullable = false)
@@ -49,5 +49,31 @@ public class Competencia {
         }
         return this.factores.stream()
                 .anyMatch(f -> f != null && f.esValidoParaEvaluacion());
+    }
+
+    /**
+     * Crea un factor y lo incorpora a la competencia, estableciendo
+     * ambos extremos de la relación.
+     *
+     * @param nombre nombre del factor.
+     * @param descripcion descripción del factor.
+     * @param nroOrden número de orden del factor dentro de la competencia.
+     * @return factor creado y asociado a la competencia.
+     */
+    public Factor agregarFactor(
+            String nombre,
+            String descripcion,
+            Integer nroOrden) {
+
+        Factor factor = Factor.builder()
+                .nombre(nombre)
+                .descripcion(descripcion)
+                .nroOrden(nroOrden)
+                .competencia(this)
+                .build();
+
+        this.factores.add(factor);
+
+        return factor;
     }
 }

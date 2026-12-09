@@ -21,8 +21,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(uniqueConstraints = @UniqueConstraint(name = "uk_evaluacion_candidato", columnNames = { "evaluacion_id",
-        "candidato_id" }))
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_evaluacion_candidato", columnNames = { "evaluacion_id", "candidato_nro" }))
 public class Cuestionario {
 
     @Id
@@ -55,7 +54,7 @@ public class Cuestionario {
     private BigDecimal puntajeObtenido;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "candidato_id", nullable = false)
+    @JoinColumn(name = "candidato_nro", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Candidato candidato;
