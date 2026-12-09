@@ -6,7 +6,7 @@ import {
   AlertCircleIcon,
   Button,
   FeedbackModal,
-  SpinnerStatusIcon,
+  LoadingState,
 } from "@/components/ui";
 import { ApiNegocioError } from "@/lib/apiClient";
 import {
@@ -71,7 +71,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
     setErrorAccion(null);
 
     // Si el candidato ya estaba dentro de un bloque en esta pestaña (ej. presionó F5),
-    // recuperamos el bloque actual sin consumir otro ingreso.
+    // se recupera  el bloque actual sin consumir otro ingreso.
     if (tieneSesionBloqueActiva(cuestionarioId)) {
       try {
         const bloque = await obtenerBloqueActual(cuestionarioId);
@@ -83,7 +83,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
           setVista({ kind: "cerrado", datos: err.cierre });
           return;
         }
-        // Si el estado ya cambió (p. ej. no está EN_PROCESO), limpiamos el flag y consultamos estado-sesion.
+        // Si el estado ya cambió (p. ej. no está EN_PROCESO), se limpia el flag y se consulta estado-sesion.
         limpiarSesionBloqueActiva(cuestionarioId);
       }
     }
@@ -160,7 +160,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
         setErrorAccion(
           err instanceof Error
             ? err.message
-            : "No se pudo iniciar el cuestionario. Intente nuevamente."
+            : "No se pudo iniciar el cuestionario. Intente nuevamente.",
         );
       }
     } finally {
@@ -183,7 +183,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
         setErrorAccion(
           err instanceof Error
             ? err.message
-            : "No se pudo reanudar el cuestionario. Intente nuevamente."
+            : "No se pudo reanudar el cuestionario. Intente nuevamente.",
         );
       }
     } finally {
@@ -199,7 +199,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
       const resultado = await guardarRespuestasBloque(
         cuestionarioId,
         vista.datos.numeroBloque,
-        respuestas
+        respuestas,
       );
       if (resultado.finalizado && resultado.resumenFinalizacion) {
         limpiarSesionBloqueActiva(cuestionarioId);
@@ -208,7 +208,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
         setVista({ kind: "bloque", datos: resultado.siguienteBloque });
       } else {
         setErrorAccion(
-          "No se recibió el siguiente bloque desde el servidor. Intente recargar."
+          "No se recibió el siguiente bloque desde el servidor. Intente recargar.",
         );
       }
     } catch (err) {
@@ -219,7 +219,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
         setErrorAccion(
           err instanceof Error
             ? err.message
-            : "No se pudieron registrar las respuestas. Intente nuevamente."
+            : "No se pudieron registrar las respuestas. Intente nuevamente.",
         );
       }
     } finally {
@@ -292,18 +292,11 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
       ) : (
         <main className="flex-1 w-full px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
           {vista.kind === "cargando" && (
-            <div className="mx-auto my-auto w-full max-w-[520px] rounded-[8px] border border-[#7C8296] bg-white p-8 text-center shadow-[0_3px_10px_rgba(37,46,78,0.10)] flex flex-col items-center gap-3">
-              <SpinnerStatusIcon
-                size={28}
-                className="text-[var(--brand-primario-fuerte)] animate-spin"
-              />
-              <p className="text-[16px] font-semibold text-[var(--brand-primario-fuerte)]">
-                Cargando cuestionario #{cuestionarioId}...
-              </p>
-              <p className="text-[14px] text-[var(--texto-secundario)]">
-                Verificando el estado de su evaluación.
-              </p>
-            </div>
+            <LoadingState
+              variant="card"
+              title={`Cargando cuestionario #${cuestionarioId}...`}
+              subtitle="Verificando el estado de su evaluación."
+            />
           )}
 
           {vista.kind === "error" && (

@@ -6,6 +6,7 @@ export * from "./FilterChip";
 export * from "./FuncionalidadPendienteModal";
 export * from "./Icons";
 export * from "./Input";
+export * from "./LoadingState";
 export * from "./Navbar";
 export * from "./PageHeader";
 export * from "./Pagination";

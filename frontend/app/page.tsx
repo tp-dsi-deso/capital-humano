@@ -10,6 +10,7 @@ import {
   ClearXIcon,
   ClipboardCheckIcon,
   InfoBubbleIcon,
+  LoadingState,
   LogoCapitalHumano,
 } from "@/components/ui";
 
@@ -160,9 +161,10 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-cuestionario-neutral flex items-center justify-center text-[15px] text-[var(--texto-secundario)]">
-          Cargando selector de perfiles...
-        </div>
+        <LoadingState
+          title="Cargando selector de perfiles..."
+          className="bg-cuestionario-neutral"
+        />
       }
     >
       <SelectorPerfilContenido />

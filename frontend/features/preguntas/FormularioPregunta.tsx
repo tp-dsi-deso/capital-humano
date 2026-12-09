@@ -10,6 +10,7 @@ import {
   FeedbackModal,
   FormField,
   FuncionalidadPendienteModal,
+  LoadingState,
   Navbar,
   PageHeader,
   PlusIcon,
@@ -62,7 +63,7 @@ let uidCounter = 1;
 function createRow(
   descripcion = "",
   ponderacion = "",
-  isSuggestedWeight = false
+  isSuggestedWeight = false,
 ): OpcionFormRow {
   uidCounter += 1;
   return {
@@ -109,20 +110,20 @@ export function FormularioPregunta({
 
   // Catálogos para combos en cascada
   const [competencias, setCompetencias] = useState<CompetenciaCatalogoDTO[]>(
-    []
+    [],
   );
   const [factores, setFactores] = useState<FactorCatalogoDTO[]>([]);
   const [cargandoInicial, setCargandoInicial] = useState(!isAlta);
   const [errorCargaInicial, setErrorCargaInicial] = useState<string | null>(
-    null
+    null,
   );
 
   // Campos del formulario
   const [competenciaId, setCompetenciaId] = useState<string>(
-    initialCompetenciaId ? String(initialCompetenciaId) : ""
+    initialCompetenciaId ? String(initialCompetenciaId) : "",
   );
   const [factorId, setFactorId] = useState<string>(
-    initialFactorId ? String(initialFactorId) : ""
+    initialFactorId ? String(initialFactorId) : "",
   );
   const [nombreCompetenciaReadonly, setNombreCompetenciaReadonly] =
     useState("");
@@ -147,7 +148,7 @@ export function FormularioPregunta({
           descripcion: "",
           opciones: [{ uid: "", descripcion: "", ponderacion: "" }],
         })
-      : ""
+      : "",
   );
 
   // Estados de interacción
@@ -170,7 +171,7 @@ export function FormularioPregunta({
     string | null
   >(null);
   const [errorPonderaciones, setErrorPonderaciones] = useState<string | null>(
-    null
+    null,
   );
 
   // Modales
@@ -233,7 +234,7 @@ export function FormularioPregunta({
 
           if (!detalle.editable) {
             setErrorCargaInicial(
-              "La pregunta seleccionada se encuentra en uso o posee historial en evaluaciones y no puede ser modificada."
+              "La pregunta seleccionada se encuentra en uso o posee historial en evaluaciones y no puede ser modificada.",
             );
             setCargandoInicial(false);
             return;
@@ -263,14 +264,14 @@ export function FormularioPregunta({
               enunciado: detalle.enunciado,
               descripcion: detalle.descripcion ?? "",
               opciones: rows,
-            })
+            }),
           );
         } catch (err) {
           if (active) {
             setErrorCargaInicial(
               err instanceof Error
                 ? err.message
-                : "No se pudo cargar la pregunta solicitada."
+                : "No se pudo cargar la pregunta solicitada.",
             );
           }
         } finally {
@@ -295,7 +296,7 @@ export function FormularioPregunta({
         descripcion,
         opciones,
       }),
-    [competenciaId, factorId, nombre, enunciado, descripcion, opciones]
+    [competenciaId, factorId, nombre, enunciado, descripcion, opciones],
   );
 
   const isDirty =
@@ -317,7 +318,7 @@ export function FormularioPregunta({
         const val = row.ponderacion.trim() === "" ? 0 : Number(row.ponderacion);
         return acc + (Number.isNaN(val) ? 0 : val);
       }, 0),
-    [opciones]
+    [opciones],
   );
 
   const duplicateOptionUids = useMemo(() => {
@@ -348,7 +349,7 @@ export function FormularioPregunta({
     if (hayOpcionesDuplicadas) return false;
     if (
       opciones.some(
-        (o) => o.descripcion.trim() === "" || o.ponderacion.trim() === ""
+        (o) => o.descripcion.trim() === "" || o.ponderacion.trim() === "",
       )
     ) {
       return false;
@@ -428,7 +429,7 @@ export function FormularioPregunta({
   const handleOpcionChange = (
     uid: string,
     field: "descripcion" | "ponderacion",
-    rawValue: string
+    rawValue: string,
   ) => {
     const value =
       field === "ponderacion"
@@ -443,8 +444,8 @@ export function FormularioPregunta({
               [field]: value,
               ...(field === "ponderacion" ? { isSuggestedWeight: false } : {}),
             }
-          : row
-      )
+          : row,
+      ),
     );
 
     setOptionRowErrors((prev) => {
@@ -691,7 +692,7 @@ export function FormularioPregunta({
         enunciado: "",
         descripcion: "",
         opciones: [blankRow],
-      })
+      }),
     );
     setModalAltaExitosa(null);
   };
@@ -720,9 +721,10 @@ export function FormularioPregunta({
           onNavigate={(href) => router.push(href)}
         />
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-12 flex items-center justify-center">
-          <p className="cuerpo-regular text-[var(--texto-secundario)]">
-            Cargando datos de la pregunta...
-          </p>
+          <LoadingState
+            variant="card"
+            title="Cargando datos de la pregunta..."
+          />
         </main>
       </div>
     );

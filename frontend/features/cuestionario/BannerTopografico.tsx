@@ -17,8 +17,8 @@ const THEME_STYLES: Record<
 > = {
   neutral: {
     border: "border-[#7C8296]",
-    stroke: "#252E4E",
-    strokeOpacity: 0.42,
+    stroke: "var(--brand-primario-medio)",
+    strokeOpacity: 0.5,
   },
   success: {
     border: "border-[#6E9280]",

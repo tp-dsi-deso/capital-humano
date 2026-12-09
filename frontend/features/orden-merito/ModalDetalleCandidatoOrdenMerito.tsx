@@ -5,7 +5,7 @@ import {
   AlertCircleIcon,
   Button,
   DetailModal,
-  SpinnerStatusIcon,
+  LoadingState,
 } from "@/components/ui";
 import type { DetalleCandidatoEvaluacionesDTO } from "@/types/ordenMerito";
 import {
@@ -88,13 +88,10 @@ export function ModalDetalleCandidatoOrdenMerito({
       }
     >
       {cargando ? (
-        <div className="py-10 flex flex-col items-center justify-center gap-2.5 text-[var(--texto-secundario)]">
-          <SpinnerStatusIcon
-            size={24}
-            className="text-[var(--brand-primario-fuerte)] animate-spin"
-          />
-          <p className="text-[14px]">Cargando desglose del candidato...</p>
-        </div>
+        <LoadingState
+          variant="inline"
+          title="Cargando desglose del candidato..."
+        />
       ) : error ? (
         <div
           role="alert"
@@ -126,7 +123,7 @@ export function ModalDetalleCandidatoOrdenMerito({
               {detalle.evaluaciones.map((item) => {
                 const esCompleto = item.estadoCuestionario === "COMPLETO";
                 const badge = getBadgeEstadoCuestionario(
-                  item.estadoCuestionario
+                  item.estadoCuestionario,
                 );
 
                 return (
@@ -145,7 +142,9 @@ export function ModalDetalleCandidatoOrdenMerito({
                       </span>
                     </td>
                     <td className="py-3 px-2 text-right font-semibold tabular-nums text-[var(--texto-primario)]">
-                      {esCompleto ? formatearPuntaje(item.puntajeObtenido) : "—"}
+                      {esCompleto
+                        ? formatearPuntaje(item.puntajeObtenido)
+                        : "—"}
                     </td>
                     <td className="py-3 px-2 tabular-nums text-[var(--texto-secundario)]">
                       {formatearFechaHoraOM(item.fechaInicio)}

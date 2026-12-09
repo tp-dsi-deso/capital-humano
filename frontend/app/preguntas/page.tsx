@@ -1,13 +1,15 @@
 import React, { Suspense } from "react";
+import { LoadingState } from "@/components/ui/LoadingState";
 import { PantallaGestionPreguntas } from "@/features/preguntas/PantallaGestionPreguntas";
 
 export default function GestionPreguntasPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-preguntas-surface text-[var(--texto-secundario)]">
-          Cargando gestor de preguntas...
-        </div>
+        <LoadingState
+          title="Cargando gestor de preguntas..."
+          className="bg-preguntas-surface"
+        />
       }
     >
       <PantallaGestionPreguntas />
