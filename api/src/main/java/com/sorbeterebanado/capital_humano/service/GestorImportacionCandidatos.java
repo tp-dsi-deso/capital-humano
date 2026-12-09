@@ -5,7 +5,7 @@ import com.sorbeterebanado.capital_humano.domain.Candidato;
 import com.sorbeterebanado.capital_humano.dto.CandidatoImportadoResponseDTO;
 import com.sorbeterebanado.capital_humano.dto.ResultadoImportacionResponseDTO;
 import com.sorbeterebanado.capital_humano.exception.ValidacionNegocioException;
-import com.sorbeterebanado.capital_humano.repository.CandidatoRepository;
+import com.sorbeterebanado.capital_humano.repository.dao.CandidatoDAO;
 import com.sorbeterebanado.capital_humano.service.ClasificadorCandidatos.Operacion;
 import com.sorbeterebanado.capital_humano.service.LectorCsvCandidatos.ContenidoCsv;
 import com.sorbeterebanado.capital_humano.service.ValidadorFilasCandidatos.DatosFila;
@@ -38,22 +38,22 @@ public class GestorImportacionCandidatos {
     private final LectorCsvCandidatos lector;
     private final ValidadorFilasCandidatos validador;
     private final ClasificadorCandidatos clasificador;
-    private final CandidatoRepository candidatoRepository;
+    private final CandidatoDAO candidatoDAO;
 
     /**
      * Crea el gestor con sus dependencias.
      *
-     * @param lector              lector que valida la entrada y parsea el CSV.
-     * @param validador           validador de las filas del CSV.
-     * @param clasificador        clasificador de filas contra los candidatos existentes.
-     * @param candidatoRepository repositorio de candidatos usado para persistir la importación.
+     * @param lector       lector que valida la entrada y parsea el CSV.
+     * @param validador    validador de las filas del CSV.
+     * @param clasificador clasificador de filas contra los candidatos existentes.
+     * @param candidatoDAO DAO de candidatos usado para persistir la importación.
      */
     public GestorImportacionCandidatos(LectorCsvCandidatos lector, ValidadorFilasCandidatos validador,
-            ClasificadorCandidatos clasificador, CandidatoRepository candidatoRepository) {
+            ClasificadorCandidatos clasificador, CandidatoDAO candidatoDAO) {
         this.lector = lector;
         this.validador = validador;
         this.clasificador = clasificador;
-        this.candidatoRepository = candidatoRepository;
+        this.candidatoDAO = candidatoDAO;
     }
 
     /**
@@ -127,8 +127,7 @@ public class GestorImportacionCandidatos {
                     candidato.getNombre(), candidato.getTipoDoc(), candidato.getNroDoc(), candidato.getEmail(),
                     op.accion()));
         }
-        candidatoRepository.saveAll(aGuardar);
-        candidatoRepository.flush();
+        candidatoDAO.guardarImportacion(aGuardar);
         return new ResultadoImportacionResponseDTO(creados, actualizados, eliminados, sinCambios, detalle);
     }
 
