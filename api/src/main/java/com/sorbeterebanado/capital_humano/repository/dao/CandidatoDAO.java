@@ -8,6 +8,7 @@ import com.sorbeterebanado.capital_humano.repository.util.Texto;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -239,5 +240,32 @@ public class CandidatoDAO {
         }
         return new LinkedHashSet<>(
                 repository.buscarNrosConCuestionarioEnEstados(candidatoNros, EstadosCuestionario.ABIERTOS));
+    }
+
+    /**
+     * Busca candidatos por id incluyendo los dados de baja lógica.
+     *
+     * @param nros nros de candidatos a buscar.
+     * @return candidatos encontrados, activos o eliminados; vacío si {@code nros} es {@code null} o vacío.
+     */
+    public List<Candidato> buscarPorNrosIncluyendoEliminados(Collection<Long> nros) {
+        if (nros == null || nros.isEmpty()) {
+            return List.of();
+        }
+        return repository.findAllById(nros);
+    }
+
+    /**
+     * Guarda los candidatos de una importación y fuerza el volcado a la base.
+     *
+     * @param candidatos candidatos nuevos o modificados por la importación.
+     */
+    @Transactional
+    public void guardarImportacion(Collection<Candidato> candidatos) {
+        if (candidatos == null || candidatos.isEmpty()) {
+            return;
+        }
+        repository.saveAll(candidatos);
+        repository.flush();
     }
 }

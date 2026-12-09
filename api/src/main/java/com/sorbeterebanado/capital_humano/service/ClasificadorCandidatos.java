@@ -2,14 +2,12 @@ package com.sorbeterebanado.capital_humano.service;
 
 import com.sorbeterebanado.capital_humano.domain.AccionImportacion;
 import com.sorbeterebanado.capital_humano.domain.Candidato;
-import com.sorbeterebanado.capital_humano.domain.EstadoCuestionario;
-import com.sorbeterebanado.capital_humano.repository.CandidatoRepository;
+import com.sorbeterebanado.capital_humano.repository.dao.CandidatoDAO;
 import com.sorbeterebanado.capital_humano.service.ValidadorFilasCandidatos.DatosFila;
 import com.sorbeterebanado.capital_humano.service.ValidadorFilasCandidatos.ErrorFila;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -21,26 +19,24 @@ import java.util.Set;
  * Clasificador del CU 006 - Importar Candidatos. Compara cada fila válida del
  * CSV con lo almacenado (usando {@code nroCandidato} como clave) y decide si
  * es un alta, una baja lógica, una actualización o no tiene cambios. También
- * registra como error las colisiones de documento, la modificación de campos
- * clave inmutables y la baja de candidatos con cuestionario en curso. No
- * modifica ninguna entidad ni persiste nada.
+ * registra como error la modificación de campos clave inmutables y la baja de
+ * candidatos con cuestionario en curso. Un candidato nuevo que ya viene
+ * eliminado se clasifica como baja lógica. No modifica ninguna entidad ni
+ * persiste nada.
  */
 @Component
 public class ClasificadorCandidatos {
     private static final int TAMANO_LOTE = 1000;
-    private static final Set<EstadoCuestionario> ESTADOS_EN_CURSO = EnumSet.of(EstadoCuestionario.ACTIVO,
-            EstadoCuestionario.EN_PROCESO);
-
-    private final CandidatoRepository candidatoRepository;
+    private final CandidatoDAO candidatoDAO;
 
     /**
      * Crea el clasificador con sus dependencias.
      *
-     * @param candidatoRepository repositorio de candidatos usado para consultar los existentes
-     *                            (incluidos los dados de baja lógica) y sus cuestionarios en curso.
+     * @param candidatoDAO DAO de candidatos usado para consultar los existentes
+     *                     (incluidos los dados de baja lógica) y sus cuestionarios en curso.
      */
-    public ClasificadorCandidatos(CandidatoRepository candidatoRepository) {
-        this.candidatoRepository = candidatoRepository;
+    public ClasificadorCandidatos(CandidatoDAO candidatoDAO) {
+        this.candidatoDAO = candidatoDAO;
     }
 
     /**
@@ -55,8 +51,8 @@ public class ClasificadorCandidatos {
 
     /**
      * Compara cada fila válida con la base y decide su operación: alta, baja,
-     * actualización o sin cambios. Registra como error las colisiones de documento,
-     * la modificación de campos clave y la baja de candidatos con cuestionario en curso.
+     * actualización o sin cambios. Registra como error la modificación de campos
+     * clave y la baja de candidatos con cuestionario en curso.
      *
      * @param filas   filas válidas del archivo.
      * @param errores lista donde se acumulan los errores de fila.
@@ -69,11 +65,10 @@ public class ClasificadorCandidatos {
         for (DatosFila datos : filas) {
             Candidato existente = existentes.get(datos.nroCandidato());
             if (existente == null) {
-                candidatoRepository.buscarPorDocumento(datos.tipoDocumento(), datos.nroDocumento()).ifPresentOrElse(
-                        otro -> errores.add(new ErrorFila(datos.fila(),
-                                "el documento %s %s ya pertenece a otro candidato (Nro %d)"
-                                .formatted(datos.tipoDocumento(), datos.nroDocumento(), otro.getNro()))),
-                        () -> operaciones.add(new Operacion(datos, null, AccionImportacion.CREADO)));
+                AccionImportacion accion = datos.eliminado()
+                        ? AccionImportacion.ELIMINADO
+                        : AccionImportacion.CREADO;
+                operaciones.add(new Operacion(datos, null, accion));
                 continue;
             }
             List<String> camposClave = camposClaveModificados(existente, datos);
@@ -97,10 +92,10 @@ public class ClasificadorCandidatos {
      * @return candidatos existentes indexados por Nro candidato.
      */
     private Map<Long, Candidato> cargarExistentes(List<DatosFila> filas) {
-        List<Long> ids = filas.stream().map(DatosFila::nroCandidato).toList();
+        List<Long> nros = filas.stream().map(DatosFila::nroCandidato).toList();
         Map<Long, Candidato> existentes = new HashMap<>();
-        for (List<Long> lote : partir(ids)) {
-            candidatoRepository.findAllById(lote).forEach(c -> existentes.put(c.getNro(), c));
+        for (List<Long> lote : partir(nros)) {
+            candidatoDAO.buscarPorNrosIncluyendoEliminados(lote).forEach(c -> existentes.put(c.getNro(), c));
         }
         return existentes;
     }
@@ -160,20 +155,21 @@ public class ClasificadorCandidatos {
     }
 
     /**
-     * Registra error en las filas que dan de baja a un candidato con cuestionario
-     * en curso (estado ACTIVO o EN_PROCESO).
+     * Registra error en las filas que dan de baja a un candidato existente con
+     * cuestionario en curso (estado ACTIVO o EN_PROCESO). Los candidatos nuevos
+     * no se consultan porque todavía no pueden tener cuestionarios.
      *
      * @param operaciones operaciones decididas.
      * @param errores     lista donde se acumulan los errores de fila.
      */
     private void bloquearBajasConCuestionarioEnCurso(List<Operacion> operaciones, List<ErrorFila> errores) {
         List<Operacion> bajas = operaciones.stream()
-                .filter(o -> o.accion() == AccionImportacion.ELIMINADO)
+                .filter(o -> o.accion() == AccionImportacion.ELIMINADO && o.existente() != null)
                 .toList();
         List<Long> ids = bajas.stream().map(o -> o.datos().nroCandidato()).toList();
         Set<Long> bloqueados = new HashSet<>();
         for (List<Long> lote : partir(ids)) {
-            bloqueados.addAll(candidatoRepository.buscarIdsConCuestionarioEnEstados(lote, ESTADOS_EN_CURSO));
+            bloqueados.addAll(candidatoDAO.buscarIdsConCuestionarioActivoOEnProceso(lote));
         }
         for (Operacion baja : bajas) {
             if (bloqueados.contains(baja.datos().nroCandidato())) {
