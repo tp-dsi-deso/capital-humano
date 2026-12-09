@@ -51,7 +51,7 @@ export function NavbarCandidato({
     >
       <div className="mx-auto flex h-[64px] max-w-[1440px] items-stretch px-4 sm:px-6">
         {/* Marca */}
-        <div className="flex items-center pr-4 sm:pr-6 border-r border-[#D9D9D9] shrink-0">
+        <div className="flex items-center pr-4 sm:pr-6 shrink-0">
           <div className="flex items-center gap-2.5 select-none">
             <LogoCapitalHumano size={30} />
             <span className="text-[18px] font-bold tracking-tight text-[var(--brand-primario-fuerte)] whitespace-nowrap">
@@ -61,27 +61,23 @@ export function NavbarCandidato({
         </div>
 
         {/* Contexto central: Puesto en Empresa */}
-        <div className="flex flex-1 items-center justify-center px-3 sm:px-6 text-center min-w-0">
+        <div className="flex flex-1 items-center justify-center px-3 sm:px-6 text-center min-w-0 bg-[var(--brand-primario-fuerte)]">
           {header ? (
-            <p className="text-[14px] sm:text-[15px] text-[var(--texto-primario)] truncate">
+            <p className="text-[14px] sm:text-[15px] text-white truncate">
               <span>Puesto: </span>
-              <span className="font-bold text-[var(--brand-primario-fuerte)]">
-                {header.puestoNombre}
-              </span>
+              <span className="font-bold">{header.puestoNombre}</span>
               <span> en </span>
-              <span className="font-bold text-[var(--brand-primario-fuerte)]">
-                {header.empresaNombre}
-              </span>
+              <span className="font-bold">{header.empresaNombre}</span>
             </p>
           ) : (
-            <span className="text-[14px] text-[var(--texto-secundario)]">
+            <span className="text-[14px] text-white/85">
               Portal de evaluación de candidatos
             </span>
           )}
         </div>
 
         {/* Perfil del candidato + Cerrar sesión */}
-        <div className="flex items-center pl-4 sm:pl-5 border-l border-[#D9D9D9] shrink-0">
+        <div className="flex items-center pl-4 sm:pl-5 shrink-0">
           <div className="relative">
             <button
               type="button"
