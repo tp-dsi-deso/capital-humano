@@ -36,17 +36,13 @@ export function SortHeader({
       <span>{label}</span>
       <SortArrowsIcon
         size={15}
+        direction={active ? direction : undefined}
         className={
           active
             ? "text-[var(--brand-primario-fuerte)]"
             : "text-[var(--texto-primario)]/70"
         }
       />
-      {active && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {direction === "asc" ? "▲" : "▼"}
-        </span>
-      )}
     </button>
   );
 }

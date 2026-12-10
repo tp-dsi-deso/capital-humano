@@ -53,11 +53,24 @@ export function RefreshIcon({
   );
 }
 
+/**
+ * Ícono de ordenamiento para encabezados de tabla (`SortHeader`).
+ * Sin `direction` muestra flechas dobles (columna ordenable);
+ * con `"asc"` o `"desc"` muestra una única flecha hacia arriba o abajo.
+ */
 export function SortArrowsIcon({
   size = 16,
+  direction,
   className = "",
   ...props
-}: IconProps) {
+}: IconProps & { direction?: "asc" | "desc" }) {
+  const pathD =
+    direction === "asc"
+      ? "M6.333 6.334L9.5 3.167L12.667 6.334M9.5 3.167V15.834"
+      : direction === "desc"
+        ? "M6.333 12.667L9.5 15.834L12.667 12.667M9.5 15.834V3.167"
+        : "M10.2917 12.667L13.4583 15.8337L16.625 12.667M13.4583 15.8337V3.16699M8.70833 6.33366L5.54167 3.16699L2.375 6.33366M5.54167 3.16699V15.8337";
+
   return (
     <svg
       width={size}
@@ -70,7 +83,7 @@ export function SortArrowsIcon({
       {...props}
     >
       <path
-        d="M10.2917 12.667L13.4583 15.8337L16.625 12.667M13.4583 15.8337V3.16699M8.70833 6.33366L5.54167 3.16699L2.375 6.33366M5.54167 3.16699V15.8337"
+        d={pathD}
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
