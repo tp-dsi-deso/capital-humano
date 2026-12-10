@@ -13,7 +13,7 @@ import {
   Pagination,
   RefreshButton,
   SelectInput,
-  SortArrowsIcon,
+  SortHeader,
   Tooltip,
   TriangleExpandIcon,
 } from "@/components/ui";
@@ -21,13 +21,13 @@ import {
   buscarPuestos,
   obtenerDetallePuesto,
 } from "@/services/evaluacionService";
+import type { SortDirection } from "@/types/common";
 import type {
   CandidatoBusquedaDTO,
   CompetenciaEvaluacionDTO,
   EstadoCompetenciaEvaluacion,
   PuestoBusquedaDTO,
   PuestoDetalleDTO,
-  SortDirection,
 } from "@/types/evaluacion";
 
 type CompSortColumn = "competencia" | "ponderacion" | "factores" | "estado";
@@ -290,11 +290,7 @@ export function PantallaSeleccionPuestoEvaluacion({
   };
 
   const presionarSiguiente = () => {
-    // Flujo alternativo 10.A
-    if (!detallePuesto) {
-      setModalError("Debe seleccionar una función o puesto.");
-      return;
-    }
+    if (!detallePuesto) return;
 
     // Flujo alternativo 9.A: Alguna competencia no posee al menos un factor activo con >= 2 preguntas
     const competenciasNoEvaluables = detallePuesto.competencias
@@ -353,30 +349,7 @@ export function PantallaSeleccionPuestoEvaluacion({
   }, [candidatosAEvaluar]);
 
   const limpiarHabilitado = Boolean(
-    selectedEmpresaCodigo || selectedPuestoNombre || detallePuesto
-  );
-
-  const renderSortHeader = (label: string, col: CompSortColumn) => (
-    <button
-      type="button"
-      onClick={() => handleSort(col)}
-      className="inline-flex items-center gap-1.5 font-medium text-[15px] text-[var(--texto-primario)] hover:text-[var(--brand-primario-fuerte)] cursor-pointer select-none"
-    >
-      <span>{label}</span>
-      <SortArrowsIcon
-        size={15}
-        className={
-          sortCol === col
-            ? "text-[var(--brand-primario-fuerte)]"
-            : "text-[var(--texto-primario)]/70"
-        }
-      />
-      {sortCol === col && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {sortDir === "asc" ? "▲" : "▼"}
-        </span>
-      )}
-    </button>
+    selectedEmpresaCodigo || selectedPuestoNombre || detallePuesto,
   );
 
   return (
@@ -491,10 +464,38 @@ export function PantallaSeleccionPuestoEvaluacion({
 
         {/* Encabezado tabla de competencias */}
         <div className="grid grid-cols-[2fr_1fr_1fr_1.15fr] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2.5 px-2">
-          <div>{renderSortHeader("Competencia", "competencia")}</div>
-          <div>{renderSortHeader("Ponderación", "ponderacion")}</div>
-          <div>{renderSortHeader("Factores", "factores")}</div>
-          <div>{renderSortHeader("Estado", "estado")}</div>
+          <div>
+            <SortHeader
+              label="Competencia"
+              active={sortCol === "competencia"}
+              direction={sortDir}
+              onClick={() => handleSort("competencia")}
+            />
+          </div>
+          <div>
+            <SortHeader
+              label="Ponderación"
+              active={sortCol === "ponderacion"}
+              direction={sortDir}
+              onClick={() => handleSort("ponderacion")}
+            />
+          </div>
+          <div>
+            <SortHeader
+              label="Factores"
+              active={sortCol === "factores"}
+              direction={sortDir}
+              onClick={() => handleSort("factores")}
+            />
+          </div>
+          <div>
+            <SortHeader
+              label="Estado"
+              active={sortCol === "estado"}
+              direction={sortDir}
+              onClick={() => handleSort("estado")}
+            />
+          </div>
         </div>
 
         {/* Cuerpo de tabla */}
@@ -513,13 +514,13 @@ export function PantallaSeleccionPuestoEvaluacion({
           </div>
         ) : (
           <>
-            <div className="flex flex-col divide-y divide-[#9FA3B0]/80">
+            <div className="flex flex-col divide-y divide-[var(--borde-medio)]/80">
               {competenciasPaginadas.map((comp) => {
                 const isExpanded = expandedCompIds.has(comp.id);
                 const estado = obtenerEstadoCompetencia(comp);
                 const cantFactores = comp.factores.length;
                 const cantEvaluables = comp.factores.filter(
-                  (f) => f.evaluable
+                  (f) => f.evaluable,
                 ).length;
                 const cantInsuficientes = cantFactores - cantEvaluables;
 
@@ -531,19 +532,19 @@ export function PantallaSeleccionPuestoEvaluacion({
                           : "factores excluidos"
                       } (menos de 2 preguntas)`
                     : estado === "INHABILITADO"
-                    ? cantFactores === 0
-                      ? "Sin factores activos. Bloquea la evaluación."
-                      : "Ningún factor tiene al menos 2 preguntas. Bloquea la evaluación."
-                    : "";
+                      ? cantFactores === 0
+                        ? "Sin factores activos. Bloquea la evaluación."
+                        : "Ningún factor tiene al menos 2 preguntas. Bloquea la evaluación."
+                      : "";
 
                 const tooltipFactores =
                   estado === "HABILITADO_PARCIAL"
                     ? `${cantEvaluables} de ${cantFactores} factores evaluables`
                     : estado === "INHABILITADO" && cantFactores > 0
-                    ? `Ninguno de los ${cantFactores} factores alcanza las 2 preguntas`
-                    : cantFactores === 0
-                    ? "Sin factores activos asociados"
-                    : "";
+                      ? `Ninguno de los ${cantFactores} factores alcanza las 2 preguntas`
+                      : cantFactores === 0
+                        ? "Sin factores activos asociados"
+                        : "";
 
                 return (
                   <div key={comp.id} className="flex flex-col">
@@ -627,7 +628,7 @@ export function PantallaSeleccionPuestoEvaluacion({
 
                     {/* Sublista de factores expandida */}
                     {isExpanded && (
-                      <div className="bg-[#EFEFF2]/70 border-t border-[#C5C7CE] divide-y divide-[#C5C7CE]/70">
+                      <div className="bg-[var(--superficie-sutil)]/70 border-t border-[var(--borde-suave)] divide-y divide-[var(--borde-suave)]/70">
                         {cantFactores === 0 ? (
                           <div className="flex flex-wrap items-center justify-between gap-2 px-8 py-3 text-[14px]">
                             <p className="font-medium text-[var(--estado-error-fuerte)]">
@@ -659,8 +660,8 @@ export function PantallaSeleccionPuestoEvaluacion({
                                     esAdvertenciaNoBloqueante
                                       ? "pl-6 md:pl-0 font-semibold text-[var(--estado-advertencia-fuerte)]"
                                       : insuficiente
-                                      ? "pl-6 md:pl-0 font-semibold text-[var(--estado-error-fuerte)]"
-                                      : "pl-6 md:pl-0 text-[var(--texto-secundario)]"
+                                        ? "pl-6 md:pl-0 font-semibold text-[var(--estado-error-fuerte)]"
+                                        : "pl-6 md:pl-0 text-[var(--texto-secundario)]"
                                   }
                                 >
                                   {factor.cantidadPreguntasDisponibles}{" "}
@@ -679,7 +680,7 @@ export function PantallaSeleccionPuestoEvaluacion({
                                       onClick={() =>
                                         presionarIrAAgregarPregunta(
                                           comp.id,
-                                          factor.id
+                                          factor.id,
                                         )
                                       }
                                       className="text-[14px] font-medium text-[var(--link-fondo-claro)] hover:underline cursor-pointer"
@@ -699,7 +700,7 @@ export function PantallaSeleccionPuestoEvaluacion({
               })}
             </div>
 
-            <div className="mt-auto pt-3 border-t border-[#D9D9D9]">
+            <div className="mt-auto pt-3 border-t border-[var(--borde-suave)]">
               <Pagination
                 pageSize={pageSize}
                 onPageSizeChange={(size) => {
@@ -751,10 +752,10 @@ export function PantallaSeleccionPuestoEvaluacion({
         onClose={() => setModalNuevaPestania(false)}
       />
 
-      {/* Modal Flujo alternativo 9.A: Competencias no evaluables */}
+      {/* Competencias no evaluables */}
       <FeedbackModal
         open={Boolean(modalNoEvaluables)}
-        variant="error"
+        variant="warning"
         title="Competencias no evaluables"
         message={
           <div className="space-y-2">
@@ -764,7 +765,7 @@ export function PantallaSeleccionPuestoEvaluacion({
                   Las siguientes competencias no poseen al menos un factor
                   activo con 2 preguntas disponibles y no pueden ser evaluadas:
                 </p>
-                <ul className="list-disc pl-5 font-semibold text-[var(--estado-error-fuerte)]">
+                <ul className="list-disc pl-5 font-semibold text-[var(--estado-advertencia-fuerte)]">
                   {modalNoEvaluables.map((nombre) => (
                     <li key={nombre}>{nombre}</li>
                   ))}
@@ -776,10 +777,6 @@ export function PantallaSeleccionPuestoEvaluacion({
                 ser evaluado.
               </p>
             )}
-            <p className="text-[13px] text-[var(--texto-secundario)]">
-              Expanda cada competencia inhabilitada para revisar sus factores o
-              seleccione otro puesto válido.
-            </p>
           </div>
         }
         onClose={() => setModalNoEvaluables(null)}
@@ -812,12 +809,9 @@ export function PantallaSeleccionPuestoEvaluacion({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#9FA3B0]/55">
+            <tbody className="divide-y divide-[var(--borde-medio)]/55">
               {candidatosAEvaluar.map((c) => (
-                <tr
-                  key={c.id}
-                  className="hover:bg-white/70 transition-colors"
-                >
+                <tr key={c.id}>
                   <td className="py-2.5 pr-2 tabular-nums text-[var(--texto-primario)]">
                     {c.id}
                   </td>

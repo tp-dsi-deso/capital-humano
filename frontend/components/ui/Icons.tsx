@@ -26,7 +26,11 @@ export function LogoCapitalHumano({
   );
 }
 
-export function RefreshIcon({ size = 28, className = "", ...props }: IconProps) {
+export function RefreshIcon({
+  size = 28,
+  className = "",
+  ...props
+}: IconProps) {
   return (
     <svg
       width={size}
@@ -49,11 +53,24 @@ export function RefreshIcon({ size = 28, className = "", ...props }: IconProps) 
   );
 }
 
+/**
+ * Ícono de ordenamiento para encabezados de tabla (`SortHeader`).
+ * Sin `direction` muestra flechas dobles (columna ordenable);
+ * con `"asc"` o `"desc"` muestra una única flecha hacia arriba o abajo.
+ */
 export function SortArrowsIcon({
   size = 16,
+  direction,
   className = "",
   ...props
-}: IconProps) {
+}: IconProps & { direction?: "asc" | "desc" }) {
+  const pathD =
+    direction === "asc"
+      ? "M6.333 6.334L9.5 3.167L12.667 6.334M9.5 3.167V15.834"
+      : direction === "desc"
+        ? "M6.333 12.667L9.5 15.834L12.667 12.667M9.5 15.834V3.167"
+        : "M10.2917 12.667L13.4583 15.8337L16.625 12.667M13.4583 15.8337V3.16699M8.70833 6.33366L5.54167 3.16699L2.375 6.33366M5.54167 3.16699V15.8337";
+
   return (
     <svg
       width={size}
@@ -66,7 +83,7 @@ export function SortArrowsIcon({
       {...props}
     >
       <path
-        d="M10.2917 12.667L13.4583 15.8337L16.625 12.667M13.4583 15.8337V3.16699M8.70833 6.33366L5.54167 3.16699L2.375 6.33366M5.54167 3.16699V15.8337"
+        d={pathD}
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
@@ -328,20 +345,16 @@ export function NotificationsIcon({
     <svg
       width={size}
       height={size}
-      viewBox="0 0 29 29"
+      viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
       {...props}
     >
-      <rect width="29" height="29" rx="10" fill="currentColor" />
       <path
-        d="M16.5904 25.3753C16.378 25.7415 16.0731 26.0455 15.7062 26.2568C15.3393 26.4682 14.9234 26.5794 14.5 26.5794C14.0766 26.5794 13.6607 26.4682 13.2938 26.2568C12.9269 26.0455 12.622 25.7415 12.4096 25.3753M21.75 9.66699C21.75 7.74417 20.9862 5.90011 19.6265 4.54047C18.2669 3.18083 16.4228 2.41699 14.5 2.41699C12.5772 2.41699 10.7331 3.18083 9.37348 4.54047C8.01384 5.90011 7.25 7.74417 7.25 9.66699C7.25 18.1253 3.625 20.542 3.625 20.542H25.375C25.375 20.542 21.75 18.1253 21.75 9.66699Z"
-        stroke="#FFFFFF"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M12 22C13.1 22 14 21.1 14 20H10C10 21.1 10.9 22 12 22ZM18 16V11C18 7.93 16.37 5.36 13.5 4.68V4C13.5 3.17 12.83 2.5 12 2.5C11.17 2.5 10.5 3.17 10.5 4V4.68C7.64 5.36 6 7.92 6 11V16L4 18V19H20V18L18 16Z"
+        fill="currentColor"
       />
     </svg>
   );
@@ -859,11 +872,7 @@ export function BriefcaseIcon({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d="M2.5 12.5H21.5"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
+      <path d="M2.5 12.5H21.5" stroke="currentColor" strokeWidth="1.8" />
     </svg>
   );
 }
@@ -933,7 +942,11 @@ export function AwardIcon({ size = 20, className = "", ...props }: IconProps) {
   );
 }
 
-export function FilePdfIcon({ size = 18, className = "", ...props }: IconProps) {
+export function FilePdfIcon({
+  size = 18,
+  className = "",
+  ...props
+}: IconProps) {
   return (
     <svg
       width={size}
@@ -1009,7 +1022,11 @@ export function FileExcelIcon({
   );
 }
 
-export function PrinterIcon({ size = 18, className = "", ...props }: IconProps) {
+export function PrinterIcon({
+  size = 18,
+  className = "",
+  ...props
+}: IconProps) {
   return (
     <svg
       width={size}
@@ -1043,6 +1060,44 @@ export function PrinterIcon({ size = 18, className = "", ...props }: IconProps) 
         rx="1"
         stroke="currentColor"
         strokeWidth="2"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Ícono de mano levantada (detener / proceder con cautela).
+ * Utilizado en modales de advertencia (bloqueos o confirmaciones con consecuencias).
+ */
+export function HandStopIcon({
+  size = 22,
+  className = "",
+  ...props
+}: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

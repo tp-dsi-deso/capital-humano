@@ -1,12 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Button,
-  ClockIcon,
-  GridBlocksIcon,
-  LogInIcon,
-} from "@/components/ui";
+import { Button, ClockIcon, GridBlocksIcon, LogInIcon } from "@/components/ui";
 import type { ResumenReanudacionDTO } from "@/types/cuestionario";
 import { BannerTopografico } from "./BannerTopografico";
 import { BloquesStepper } from "./BloquesStepper";
@@ -26,7 +21,7 @@ export interface PantallaReanudacionCuestionarioProps {
 
 /**
  * Pantalla 01.2: Reanudación para cuestionarios EN_PROCESO vigentes con accesos disponibles.
- * Muestra el temporizador en vivo y exige mantener presionado "Continuar" durante 1,5 s.
+ * Muestra el temporizador en vivo y exige mantener presionado "Continuar".
  */
 export function PantallaReanudacionCuestionario({
   datos,
@@ -36,12 +31,10 @@ export function PantallaReanudacionCuestionario({
   onTiempoAgotado,
 }: PantallaReanudacionCuestionarioProps) {
   const [segundosRestantes, setSegundosRestantes] = useState<number>(
-    Math.max(0, datos.tiempoRestanteSegundos)
+    Math.max(0, datos.tiempoRestanteSegundos),
   );
-  const [mostrarHintHold, setMostrarHintHold] = useState(false);
 
   const expiracionDisparadaRef = useRef(false);
-  const hintTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     expiracionDisparadaRef.current = false;
@@ -56,7 +49,10 @@ export function PantallaReanudacionCuestionario({
 
     const deadlineMs = Date.now() + inicial * 1000;
     const intervalId = window.setInterval(() => {
-      const restantes = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+      const restantes = Math.max(
+        0,
+        Math.ceil((deadlineMs - Date.now()) / 1000),
+      );
       setSegundosRestantes(restantes);
       if (restantes <= 0 && !expiracionDisparadaRef.current) {
         expiracionDisparadaRef.current = true;
@@ -70,26 +66,8 @@ export function PantallaReanudacionCuestionario({
     };
   }, [datos.cuestionarioId, datos.tiempoRestanteSegundos, onTiempoAgotado]);
 
-  useEffect(() => {
-    return () => {
-      if (hintTimeoutRef.current !== null) {
-        window.clearTimeout(hintTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const handleShortClick = () => {
-    setMostrarHintHold(true);
-    if (hintTimeoutRef.current !== null) {
-      window.clearTimeout(hintTimeoutRef.current);
-    }
-    hintTimeoutRef.current = window.setTimeout(() => {
-      setMostrarHintHold(false);
-    }, 3200);
-  };
-
   const lineasInstrucciones = parsearInstruccionesConfigurables(
-    datos.instrucciones
+    datos.instrucciones,
   );
   const proximoIngreso = datos.accesosUtilizados + 1;
   const esUltimoIngreso = proximoIngreso >= datos.cantMaxAccesos;
@@ -103,10 +81,10 @@ export function PantallaReanudacionCuestionario({
         subtitle="Revise el estado actual antes de consumir un nuevo acceso al cuestionario."
       />
 
-      <section className="rounded-[6px] border border-[#7C8296] bg-white shadow-[0_3px_10px_rgba(37,46,78,0.10)] overflow-hidden">
+      <section className="rounded-[6px] border border-[var(--borde-tarjeta)] bg-white shadow-[var(--sombra-tarjeta)] overflow-hidden">
         <div className="p-5 sm:p-6 flex flex-col gap-5">
           {/* Progreso actual */}
-          <div className="rounded-[8px] border border-[#8E93A6] bg-white px-5 py-4 flex flex-col gap-4">
+          <div className="rounded-[8px] border border-[var(--borde-tarjeta)] bg-white px-5 py-4 flex flex-col gap-4">
             <div className="flex items-center gap-2 text-[var(--brand-primario-fuerte)]">
               <GridBlocksIcon size={19} className="shrink-0" />
               <h2 className="text-[16px] font-semibold text-[var(--texto-primario)]">
@@ -128,7 +106,7 @@ export function PantallaReanudacionCuestionario({
                 "rounded-[8px] border p-4 flex flex-col gap-1.5",
                 tiempoCritico
                   ? "border-[var(--estado-error-fuerte)] bg-[var(--superficie-error-sutil)]"
-                  : "border-[#8E93A6] bg-white",
+                  : "border-[var(--borde-tarjeta)] bg-white",
               ].join(" ")}
             >
               <div
@@ -157,7 +135,7 @@ export function PantallaReanudacionCuestionario({
               </p>
             </div>
 
-            <div className="rounded-[8px] border border-[#8E93A6] bg-white p-4 flex flex-col gap-1.5">
+            <div className="rounded-[8px] border border-[var(--borde-tarjeta)] bg-white p-4 flex flex-col gap-1.5">
               <div className="flex items-center gap-2 text-[var(--brand-primario-fuerte)]">
                 <LogInIcon size={19} className="shrink-0" />
                 <h2 className="text-[16px] font-medium text-[var(--texto-primario)]">
@@ -181,7 +159,7 @@ export function PantallaReanudacionCuestionario({
           </div>
 
           {/* Recordemos... (configurable desde ConfiguracionGeneral) */}
-          <div className="rounded-[8px] bg-[#F3F3F5] border border-[#E1E2E8] p-4 sm:p-5 space-y-2.5">
+          <div className="rounded-[8px] bg-[var(--superficie-secundaria)] border border-[var(--borde-suave)] p-4 sm:p-5 space-y-2.5">
             <h2 className="text-[16px] font-semibold text-[var(--texto-primario)]">
               Recordemos...
             </h2>
@@ -200,34 +178,25 @@ export function PantallaReanudacionCuestionario({
         </div>
 
         {/* Barra de acciones */}
-        <div className="border-t border-[#9FA3B0] bg-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-          <Button variant="secondary" onClick={onCancelar} disabled={reanudando}>
+        <div className="border-t border-[var(--borde-medio)] bg-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <Button
+            variant="secondary"
+            onClick={onCancelar}
+            disabled={reanudando}
+          >
             Cancelar
           </Button>
 
-          <div className="flex flex-col items-end gap-1">
-            <HoldConfirmButton
-              variant="primary"
-              durationMs={1500}
-              loading={reanudando}
-              loadingLabel="Reanudando..."
-              disabled={segundosRestantes <= 0}
-              onConfirm={onContinuar}
-              onShortClick={handleShortClick}
-            >
-              Continuar
-            </HoldConfirmButton>
-            <span
-              aria-live="polite"
-              className={`text-[12px] transition-colors ${
-                mostrarHintHold
-                  ? "font-semibold text-[var(--estado-advertencia-fuerte)]"
-                  : "text-[var(--texto-secundario)]"
-              }`}
-            >
-              Mantenga presionado 1,5 s para confirmar
-            </span>
-          </div>
+          <HoldConfirmButton
+            variant="primary"
+            durationMs={1000}
+            loading={reanudando}
+            loadingLabel="Reanudando..."
+            disabled={segundosRestantes <= 0}
+            onConfirm={onContinuar}
+          >
+            Continuar
+          </HoldConfirmButton>
         </div>
       </section>
     </div>

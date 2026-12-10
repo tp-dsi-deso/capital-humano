@@ -8,6 +8,7 @@ import {
   PageHeader,
   Stepper,
   type StepItem,
+  type FeedbackModalVariant,
 } from "@/components/ui";
 import { emitirAlertaSonoraSuave } from "@/lib/soundAlert";
 import {
@@ -76,16 +77,16 @@ export function OrdenMeritoWizard() {
   // Paso 3
   const [ordenMerito, setOrdenMerito] = useState<OrdenMeritoDTO | null>(null);
 
-  // Modales (Flujo 6.A o error)
+  // Modales
   const [modalFeedback, setModalFeedback] = useState<{
-    variant: "info" | "error";
+    variant: FeedbackModalVariant;
     title: string;
     message: string;
   } | null>(null);
 
   const irAFase = (nuevaFase: 1 | 2 | 3) => {
     setStepAnimClass(
-      nuevaFase > fase ? "animate-step-forward" : "animate-step-backward"
+      nuevaFase > fase ? "animate-step-forward" : "animate-step-backward",
     );
     setFase(nuevaFase);
     if (typeof window !== "undefined") {
@@ -134,7 +135,7 @@ export function OrdenMeritoWizard() {
     try {
       const resultado = await calcularOrdenMerito(
         puestoSeleccionado.codigo,
-        evaluacionesSeleccionadasIds
+        evaluacionesSeleccionadasIds,
       );
       setOrdenMerito(resultado);
       irAFase(3);

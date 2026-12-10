@@ -2,6 +2,7 @@
 
 import React, { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { LoadingState } from "@/components/ui";
 import { FormularioPregunta } from "@/features/preguntas/FormularioPregunta";
 
 function AltaPreguntaContent() {
@@ -30,9 +31,10 @@ export default function AltaPreguntaPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-preguntas-surface text-[var(--texto-secundario)]">
-          Cargando formulario de pregunta...
-        </div>
+        <LoadingState
+          title="Cargando formulario de pregunta..."
+          className="bg-preguntas-surface"
+        />
       }
     >
       <AltaPreguntaContent />

@@ -10,19 +10,19 @@ import {
   FileExcelIcon,
   FilePdfIcon,
   Pagination,
-  SortArrowsIcon,
+  SortHeader,
 } from "@/components/ui";
 import { ApiNegocioError } from "@/lib/apiClient";
 import {
   exportarClavesEvaluacionArchivo,
   generarEvaluacion,
 } from "@/services/evaluacionService";
-import { descargarBlobEnNavegador } from "@/services/ordenMeritoService";
+import { descargarBlobEnNavegador } from "@/lib/fileDownload";
+import type { SortDirection } from "@/types/common";
 import type {
   CandidatoBusquedaDTO,
   EvaluacionGeneradaDTO,
   PuestoDetalleDTO,
-  SortDirection,
 } from "@/types/evaluacion";
 import type { FormatoExportacion } from "@/types/ordenMerito";
 
@@ -126,7 +126,7 @@ export function PantallaConfirmacionEvaluacion({
     try {
       const resumen = await generarEvaluacion({
         puestoId: detallePuesto.id,
-        candidatosIds: candidatosAEvaluar.map((c) => c.id),
+        candidatosNros: candidatosAEvaluar.map((c) => c.id),
       });
       setEstadoExportacion(null);
       setResumenGenerado(resumen);
@@ -180,29 +180,6 @@ export function PantallaConfirmacionEvaluacion({
     setResumenGenerado(null);
     onEvaluacionFinalizada();
   };
-
-  const renderSortHeader = (label: string, col: ConfirmSortColumn) => (
-    <button
-      type="button"
-      onClick={() => handleSort(col)}
-      className="inline-flex items-center gap-1.5 font-medium text-[15px] text-[var(--texto-primario)] hover:text-[var(--brand-primario-fuerte)] cursor-pointer select-none"
-    >
-      <span>{label}</span>
-      <SortArrowsIcon
-        size={15}
-        className={
-          sortCol === col
-            ? "text-[var(--brand-primario-fuerte)]"
-            : "text-[var(--texto-primario)]/70"
-        }
-      />
-      {sortCol === col && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {sortDir === "asc" ? "▲" : "▼"}
-        </span>
-      )}
-    </button>
-  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -263,20 +240,48 @@ export function PantallaConfirmacionEvaluacion({
         <div className="overflow-x-auto">
           <div className="min-w-[640px]">
             <div className="grid grid-cols-[90px_1.3fr_1.3fr_0.9fr_1.2fr] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2.5 px-2">
-              <div>{renderSortHeader("N°", "id")}</div>
-              <div>{renderSortHeader("Apellido", "apellido")}</div>
-              <div>{renderSortHeader("Nombre", "nombre")}</div>
+              <div>
+                <SortHeader
+                  label="N°"
+                  active={sortCol === "id"}
+                  direction={sortDir}
+                  onClick={() => handleSort("id")}
+                />
+              </div>
+              <div>
+                <SortHeader
+                  label="Apellido"
+                  active={sortCol === "apellido"}
+                  direction={sortDir}
+                  onClick={() => handleSort("apellido")}
+                />
+              </div>
+              <div>
+                <SortHeader
+                  label="Nombre"
+                  active={sortCol === "nombre"}
+                  direction={sortDir}
+                  onClick={() => handleSort("nombre")}
+                />
+              </div>
               <div className="font-medium text-[15px] text-[var(--texto-primario)]">
                 Tipo
               </div>
-              <div>{renderSortHeader("Documento", "nroDocumento")}</div>
+              <div>
+                <SortHeader
+                  label="Documento"
+                  active={sortCol === "nroDocumento"}
+                  direction={sortDir}
+                  onClick={() => handleSort("nroDocumento")}
+                />
+              </div>
             </div>
 
-            <div className="divide-y divide-[#9FA3B0]/70">
+            <div className="divide-y divide-[var(--borde-medio)]/70">
               {candidatosPaginados.map((c) => (
                 <div
                   key={c.id}
-                  className="grid grid-cols-[90px_1.3fr_1.3fr_0.9fr_1.2fr] items-center px-2 py-3 text-[14px] text-[var(--texto-primario)] hover:bg-white/60 transition-colors"
+                  className="grid grid-cols-[90px_1.3fr_1.3fr_0.9fr_1.2fr] items-center px-2 py-3 text-[14px] text-[var(--texto-primario)]"
                 >
                   <div className="tabular-nums">{c.id}</div>
                   <div className="truncate pr-2">{c.apellido}</div>
@@ -289,7 +294,7 @@ export function PantallaConfirmacionEvaluacion({
           </div>
         </div>
 
-        <div className="mt-3 pt-2 border-t border-[#D9D9D9]">
+        <div className="mt-3 pt-2 border-t border-[var(--borde-suave)]">
           <Pagination
             pageSize={pageSize}
             onPageSizeChange={(size) => {
@@ -424,12 +429,9 @@ export function PantallaConfirmacionEvaluacion({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#9FA3B0]/55">
+              <tbody className="divide-y divide-[var(--borde-medio)]/55">
                 {resumenGenerado.cuestionarios.map((q) => (
-                  <tr
-                    key={q.id}
-                    className="hover:bg-white/70 transition-colors"
-                  >
+                  <tr key={q.id}>
                     <td className="py-2.5 pr-2 tabular-nums text-[var(--texto-primario)]">
                       {q.candidato.id}
                     </td>
@@ -516,12 +518,9 @@ export function PantallaConfirmacionEvaluacion({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#9FA3B0]/55">
+            <tbody className="divide-y divide-[var(--borde-medio)]/55">
               {detallePuesto.competencias.map((comp, idx) => (
-                <tr
-                  key={comp.id}
-                  className="align-top hover:bg-white/60 transition-colors"
-                >
+                <tr key={comp.id} className="align-top">
                   <td className="py-3 pr-2 tabular-nums text-[var(--texto-primario)]">
                     {idx + 1}
                   </td>
@@ -535,7 +534,7 @@ export function PantallaConfirmacionEvaluacion({
                           key={f.id}
                           className={
                             f.evaluable
-                              ? "rounded border border-[#C9CBD3] bg-white px-2.5 py-0.5 text-[12px] text-[var(--texto-primario)]"
+                              ? "rounded border border-[var(--borde-suave)] bg-white px-2.5 py-0.5 text-[12px] text-[var(--texto-primario)]"
                               : "rounded border border-[var(--borde-advertencia)] bg-[var(--superficie-advertencia-sutil)] px-2.5 py-0.5 text-[12px] text-[var(--estado-advertencia-fuerte)]"
                           }
                         >

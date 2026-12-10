@@ -179,7 +179,7 @@ export function RefreshButton({
       className={[
         "inline-flex h-10 w-10 items-center justify-center rounded-full transition-all duration-150",
         disabled
-          ? "text-[var(--brand-primario-medio)] cursor-disabled-ch"
+          ? "text-[var(--brand-primario-disabled)] cursor-not-allowed"
           : "text-[var(--brand-primario-fuerte)] hover:bg-[var(--brand-primario-fuerte)]/10 active:scale-95 cursor-pointer",
         className,
       ].join(" ")}

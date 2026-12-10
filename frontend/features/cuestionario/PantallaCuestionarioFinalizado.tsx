@@ -33,7 +33,7 @@ export function PantallaCuestionarioFinalizado({
         subtitle="Sus respuestas fueron registradas correctamente."
       />
 
-      <section className="rounded-[6px] border border-[#7C8296] bg-white shadow-[0_3px_10px_rgba(37,46,78,0.10)] overflow-hidden">
+      <section className="rounded-[6px] border border-[var(--borde-tarjeta)] bg-white shadow-[var(--sombra-tarjeta)] overflow-hidden">
         <div className="p-6 sm:p-7 flex flex-col gap-5">
           <div className="space-y-3 text-[15px] text-[var(--texto-primario)]">
             <h2 className="text-[19px] font-bold text-[var(--texto-primario)]">
@@ -91,7 +91,7 @@ export function PantallaCuestionarioFinalizado({
           </div>
         </div>
 
-        <div className="border-t border-[#9FA3B0] bg-white px-6 py-5 flex justify-center">
+        <div className="border-t border-[var(--borde-medio)] bg-white px-6 py-5 flex justify-center">
           <Button
             variant="success"
             onClick={onFinalizarSesion}

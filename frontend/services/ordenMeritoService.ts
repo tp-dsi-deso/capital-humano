@@ -11,11 +11,10 @@ import type {
   OrdenMeritoDTO,
   PuestoOrdenMeritoDTO,
 } from "@/types/ordenMerito";
-
-export interface ArchivoExportado {
-  blob: Blob;
-  nombreArchivo: string;
-}
+import {
+  extraerNombreArchivo,
+  type ArchivoExportado,
+} from "@/lib/fileDownload";
 
 /**
  * GET /orden-merito/puestos
@@ -49,19 +48,19 @@ export async function buscarPuestosOrdenMerito(params: {
  * Obtiene las evaluaciones disponibles para el puesto seleccionado.
  */
 export async function obtenerEvaluacionesPuesto(
-  puestoId: number
+  puestoId: number,
 ): Promise<EvaluacionResumenDTO[]> {
   const res = await ejecutarFetch(
     `${API_BASE_URL}/orden-merito/puestos/${puestoId}/evaluaciones`,
     {
       method: "GET",
       cache: "no-store",
-    }
+    },
   );
   if (!res.ok) {
     throw await parseApiError(
       res,
-      "No se pudieron obtener las evaluaciones del puesto."
+      "No se pudieron obtener las evaluaciones del puesto.",
     );
   }
   return (await res.json()) as EvaluacionResumenDTO[];
@@ -73,7 +72,7 @@ export async function obtenerEvaluacionesPuesto(
  */
 export async function calcularOrdenMerito(
   puestoId: number,
-  evaluacionesIds: number[]
+  evaluacionesIds: number[],
 ): Promise<OrdenMeritoDTO> {
   const query = new URLSearchParams();
   query.set("puestoId", String(puestoId));
@@ -85,12 +84,12 @@ export async function calcularOrdenMerito(
       method: "GET",
       headers: getConsultorHeaders(),
       cache: "no-store",
-    }
+    },
   );
   if (!res.ok) {
     throw await parseApiError(
       res,
-      "No se pudo calcular el orden de mérito solicitado."
+      "No se pudo calcular el orden de mérito solicitado.",
     );
   }
   return (await res.json()) as OrdenMeritoDTO;
@@ -102,7 +101,7 @@ export async function calcularOrdenMerito(
  */
 export async function obtenerDetalleCandidatoOrdenMerito(
   candidatoId: number,
-  evaluacionesIds: number[]
+  evaluacionesIds: number[],
 ): Promise<DetalleCandidatoEvaluacionesDTO> {
   const query = new URLSearchParams();
   evaluacionesIds.forEach((id) => query.append("evaluaciones", String(id)));
@@ -112,40 +111,15 @@ export async function obtenerDetalleCandidatoOrdenMerito(
     {
       method: "GET",
       cache: "no-store",
-    }
+    },
   );
   if (!res.ok) {
     throw await parseApiError(
       res,
-      "No se pudo obtener el detalle del candidato."
+      "No se pudo obtener el detalle del candidato.",
     );
   }
   return (await res.json()) as DetalleCandidatoEvaluacionesDTO;
-}
-
-function extraerNombreArchivo(
-  contentDisposition: string | null,
-  formato: FormatoExportacion
-): string {
-  const fallback =
-    formato === "EXCEL" ? "orden-de-merito.xlsx" : "orden-de-merito.pdf";
-  if (!contentDisposition) return fallback;
-
-  const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;\n]+)/i);
-  if (utf8Match?.[1]) {
-    try {
-      return decodeURIComponent(utf8Match[1].trim().replace(/^"|"$/g, ""));
-    } catch {
-      return utf8Match[1].trim().replace(/^"|"$/g, "");
-    }
-  }
-
-  const asciiMatch = contentDisposition.match(/filename="?([^";\n]+)"?/i);
-  if (asciiMatch?.[1]) {
-    return asciiMatch[1].trim();
-  }
-
-  return fallback;
 }
 
 /**
@@ -155,7 +129,7 @@ function extraerNombreArchivo(
 export async function exportarOrdenMeritoArchivo(
   puestoId: number,
   evaluacionesIds: number[],
-  formato: FormatoExportacion
+  formato: FormatoExportacion,
 ): Promise<ArchivoExportado> {
   const query = new URLSearchParams();
   query.set("puestoId", String(puestoId));
@@ -168,36 +142,21 @@ export async function exportarOrdenMeritoArchivo(
       method: "GET",
       headers: getConsultorHeaders(),
       cache: "no-store",
-    }
+    },
   );
   if (!res.ok) {
     throw await parseApiError(
       res,
-      `No se pudo exportar el orden de mérito en formato ${formato}.`
+      `No se pudo exportar el orden de mérito en formato ${formato}.`,
     );
   }
 
   const blob = await res.blob();
+  const fallback =
+    formato === "EXCEL" ? "orden-de-merito.xlsx" : "orden-de-merito.pdf";
   const nombreArchivo = extraerNombreArchivo(
     res.headers.get("Content-Disposition"),
-    formato
+    fallback,
   );
   return { blob, nombreArchivo };
-}
-
-/**
- * Dispara la descarga local de un Blob en el navegador limpiando el ObjectURL.
- */
-export function descargarBlobEnNavegador(
-  blob: Blob,
-  nombreArchivo: string
-): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = nombreArchivo;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

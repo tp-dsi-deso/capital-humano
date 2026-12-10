@@ -30,9 +30,9 @@ export interface PantallaCuestionarioWizardProps {
 }
 
 /**
- * Pantallas 02 y 02.1: Resolución por bloques con barra inferior fija,
- * cronómetro en vivo, validación de preguntas obligatorias (6.A),
- * confirmación sostenida (1,5 s) al avanzar y modal de salida.
+ * Resolución por bloques con barra inferior fija,
+ * cronómetro en vivo, validación de preguntas obligatorias,
+ * confirmación sostenida al avanzar y modal de salida.
  */
 export function PantallaCuestionarioWizard({
   bloque,
@@ -53,11 +53,9 @@ export function PantallaCuestionarioWizard({
   const [segundosRestantes, setSegundosRestantes] = useState<number>(
     Math.max(0, bloque.tiempoRestanteSegundos)
   );
-  const [mostrarHintHold, setMostrarHintHold] = useState(false);
 
   const preguntaRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const expiracionDisparadaRef = useRef(false);
-  const hintTimeoutRef = useRef<number | null>(null);
   const salidaConfirmadaRef = useRef(false);
 
   // Al cambiar de bloque, restaurar borrador (si recargó) o limpiar selecciones y subir al inicio
@@ -66,7 +64,6 @@ export function PantallaCuestionarioWizard({
       leerBorradorBloque(bloque.cuestionarioId, bloque.numeroBloque)
     );
     setPreguntasFaltantes(new Set());
-    setMostrarHintHold(false);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -115,14 +112,6 @@ export function PantallaCuestionarioWizard({
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (hintTimeoutRef.current !== null) {
-        window.clearTimeout(hintTimeoutRef.current);
-      }
     };
   }, []);
 
@@ -178,16 +167,6 @@ export function PantallaCuestionarioWizard({
     }
   };
 
-  const handleShortClick = () => {
-    setMostrarHintHold(true);
-    if (hintTimeoutRef.current !== null) {
-      window.clearTimeout(hintTimeoutRef.current);
-    }
-    hintTimeoutRef.current = window.setTimeout(() => {
-      setMostrarHintHold(false);
-    }, 3200);
-  };
-
   const handleConfirmarAvance = () => {
     if (!todasRespondidas) {
       handleValidarFaltantes();
@@ -210,7 +189,7 @@ export function PantallaCuestionarioWizard({
       <div className="flex-1 flex flex-col justify-between">
         <div className="mx-auto w-full max-w-[820px] px-4 sm:px-6 pt-5 pb-10 flex flex-col gap-5">
           {/* Barra superior flotante de progreso de bloques */}
-          <div className="rounded-[8px] border border-[#7C8296] bg-white px-5 py-3.5 shadow-[0_3px_10px_rgba(37,46,78,0.10)]">
+          <div className="rounded-[8px] border border-[var(--borde-tarjeta)] bg-white px-5 py-3.5 shadow-[var(--sombra-tarjeta)]">
             <BloquesStepper
               totalBloques={bloque.totalBloques}
               bloquesCompletados={bloquesCompletados}
@@ -222,13 +201,13 @@ export function PantallaCuestionarioWizard({
           {/* Tarjeta principal de preguntas del bloque */}
           <section
             key={`bloque-${bloque.numeroBloque}`}
-            className="rounded-[6px] border border-[#7C8296] bg-white px-5 sm:px-7 py-6 shadow-[0_3px_10px_rgba(37,46,78,0.10)] animate-step-forward"
+            className="rounded-[6px] border border-[var(--borde-tarjeta)] bg-white px-5 sm:px-7 py-6 shadow-[var(--sombra-tarjeta)] animate-step-forward"
           >
-            <div className="divide-y divide-[#9FA3B0]/70">
+            <div className="divide-y divide-[var(--borde-medio)]/70">
               {bloque.preguntas.map((pregunta, idx) => {
                 const opcionElegida = selecciones[pregunta.idPregunta];
                 const estaFaltante = preguntasFaltantes.has(
-                  pregunta.idPregunta
+                  pregunta.idPregunta,
                 );
                 const numeroVisible =
                   pregunta.numeroCorrelativo > 0
@@ -292,14 +271,14 @@ export function PantallaCuestionarioWizard({
                               onClick={() =>
                                 seleccionarOpcion(
                                   pregunta.idPregunta,
-                                  opcion.idOpcion
+                                  opcion.idOpcion,
                                 )
                               }
                               className={[
                                 "w-full flex items-center gap-3 rounded-[8px] px-4 py-3 text-left text-[15px] transition-all cursor-pointer select-none",
                                 seleccionada
-                                  ? "border-2 border-[var(--estado-exito-fuerte)] bg-[#EEF4F0] text-[var(--estado-exito-fuerte)] font-medium shadow-[0_1px_4px_rgba(61,105,83,0.12)]"
-                                  : "border border-[#A6A9B6] bg-white text-[var(--texto-primario)] hover:border-[var(--brand-primario-fuerte)] hover:bg-[#F7F8FA]",
+                                  ? "border-2 border-[var(--estado-exito-fuerte)] bg-[var(--superficie-exito-sutil)] text-[var(--estado-exito-fuerte)] font-medium shadow-[var(--sombra-exito-sutil)]"
+                                  : "border border-[var(--borde-medio)] bg-white text-[var(--texto-primario)] hover:border-[var(--brand-primario-fuerte)] hover:bg-[var(--superficie-secundaria)]",
                                 enviando ? "opacity-75 cursor-wait" : "",
                               ].join(" ")}
                             >
@@ -330,7 +309,7 @@ export function PantallaCuestionarioWizard({
         </div>
 
         {/* Barra inferior fija */}
-        <footer className="sticky bottom-0 z-20 w-full bg-white border-t border-[#8E93A6] shadow-[0_-2px_10px_rgba(37,46,78,0.08)]">
+        <footer className="sticky bottom-0 z-20 w-full bg-white border-t border-[var(--borde-medio)] shadow-[var(--sombra-barra-inferior)]">
           <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-3.5 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3">
             {/* Izquierda: Salir */}
             <div className="flex justify-start">
@@ -359,22 +338,13 @@ export function PantallaCuestionarioWizard({
                 Al avanzar no podrá modificar ni revisar las respuestas de este
                 bloque.
               </p>
-              {mostrarHintHold && (
-                <p
-                  role="status"
-                  className="text-[12.5px] font-semibold text-[var(--estado-advertencia-fuerte)]"
-                >
-                  Mantenga presionado el botón durante 1,5 segundos para
-                  confirmar el envío del bloque.
-                </p>
-              )}
             </div>
 
             {/* Derecha: Siguiente bloque / Finalizar cuestionario (hold 1,5 s) */}
             <div className="flex justify-end">
               <HoldConfirmButton
                 variant={esUltimoBloque ? "success" : "primary"}
-                durationMs={1500}
+                durationMs={1000}
                 softDisabled={!todasRespondidas}
                 loading={enviando}
                 loadingLabel={
@@ -383,20 +353,18 @@ export function PantallaCuestionarioWizard({
                 disabled={segundosRestantes <= 0}
                 onConfirm={handleConfirmarAvance}
                 onSoftDisabledClick={handleValidarFaltantes}
-                onShortClick={handleShortClick}
               >
-                {esUltimoBloque
-                  ? "Finalizar cuestionario"
-                  : "Siguiente bloque"}
+                {esUltimoBloque ? "Finalizar cuestionario" : "Siguiente bloque"}
               </HoldConfirmButton>
             </div>
           </div>
         </footer>
       </div>
 
-      {/* Modal 02.1: Salir del cuestionario */}
+      {/* Salir del cuestionario */}
       <ConfirmModal
         open={mostrarModalSalir}
+        variant="warning"
         title="Salir del cuestionario"
         message={
           ingresosRestantes > 0 ? (
@@ -414,9 +382,9 @@ export function PantallaCuestionarioWizard({
             <p>
               Está por salir del cuestionario, por lo que las respuestas de este
               bloque no se guardarán.{" "}
-              <strong className="text-[var(--estado-error-fuerte)]">
-                Ya utilizó el último ingreso disponible ({bloque.accesoActual} de{" "}
-                {bloque.cantMaxAccesos})
+              <strong className="text-[var(--estado-advertencia-fuerte)]">
+                Ya utilizó el último ingreso disponible ({bloque.accesoActual}{" "}
+                de {bloque.cantMaxAccesos})
               </strong>
               : si sale ahora no podrá volver a ingresar y el cuestionario
               quedará registrado como incompleto. ¿Está seguro?
@@ -425,7 +393,6 @@ export function PantallaCuestionarioWizard({
         }
         cancelLabel="Cancelar"
         confirmLabel="Confirmar"
-        confirmVariant={ingresosRestantes === 0 ? "danger" : "primary"}
         onCancel={onCerrarModalSalir}
         onConfirm={handleConfirmarSalir}
       />

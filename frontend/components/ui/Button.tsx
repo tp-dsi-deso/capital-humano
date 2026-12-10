@@ -7,6 +7,9 @@ export type ButtonVariant =
   | "secondary"
   | "danger"
   | "success"
+  | "success-outline"
+  | "warning"
+  | "warning-outline"
   | "neutral";
 
 export interface ButtonProps
@@ -26,31 +29,49 @@ const VARIANT_CLASSES: Record<
     enabled:
       "bg-[var(--brand-primario-fuerte)] text-white hover:bg-[var(--brand-primario-hover)] active:bg-[var(--brand-primario-activo)] border border-transparent",
     disabled:
-      "bg-[var(--brand-primario-medio)] text-white/95 border border-transparent",
+      "bg-[var(--brand-primario-disabled)] text-white border border-transparent",
   },
   secondary: {
     enabled:
       "bg-[var(--superficie-primaria)] text-[var(--brand-primario-fuerte)] border-2 border-[var(--brand-primario-fuerte)] hover:bg-[var(--superficie-secundaria)] active:bg-[var(--superficie-sutil)]",
     disabled:
-      "bg-[var(--superficie-primaria)] text-[var(--brand-primario-medio)] border-2 border-[var(--brand-primario-medio)]",
+      "bg-[var(--superficie-primaria)] text-[var(--brand-primario-disabled)] border-2 border-[var(--brand-primario-disabled)]",
   },
   danger: {
     enabled:
       "bg-[var(--estado-error-fuerte)] text-white hover:bg-[var(--estado-error-hover)] active:bg-[var(--estado-error-activo)] border border-transparent",
     disabled:
-      "bg-[var(--estado-error-medio)] text-white/95 border border-transparent",
+      "bg-[var(--estado-error-disabled)] text-white border border-transparent",
   },
   success: {
     enabled:
       "bg-[var(--estado-exito-fuerte)] text-white hover:bg-[var(--estado-exito-hover)] active:bg-[var(--estado-exito-activo)] border border-transparent",
     disabled:
-      "bg-[var(--estado-exito-medio)] text-white/95 border border-transparent",
+      "bg-[var(--estado-exito-disabled)] text-white border border-transparent",
   },
   neutral: {
     enabled:
-      "bg-[var(--neutro-boton-fondo)] text-[var(--brand-primario-fuerte)] border border-[var(--borde-divisor)] hover:bg-[var(--neutro-boton-hover)] active:bg-[var(--neutro-boton-activo)]",
+      "bg-[var(--neutro-boton-fondo)] text-[var(--brand-primario-fuerte)] border border-[var(--borde-medio)] hover:bg-[var(--neutro-boton-hover)] active:bg-[var(--neutro-boton-activo)]",
     disabled:
-      "bg-[var(--neutro-boton-disabled)] text-[var(--brand-primario-medio)] border border-[var(--borde-neutro)]",
+      "bg-[var(--neutro-boton-disabled)] text-[var(--brand-primario-disabled)] border border-[var(--borde-suave)]",
+  },
+  "success-outline": {
+    enabled:
+      "bg-[var(--superficie-primaria)] text-[var(--estado-exito-fuerte)] border-2 border-[var(--estado-exito-fuerte)] hover:bg-[var(--superficie-exito-sutil)] active:bg-[var(--superficie-sutil)]",
+    disabled:
+      "bg-[var(--superficie-primaria)] text-[var(--estado-exito-disabled)] border-2 border-[var(--estado-exito-disabled)]",
+  },
+  warning: {
+    enabled:
+      "bg-[var(--estado-advertencia-fuerte)] text-white hover:bg-[var(--estado-advertencia-hover)] active:bg-[var(--estado-advertencia-activo)] border border-transparent",
+    disabled:
+      "bg-[var(--estado-advertencia-disabled)] text-white border border-transparent",
+  },
+  "warning-outline": {
+    enabled:
+      "bg-[var(--superficie-primaria)] text-[var(--estado-advertencia-fuerte)] border-2 border-[var(--estado-advertencia-fuerte)] hover:bg-[var(--superficie-advertencia-sutil)] active:bg-[var(--superficie-sutil)]",
+    disabled:
+      "bg-[var(--superficie-primaria)] text-[var(--estado-advertencia-disabled)] border-2 border-[var(--estado-advertencia-disabled)]",
   },
 };
 
@@ -76,7 +97,7 @@ export function Button({
       className={[
         "inline-flex items-center justify-center gap-2.5 rounded-[8px] px-5 py-2.5 text-[16px] font-medium leading-none transition-all duration-150 select-none ch-shadow-btn",
         isVisuallyDisabled
-          ? `${styles.disabled} ${disabled ? "cursor-disabled-ch" : "cursor-pointer"}`
+          ? `${styles.disabled} ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`
           : `${styles.enabled} cursor-pointer`,
         className,
       ].join(" ")}

@@ -293,7 +293,7 @@ INSERT INTO public.configuracion_general (id, cant_max_accesos, cant_preguntas_p
     ON CONFLICT DO NOTHING;
 
 -- 10) CANDIDATO (24 activos: 19 disponibles + 5 bloqueados; #25 dado de baja lógica)
-INSERT INTO public.candidato (id, apellido, eliminado, email, escolaridad, fecha_nacimiento, genero, nacionalidad, nombre, nro_doc, tipo_doc) VALUES
+INSERT INTO public.candidato (nro, apellido, eliminado, email, escolaridad, fecha_nacimiento, genero, nacionalidad, nombre, nro_doc, tipo_doc) VALUES
     (1, 'Fernández', false, 'mfernandez@mail.com', 'Universitario completo', '1995-04-12', 'Femenino', 'Argentina', 'María', '38123456', 'DNI'),
     (2, 'Rossi', false, 'srossi@mail.com', 'Terciario completo', '1990-09-30', 'Masculino', 'Argentina', 'Sergio', '35987654', 'DNI'),
     (3, 'Martínez', false, 'cmartinez@mail.com', 'Universitario en curso', '1998-01-22', 'Femenino', 'Uruguaya', 'Camila', '40555123', 'DNI'),
@@ -341,7 +341,7 @@ INSERT INTO public.evaluacion (id, fecha_creacion, consultor_id, puesto_id) VALU
 --   #8  ACTIVO creado hace 12 días (al abrirlo cierra en vivo por Sin contestar)
 --   #11 INCOMPLETO ya cerrado por exceso de ingresos (01.5 persistido)
 --   #9, #10, #12..#16 COMPLETO para Orden de Mérito (aptos, no aptos por mínimo, multi-evaluación)
-INSERT INTO public.cuestionario (id, cant_accesos, clave_ingreso, estado, fecha_creacion, fecha_hora_finalizacion, fecha_primer_ingreso, fecha_ultimo_ingreso, puntaje_obtenido, candidato_id, configuracion_id, evaluacion_id) VALUES
+INSERT INTO public.cuestionario (id, cant_accesos, clave_ingreso, estado, fecha_creacion, fecha_hora_finalizacion, fecha_primer_ingreso, fecha_ultimo_ingreso, puntaje_obtenido, candidato_nro, configuracion_id, evaluacion_id) VALUES
     (1, 1, 'AB12CD34', 'COMPLETO', '2026-10-15 09:05:00', '2026-10-16 10:38:02', '2026-10-16 10:15:00', '2026-10-16 10:15:00', 7.00, 1, 1, 1),
     (2, 2, 'EF56GH78', 'INCOMPLETO', '2026-10-15 09:06:00', '2026-10-17 16:00:05', '2026-10-17 15:00:00', '2026-10-17 15:35:00', NULL, 2, 1, 1),
     (3, 0, 'JK90LM12', 'SIN_CONTESTAR', '2026-10-15 09:07:00', '2026-10-22 09:08:00', NULL, NULL, NULL, 3, 1, 1),
@@ -736,7 +736,6 @@ INSERT INTO public.auditoria (id, codigo_entidad_afectada, entidad_afectada, fec
 -- Sincronización de secuencias IDENTITY y SEQUENCE (Hibernate allocationSize = 50)
 -- =====================================================================
 SELECT setval(pg_get_serial_sequence('public.auditoria', 'id'), COALESCE(MAX(id), 1)) FROM public.auditoria;
-SELECT setval(pg_get_serial_sequence('public.candidato', 'id'), COALESCE(MAX(id), 1)) FROM public.candidato;
 SELECT setval(pg_get_serial_sequence('public.competencia', 'id'), COALESCE(MAX(id), 1)) FROM public.competencia;
 SELECT setval(pg_get_serial_sequence('public.configuracion_general', 'id'), COALESCE(MAX(id), 1)) FROM public.configuracion_general;
 SELECT setval(pg_get_serial_sequence('public.consultor', 'id'), COALESCE(MAX(id), 1)) FROM public.consultor;

@@ -135,7 +135,7 @@ export function PantallaSeleccionEvaluacionesOrdenMerito({
               </div>
             </div>
 
-            <div className="divide-y divide-[#9FA3B0]/70">
+            <div className="divide-y divide-[var(--borde-medio)]/70">
               {evaluaciones.map((ev) => {
                 const marcada = seleccionadasIds.includes(ev.codigo);
                 const todosCompletos =
@@ -188,7 +188,7 @@ export function PantallaSeleccionEvaluacionesOrdenMerito({
                             ? "bg-[var(--superficie-exito-sutil)] text-[var(--estado-exito-fuerte)] border-[var(--estado-exito-fuerte)]/35"
                             : ev.cantidadCompletos > 0
                               ? "bg-[var(--superficie-advertencia-sutil)] text-[var(--estado-advertencia-fuerte)] border-[var(--borde-advertencia)]"
-                              : "bg-[#EFEFEF] text-[var(--texto-secundario)] border-[#C9CBD3]",
+                              : "bg-[var(--superficie-sutil)] text-[var(--texto-secundario)] border-[var(--borde-suave)]",
                         ].join(" ")}
                       >
                         {ev.cantidadCompletos} / {ev.cantidadCandidatos}
@@ -213,7 +213,7 @@ export function PantallaSeleccionEvaluacionesOrdenMerito({
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-[#D9D9D9] flex flex-wrap items-center justify-between gap-2 text-[13.5px]">
+        <div className="mt-4 pt-3 border-t border-[var(--borde-suave)] flex flex-wrap items-center justify-between gap-2 text-[13.5px]">
           <span className="text-[var(--texto-secundario)]">
             {todasSeleccionadas
               ? `Todas las evaluaciones seleccionadas (${seleccionadasIds.length} de ${evaluaciones.length}).`

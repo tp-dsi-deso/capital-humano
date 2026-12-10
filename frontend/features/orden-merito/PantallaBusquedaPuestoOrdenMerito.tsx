@@ -13,13 +13,13 @@ import {
   Pagination,
   RefreshButton,
   SearchIcon,
-  SortArrowsIcon,
+  SortHeader,
   TextInput,
   Tooltip,
 } from "@/components/ui";
 import { emitirAlertaSonoraSuave } from "@/lib/soundAlert";
 import { buscarPuestosOrdenMerito } from "@/services/ordenMeritoService";
-import type { SortDirection } from "@/types/evaluacion";
+import type { SortDirection } from "@/types/common";
 import type {
   CriteriosBusquedaPuestoOM,
   FiltroEvaluacionPuesto,
@@ -41,7 +41,7 @@ export interface PantallaBusquedaPuestoOrdenMeritoProps {
   estadosAplicados: FiltroEvaluacionPuesto[];
   onBusquedaCompletada: (
     lista: PuestoOrdenMeritoDTO[],
-    estadosAplicados: FiltroEvaluacionPuesto[]
+    estadosAplicados: FiltroEvaluacionPuesto[],
   ) => void;
   onLimpiarResultados: () => void;
   puestoSeleccionado: PuestoOrdenMeritoDTO | null;
@@ -93,7 +93,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
   const limpiarHabilitado = busquedaEjecutada || tieneAlgunCriterio;
 
   const ejecutarBusqueda = async (
-    criteriosObjetivo: CriteriosBusquedaPuestoOM = criterios
+    criteriosObjetivo: CriteriosBusquedaPuestoOM = criterios,
   ) => {
     setBuscando(true);
     setErrorBusqueda(null);
@@ -111,7 +111,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
       setErrorBusqueda(
         err instanceof Error
           ? err.message
-          : "No se pudo consultar la lista de puestos."
+          : "No se pudo consultar la lista de puestos.",
       );
     } finally {
       setBuscando(false);
@@ -150,7 +150,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
     }
     const soloCon = estadosAplicados.includes("CON_EVALUACIONES");
     return puestos.filter((p) =>
-      soloCon ? p.cantidadEvaluaciones > 0 : p.cantidadEvaluaciones === 0
+      soloCon ? p.cantidadEvaluaciones > 0 : p.cantidadEvaluaciones === 0,
     );
   }, [puestos, estadosAplicados]);
 
@@ -205,29 +205,6 @@ export function PantallaBusquedaPuestoOrdenMerito({
     }
   };
 
-  const renderSortHeader = (label: string, col: PuestoSortCol) => (
-    <button
-      type="button"
-      onClick={() => handleSort(col)}
-      className="inline-flex items-center gap-1.5 font-medium text-[15px] text-[var(--texto-primario)] hover:text-[var(--brand-primario-fuerte)] cursor-pointer select-none whitespace-nowrap"
-    >
-      <span>{label}</span>
-      <SortArrowsIcon
-        size={14}
-        className={
-          sortCol === col
-            ? "text-[var(--brand-primario-fuerte)]"
-            : "text-[var(--texto-primario)]/70"
-        }
-      />
-      {sortCol === col && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {sortDir === "asc" ? "▲" : "▼"}
-        </span>
-      )}
-    </button>
-  );
-
   return (
     <>
       <div className="flex flex-col gap-5">
@@ -235,7 +212,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
         <Card>
           <form onSubmit={handleSubmitBuscar}>
             <div className="flex items-center gap-2.5 mb-4">
-              <SearchIcon size={18} className="text-[#1D1B20]" />
+              <SearchIcon size={18} className="text-[var(--texto-primario)]" />
               <h2 className="titulo-h3 text-[var(--texto-primario)]">
                 Criterios de búsqueda
               </h2>
@@ -296,7 +273,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
                     <FilterChip
                       label="Con evaluaciones"
                       selected={criterios.estadosEvaluacion.includes(
-                        "CON_EVALUACIONES"
+                        "CON_EVALUACIONES",
                       )}
                       onToggle={() => toggleChipEstado("CON_EVALUACIONES")}
                     />
@@ -305,7 +282,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
                     <FilterChip
                       label="Sin evaluaciones"
                       selected={criterios.estadosEvaluacion.includes(
-                        "SIN_EVALUACIONES"
+                        "SIN_EVALUACIONES",
                       )}
                       onToggle={() => toggleChipEstado("SIN_EVALUACIONES")}
                       rightIcon={<LockIcon size={14} />}
@@ -362,14 +339,45 @@ export function PantallaBusquedaPuestoOrdenMerito({
           <div className="overflow-x-auto flex-1 flex flex-col">
             <div className="min-w-[740px] flex-1 flex flex-col">
               <div className="grid grid-cols-[90px_1.5fr_1.3fr_120px_165px_36px] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2.5 px-2">
-                <div>{renderSortHeader("Código", "codigo")}</div>
-                <div>{renderSortHeader("Nombre del puesto", "nombre")}</div>
-                <div>{renderSortHeader("Empresa", "empresa")}</div>
+                <div>
+                  <SortHeader
+                    label="Codigo"
+                    active={sortCol === "codigo"}
+                    direction={sortDir}
+                    onClick={() => handleSort("codigo")}
+                  />
+                </div>
+                <div>
+                  <SortHeader
+                    label="Nombre del puesto"
+                    active={sortCol === "nombre"}
+                    direction={sortDir}
+                    onClick={() => handleSort("nombre")}
+                  />
+                </div>
+                <div>
+                  <SortHeader
+                    label="Empresa"
+                    active={sortCol === "empresa"}
+                    direction={sortDir}
+                    onClick={() => handleSort("empresa")}
+                  />
+                </div>
                 <div className="text-center">
-                  {renderSortHeader("Candidatos", "cantidadCandidatos")}
+                  <SortHeader
+                    label="Candidatos"
+                    active={sortCol === "cantidadCandidatos"}
+                    direction={sortDir}
+                    onClick={() => handleSort("cantidadCandidatos")}
+                  />
                 </div>
                 <div className="text-right pr-2">
-                  {renderSortHeader("Evaluaciones", "cantidadEvaluaciones")}
+                  <SortHeader
+                    label="Evaluaciones"
+                    active={sortCol === "cantidadEvaluaciones"}
+                    direction={sortDir}
+                    onClick={() => handleSort("cantidadEvaluaciones")}
+                  />
                 </div>
                 <span aria-hidden="true" />
               </div>
@@ -384,12 +392,12 @@ export function PantallaBusquedaPuestoOrdenMerito({
               ) : puestosPaginados.length === 0 ? (
                 <div className="flex-1 flex items-center justify-center py-16 px-6 text-center">
                   <p className="cuerpo-pequeno text-[var(--texto-primario)] max-w-[460px]">
-                    No se han encontrado resultados con los criterios de búsqueda
-                    ingresados
+                    No se han encontrado resultados con los criterios de
+                    búsqueda ingresados
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#9FA3B0]/70">
+                <div className="divide-y divide-[var(--borde-medio)]/70">
                   {puestosPaginados.map((puesto) => {
                     const bloqueado = puesto.cantidadEvaluaciones === 0;
                     const seleccionado =
@@ -420,7 +428,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
                         className={[
                           "grid grid-cols-[90px_1.5fr_1.3fr_120px_165px_36px] items-center px-2 py-2.5 text-[14px] transition-colors select-none cursor-pointer",
                           bloqueado
-                            ? "bg-[#E2E2E4] text-[var(--texto-secundario)] hover:bg-[#dadadd]"
+                            ? "bg-[var(--superficie-bloqueada)] text-[var(--texto-secundario)]"
                             : seleccionado
                               ? "bg-white text-[var(--brand-primario-fuerte)] font-bold outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] z-10"
                               : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80",
@@ -486,7 +494,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
             </div>
           </div>
 
-          <div className="mt-auto pt-2 border-t border-[#D9D9D9]">
+          <div className="mt-auto pt-2 border-t border-[var(--borde-suave)]">
             <Pagination
               pageSize={pageSize}
               onPageSizeChange={(size) => {
@@ -535,7 +543,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
 
       <FeedbackModal
         open={modalFeedback.open}
-        variant="error"
+        variant="warning"
         title={modalFeedback.title}
         message={modalFeedback.message}
         onClose={() => setModalFeedback((prev) => ({ ...prev, open: false }))}

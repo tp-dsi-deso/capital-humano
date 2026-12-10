@@ -1,65 +1,146 @@
 @import "tailwindcss";
 
-:root {
-  /* Marca */
-  --brand-primario-fuerte: #252E4E;
-  --brand-primario-hover: #1D243E;
-  --brand-primario-activo: #171D33;
-  --brand-primario-medio: rgba(37, 46, 78, 0.45);
-  /* #252E4E 45% - primario disabled */
+/* =============================================================================
+   Guía de nomenclatura 
+   SUFIJOS:
+   - -fuerte   : Color base en estado normal.
+   - -hover    : Color al pasar el cursor por encima.
+   - -activo   : Color mientras se mantiene presionado el clic o tecla.
+   - -medio    : Tono intermedio (si el tono base es muy fuerte). Función estética. 
+   - -disabled : Estado inhabilitado.
 
-  /* Estados */
-  --estado-error-fuerte: #9F4343;
+   PREFIJOS (roles):
+   - --brand-*       : Identidad visual principal.
+   - --estado-*      : Feedback (error, exito, advertencia).
+   - --superficie-*  : Fondos de páginas, tarjetas, filas y hovers (bg-*).
+   - --texto-*       : Tipografía e íconos (text-*).
+   - --borde-*       : Contornos y divisores, de más suave a más marcado (border-*, divide-*).
+   - --link-*        : Enlaces.
+   - --sombra-*      : Sombra (shadow).
+   ============================================================================= */
+
+:root {
+  /* 1. COLOR DE LA MARCA */
+  --brand-primario-fuerte: #252e4e; /* Para botones primarios, encabezados y detalles */
+  --brand-primario-hover: #1d243e; 
+  --brand-primario-activo: #171d33; 
+  --brand-primario-medio: color-mix(
+    in srgb,
+    var(--brand-primario-fuerte) 45%,
+    var(--superficie-primaria)
+  ); 
+  --brand-primario-disabled: var(--brand-primario-medio);
+
+  /* 2. COLOR ESTADOS (error, éxito y advertencia) */
+  --estado-error-fuerte: #9f4343; /* Acciones destructivas (eliminación), errores y operaciones fallidas */
   --estado-error-hover: #893838;
-  --estado-error-activo: #752E2E;
-  --estado-error-medio: rgba(159, 67, 67, 0.60);
-  /* #9F4343 60% - peligro disabled */
-  --estado-exito-fuerte: #3D6953;
+  --estado-error-activo: #752e2e;
+  --estado-error-medio: color-mix(
+    in srgb,
+    var(--estado-error-fuerte) 60%,
+    var(--superficie-primaria)
+  ); 
+  --estado-error-disabled: var(--estado-error-medio);
+
+  --estado-exito-fuerte: #3d6953; /* Operaciones finalizadas con éxito */
   --estado-exito-hover: #325744;
   --estado-exito-activo: #294838;
-  --estado-exito-medio: rgba(61, 105, 83, 0.65);
-  /* #3D6953 65% - éxito disabled */
-  --estado-advertencia-fuerte: #9A5B13;
-  --superficie-advertencia-sutil: #FDF6EC;
-  --borde-advertencia: #E6C79C;
-  --deshabilitado: rgba(89, 82, 82, 0.10);
-  /* #595252 10% - neutro disabled */
+  --estado-exito-medio: color-mix(
+    in srgb,
+    var(--estado-exito-fuerte) 65%,
+    var(--superficie-primaria)
+  );
+  --estado-exito-disabled: var(--estado-exito-medio);
 
-  /* Superficies y texto */
-  --superficie-primaria: #FFFFFF;
-  --superficie-secundaria: #F5F5F5;
-  --superficie-sutil: #EFEFEF;
-  --superficie-bloqueada: #E2E2E4;
-  --superficie-exito-sutil: #EDF3F0;
-  --superficie-error-sutil: #F9EFEF;
-  --texto-primario: #000000;
-  --texto-secundario: #595259;
+  --estado-advertencia-fuerte: #a85a24; /* Bloqueos preventivos y avisos de posibles consecuencias */
+  --estado-advertencia-hover: #8f4b1d; 
+  --estado-advertencia-activo: #793e17;
+  --estado-advertencia-medio: color-mix(
+    in srgb,
+    var(--estado-advertencia-fuerte) 60%,
+    var(--superficie-primaria)
+  );
+  --estado-advertencia-disabled: var(--estado-advertencia-medio);
 
-  /* Bordes y controles neutros */
-  --borde-neutro: #D9D9D9;
-  --borde-campo: #A6A9B6;
-  --borde-divisor: #9FA3B0;
-  --borde-tarjeta: rgba(37, 46, 78, 0.55);
-  --neutro-boton-fondo: #C4C6CE;
-  --neutro-boton-hover: #B5B8C2;
-  --neutro-boton-activo: #A7ABB7;
-  --neutro-boton-disabled: #D2D3D8;
+  /* 3. COLOR SUPERFICIES Y FONDOS */
+  /* Grises neutros (de más claro a más oscuro) */
+  --superficie-primaria: #ffffff;          /* Fondo base, inputs editables y cuerpo de modales */
+  --superficie-secundaria: #f5f5f5;        /* Contenedores grandes (Card, cajas internas) y hover sobre blanco */
+  --superficie-sutil: #efefef;             /* Elementos neutros apoyados (chips inactivos, badges grises, ítem seleccionado del navbar) */
+  --superficie-bloqueada: #e2e2e4;         /* Todo lo que el usuario no puede elegir/editar (ej. filas bloqueadas) */
 
-  /* Enlaces */
-  --link-fondo-claro: #3E5BC0;
-  --link-fondo-oscuro: #65CCFF;
+  /* Colores suaves (uno por cada color principal). */
+  --superficie-marca-sutil: #eceef4;       /* Azul claro de marca */
+  --superficie-exito-sutil: #edf3f0;       /* Verde claro de éxito */
+  --superficie-error-sutil: #f9efef;       /* Rojo claro de error */
+  --superficie-advertencia-sutil: #fdf6ec; /* Naranja claro de advertencia */
+  --deshabilitado: color-mix(
+    in srgb,
+    var(--texto-secundario) 10%,
+    var(--superficie-primaria)
+  ); /* Fondo de campos de formulario (input, select) deshabilitados */
 
-  /* Espaciado base */
-  --padding-frame: 12px;
+  /* 4. TEXTO */
+  --texto-primario: #000000;    /* Texto principal de títulos, cuerpo e íconos neutros */
+  --texto-secundario: #525666;  /* Texto de soporte, subtítulos, placeholders y metadatos (armonizado al matiz de marca) */
+  --texto-inactivo: #666b7a;    /* Texto de pasos pendientes/inactivos en steppers (cumple contraste WCAG AA) */
+
+  /* 5. BORDES Y DIVISORES (de más suave a más marcado) */
+  --borde-suave: #d2d4dc;                       /* Separadores internos, navbar, dropdowns, chips y badges */
+  --borde-medio: #a6a9b6;                       /* Campos de entrada (inputs/selects/radios) y divisores de filas */
+  --borde-tarjeta: var(--brand-primario-medio);   /* Contorno exterior de tarjetas y paneles principales */
+  --borde-advertencia: #e6c79c;                 /* Contorno suave para avisos y etiquetas de advertencia */
+
+  /* 6. COLORES POR COMPONENTES  */
+  /* Botón variante "neutral" */
+  --neutro-boton-fondo: #c4c6ce;     
+  --neutro-boton-hover: #b5b8c2;      
+  --neutro-boton-activo: #a7abb7;    
+  --neutro-boton-disabled: #d2d3d8;   
+
+  /* Ventanas emergentes / modales (FeedbackModal, ConfirmModal, DetailModal) */
+  --modal-borde-info: var(--brand-primario-medio);
+  --modal-borde-exito: var(--estado-exito-medio);
+  --modal-borde-advertencia: var(--estado-advertencia-medio);
+  --modal-borde-error: var(--estado-error-medio);
+
+  /* Steppers (Stepper y BloquesStepper) */
+  --stepper-inactivo-borde: var(--borde-medio);     /* Contorno del círculo de pasos pendientes */
+  --stepper-inactivo-conector: var(--borde-suave);     /* Línea conectora entre pasos pendientes */
+
+  /* Banners para el cuestionario */
+  --banner-borde-neutro: var(--borde-tarjeta);      /* Contorno de banner de bienvenida y reanudación */
+  --banner-borde-exito: var(--estado-exito-medio);  /* Contorno de banner de cuestionario completado */
+  --banner-borde-error: var(--estado-error-medio);  /* Contorno de banner de cuestionario cerrado por vencimiento/accesos */
+
+  /* 7. Enlaces */
+  --link-fondo-claro: #3e5bc0; 
+  --link-fondo-oscuro: #65ccff;
+
+  /* 8. Sombras */
+  --sombra-navbar: 0 1px 4px rgba(37, 46, 78, 0.06);              /* Elevación sutil de barras superiores (Navbar y NavbarCandidato) */
+  --sombra-campo: 0 1px 2px rgba(37, 46, 78, 0.06);               /* Relieve leve para campos de entrada */
+  --sombra-boton: 0 3px 6px rgba(37, 46, 78, 0.18);               /* Sombra estándar de botones (.ch-shadow-btn) */
+  --sombra-tarjeta: 0 4px 10px rgba(37, 46, 78, 0.12);            /* Sombra de tarjetas y paneles principales (.ch-card y cuestionario) */
+  --sombra-barra-inferior: 0 -2px 10px rgba(37, 46, 78, 0.08);    /* Sombra superior de footers y barras fijas inferiores */
+  --sombra-panel-emergente: 0 -10px 28px rgba(37, 46, 78, 0.24);  /* Sombra de paneles/drawers desplegables desde abajo */
+  --sombra-exito-sutil: 0 1px 4px rgba(61, 105, 83, 0.12);        /* Sombra sutil de opción seleccionada en cuestionario */
+  --sombra-modal: 0 20px 35px rgba(37, 46, 78, 0.22);             /* Elevación alta para modales y diálogos */
+
+  /* 9. Espaciado base */
+  --padding-frame: 12px; /* Margen base */
 }
 
+/* Fuente principal y los colores base (para Tailwind) */
 @theme inline {
   --color-brand-primary: var(--brand-primario-fuerte);
-  --color-brand-primary-disabled: var(--brand-primario-medio);
+  --color-brand-primary-disabled: var(--brand-primario-disabled);
   --color-state-error: var(--estado-error-fuerte);
-  --color-state-error-disabled: var(--estado-error-medio);
+  --color-state-error-disabled: var(--estado-error-disabled);
   --color-state-success: var(--estado-exito-fuerte);
-  --color-state-success-disabled: var(--estado-exito-medio);
+  --color-state-success-disabled: var(--estado-exito-disabled);
+  --color-state-warning: var(--estado-advertencia-fuerte);
+  --color-state-warning-disabled: var(--estado-advertencia-disabled);
   --color-surface-primary: var(--superficie-primaria);
   --color-surface-secondary: var(--superficie-secundaria);
   --color-text-primary: var(--texto-primario);
@@ -69,77 +150,36 @@
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
 }
 
-* {
-  box-sizing: border-box;
+/* REGLAS GLOBALES */
+@layer base {
+  html,
+  body {
+    background-color: var(--superficie-primaria);
+    color: var(--texto-primario);
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Anillo de foco visible solo al navegar con teclado (Tab / Shift+Tab).
+     No aparece al hacer clic con mouse ni duplica el focus:ring de Input.tsx. */
+  :is(
+    button, 
+    a, 
+    input[type="checkbox"],
+    input[type="radio"],
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+    outline: 2px solid var(--brand-primario-fuerte);
+    outline-offset: 2px;
+  }
 }
 
-html,
-body {
-  background-color: var(--superficie-primaria);
-  color: var(--texto-primario);
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-  margin: 0;
-  padding: 0;
-}
+/* KEYFRAMES DE ANIMACIONES */
 
-/* Fondo geométrico — Evaluar candidatos (CU 025): grilla ortogonal minimalista */
-.bg-capital-grid {
-  background-color: var(--superficie-primaria);
-  background-image:
-    linear-gradient(to right, rgba(37, 46, 78, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 46, 78, 0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-/* Fondo — Gestor de preguntas: signos de interrogación vectoriales sutiles sobre blanco */
-.bg-preguntas-surface {
-  background-color: var(--superficie-primaria);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='124' viewBox='0 0 124 124'%3E%3Cg transform='translate(14 14) scale(1.38) rotate(-14 12 12)'%3E%3Cpath d='M8.5 8.6 C8.5 6.3 10.1 4.8 12.3 4.8 C14.6 4.8 16.2 6.3 16.2 8.4 C16.2 10.3 14.8 11.3 13.5 12.1 C12.5 12.7 12.1 13.4 12.1 14.8' fill='none' stroke='%23252E4E' stroke-opacity='0.09' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12.1' cy='18.3' r='1.08' fill='%23252E4E' fill-opacity='0.09'/%3E%3C/g%3E%3Cg transform='translate(78 78) scale(1.20) rotate(12 12 12)'%3E%3Cpath d='M8.5 8.6 C8.5 6.3 10.1 4.8 12.3 4.8 C14.6 4.8 16.2 6.3 16.2 8.4 C16.2 10.3 14.8 11.3 13.5 12.1 C12.5 12.7 12.1 13.4 12.1 14.8' fill='none' stroke='%23252E4E' stroke-opacity='0.085' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12.1' cy='18.3' r='1.08' fill='%23252E4E' fill-opacity='0.085'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 124px 124px;
-}
-
-/* Fondos geométricos — Portal del Candidato (CU 026): micro-grilla arquitectónica por estado */
-.bg-cuestionario-neutral {
-  background-color: #FAFAFC;
-  background-image:
-    linear-gradient(to right, rgba(37, 46, 78, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 46, 78, 0.055) 1px, transparent 1px),
-    radial-gradient(circle at 12% 18%, rgba(37, 46, 78, 0.055) 0, transparent 42%),
-    radial-gradient(circle at 88% 72%, rgba(37, 46, 78, 0.045) 0, transparent 38%);
-  background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%;
-}
-
-.bg-cuestionario-success {
-  background-color: #FAFDFB;
-  background-image:
-    linear-gradient(to right, rgba(61, 105, 83, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(61, 105, 83, 0.065) 1px, transparent 1px),
-    radial-gradient(circle at 12% 20%, rgba(61, 105, 83, 0.07) 0, transparent 44%),
-    radial-gradient(circle at 88% 76%, rgba(61, 105, 83, 0.06) 0, transparent 40%);
-  background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%;
-}
-
-.bg-cuestionario-error {
-  background-color: #FDFBFB;
-  background-image:
-    linear-gradient(to right, rgba(159, 67, 67, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(159, 67, 67, 0.07) 1px, transparent 1px),
-    radial-gradient(circle at 12% 20%, rgba(159, 67, 67, 0.075) 0, transparent 44%),
-    radial-gradient(circle at 88% 76%, rgba(159, 67, 67, 0.065) 0, transparent 40%);
-  background-size: 16px 16px, 16px 16px, 100% 100%, 100% 100%;
-}
-
-/* Fondo sutil — Orden de mérito (CU 028): trama de puntos ordenados sobre blanco */
-.bg-orden-merito-surface {
-  background-color: var(--superficie-primaria);
-  background-image: radial-gradient(rgba(37, 46, 78, 0.095) 1.15px, transparent 1.15px);
-  background-size: 22px 22px;
-}
-
-/* Micro-animaciones sobrias para confirmación de finalización */
+/* Micro-animaciones al finalizar un cuestionario */
 @keyframes ch-check-draw {
   from {
-    stroke-dashoffset: 36;
+    stroke-dashoffset: 36; /* Trazo oculto inicialmente para dibujarlo */
   }
   to {
     stroke-dashoffset: 0;
@@ -168,32 +208,7 @@ body {
   }
 }
 
-.animate-check-draw {
-  stroke-dasharray: 36;
-  stroke-dashoffset: 0;
-  animation: ch-check-draw 520ms cubic-bezier(0.22, 1, 0.36, 1) 140ms backwards;
-}
-
-.animate-badge-pop {
-  animation: ch-badge-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.animate-stagger-in {
-  animation: ch-stagger-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-check-draw,
-  .animate-badge-pop,
-  .animate-stagger-in,
-  .animate-view-enter,
-  .animate-step-forward,
-  .animate-step-backward {
-    animation: none !important;
-  }
-}
-
-/* Transiciones sutiles entre pasos (CU 025) */
+/* Transiciones entre pasos de wizards */
 @keyframes ch-step-forward {
   from {
     opacity: 0;
@@ -216,6 +231,7 @@ body {
   }
 }
 
+/* Entrada suave de pantallas, modales y tooltips */
 @keyframes ch-view-enter {
   from {
     opacity: 0;
@@ -225,18 +241,6 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.animate-step-forward {
-  animation: ch-step-forward 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.animate-step-backward {
-  animation: ch-step-backward 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.animate-view-enter {
-  animation: ch-view-enter 190ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes ch-fade-in {
@@ -259,113 +263,194 @@ body {
   }
 }
 
-.animate-modal-backdrop {
-  animation: ch-fade-in 130ms ease-out backwards;
+/* COMPONENTES Y UTILIDADES */
+@layer components {
+  /* FONDOS POR MÓDULO */
+
+  /* Evaluar candidatos y fondo general del consultor: grilla ortogonal minimalista */
+  .bg-capital-grid {
+    background-color: var(--superficie-primaria);
+    background-image:
+      linear-gradient(to right, rgba(37, 46, 78, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(37, 46, 78, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Gestor de preguntas: signos de interrogación vectoriales sutiles sobre blanco. */
+  .bg-preguntas-surface {
+    background-color: var(--superficie-primaria);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='124' viewBox='0 0 124 124'%3E%3Cg transform='translate(14 14) scale(1.38) rotate(-14 12 12)'%3E%3Cpath d='M8.5 8.6 C8.5 6.3 10.1 4.8 12.3 4.8 C14.6 4.8 16.2 6.3 16.2 8.4 C16.2 10.3 14.8 11.3 13.5 12.1 C12.5 12.7 12.1 13.4 12.1 14.8' fill='none' stroke='%23252E4E' stroke-opacity='0.09' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12.1' cy='18.3' r='1.08' fill='%23252E4E' fill-opacity='0.09'/%3E%3C/g%3E%3Cg transform='translate(78 78) scale(1.20) rotate(12 12 12)'%3E%3Cpath d='M8.5 8.6 C8.5 6.3 10.1 4.8 12.3 4.8 C14.6 4.8 16.2 6.3 16.2 8.4 C16.2 10.3 14.8 11.3 13.5 12.1 C12.5 12.7 12.1 13.4 12.1 14.8' fill='none' stroke='%23252E4E' stroke-opacity='0.085' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12.1' cy='18.3' r='1.08' fill='%23252E4E' fill-opacity='0.085'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 124px 124px;
+  }
+
+  /* Portal del candidato y resolución de cuestionario: ondas fijas en color de marca */
+  .bg-cuestionario-neutral {
+    background-color: var(--superficie-primaria);
+    background-image: url("/bg-cuestionario.svg");
+    background-repeat: no-repeat;
+    background-position: center bottom -450px;
+    background-size: cover;
+    background-attachment: fixed;
+  }
+
+  /* Orden de mérito: trama de puntos ordenados sobre blanco */
+  .bg-orden-merito-surface {
+    background-color: var(--superficie-primaria);
+    background-image: radial-gradient(
+      rgba(37, 46, 78, 0.095) 1.15px,
+      transparent 1.15px
+    );
+    background-size: 22px 22px;
+  }
+
+  /* CLASES DE ANIMACIÓN */
+
+  .animate-check-draw {
+    stroke-dasharray: 36;
+    stroke-dashoffset: 0;
+    animation: ch-check-draw 520ms cubic-bezier(0.22, 1, 0.36, 1) 140ms backwards; /* Dibuja el tilde en BannerTopografico */
+  }
+
+  .animate-badge-pop {
+    animation: ch-badge-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards; /* Aparición con rebote sutil del badge de éxito */
+  }
+
+  .animate-stagger-in {
+    animation: ch-stagger-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; /* Entrada escalonada de bloques en BloquesStepper */
+  }
+
+  .animate-step-forward {
+    animation: ch-step-forward 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards; /* Avance de paso en wizards */
+  }
+
+  .animate-step-backward {
+    animation: ch-step-backward 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards; /* Retroceso de paso en wizards */
+  }
+
+  .animate-view-enter {
+    animation: ch-view-enter 190ms cubic-bezier(0.22, 1, 0.36, 1) backwards; /* Entrada inicial de vistas/pantallas */
+  }
+
+  .animate-modal-backdrop {
+    animation: ch-fade-in 130ms ease-out backwards; /* Oscurecimiento del fondo detrás de modales */
+  }
+
+  .animate-modal-panel {
+    animation: ch-modal-panel 150ms cubic-bezier(0.22, 1, 0.36, 1) backwards; /* Aparición del recuadro del modal */
+  }
+
+  .animate-tooltip-in {
+    animation: ch-fade-in 110ms ease-out backwards; /* Aparición rápida de tooltips */
+  }
+
+  /* TIPOGRAFÍA */
+
+  .titulo-h1 {
+    font-size: 36px;
+    line-height: 44px;
+    font-weight: 700; /* Títulos principales de página */
+  }
+
+  .titulo-h2 {
+    font-size: 24px;
+    line-height: 28px;
+    font-weight: 700; /* Títulos de modales, tarjetas destacadas y subtítulos de sección */
+  }
+
+  .titulo-h3 {
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 600; /* Encabezados de tarjetas */
+  }
+
+  .cuerpo-grande {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 400; /* Texto destacado de lectura principal */
+  }
+
+  .cuerpo-regular {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 400; /* Párrafos estándar */
+  }
+
+  .cuerpo-pequeno {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400; /* Subtítulos de cabecera, descripciones de tarjetas y estados vacíos */
+  }
+
+  .ui-navbar-link {
+    font-size: 16px;
+    line-height: normal;
+    font-weight: 500; /* Ítems de navegación principal en Navbar */
+  }
+
+  .ui-boton {
+    font-size: 18px;
+    line-height: 18px;
+    font-weight: 500; /* Tipografía de referencia para botones */
+  }
+
+  .ui-etiqueta {
+    font-size: 18px;
+    line-height: normal;
+    font-weight: 600; /* Etiquetas destacadas de formulario */
+  }
+
+  .ui-campo-entrada {
+    font-size: 16px;
+    line-height: normal;
+    font-weight: 400; /* Texto dentro de controles de entrada */
+  }
+
+  .ui-texto-ejemplo {
+    font-size: 16px;
+    line-height: normal;
+    font-weight: 400;
+    color: var(--texto-secundario); /* Placeholders o textos de ejemplo */
+  }
+
+  .texto-secundario {
+    font-size: 16px;
+    line-height: normal;
+    font-weight: 400;
+    color: var(--texto-secundario); /* Texto auxiliar en cuerpo regular */
+  }
+
+  .leyenda {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    color: var(--texto-secundario); /* Textos de ayuda, mensajes de error bajo campos y paginación */
+  }
+
+  /* TARJETAS Y SOMBRAS */
+
+  /* Tarjeta estándar (components/ui/Card.tsx) */
+  .ch-card {
+    background-color: var(--superficie-secundaria);
+    border: 1px solid var(--borde-tarjeta);
+    border-radius: 8px;
+    box-shadow: var(--sombra-tarjeta);
+  }
+
+  /* Sombra estándar de botones interactivos (Button, Pagination, HoldConfirmButton) */
+  .ch-shadow-btn {
+    box-shadow: var(--sombra-boton);
+  }
+
 }
 
-.animate-modal-panel {
-  animation: ch-modal-panel 150ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.animate-tooltip-in {
-  animation: ch-fade-in 110ms ease-out backwards;
-}
-
-/* Escala Tipográfica - Capital Humano */
-.titulo-h1 {
-  font-size: 36px;
-  line-height: 44px;
-  font-weight: 700;
-}
-
-.titulo-h2 {
-  font-size: 24px;
-  line-height: 28px;
-  font-weight: 700;
-}
-
-.titulo-h3 {
-  font-size: 20px;
-  line-height: 24px;
-  font-weight: 600;
-}
-
-.cuerpo-grande {
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 400;
-}
-
-.cuerpo-regular {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
-}
-
-.cuerpo-pequeno {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 400;
-}
-
-.ui-navbar-link {
-  font-size: 16px;
-  line-height: normal;
-  font-weight: 500;
-}
-
-.ui-boton {
-  font-size: 18px;
-  line-height: 18px;
-  font-weight: 500;
-}
-
-.ui-etiqueta {
-  font-size: 18px;
-  line-height: normal;
-  font-weight: 600;
-}
-
-.ui-campo-entrada {
-  font-size: 16px;
-  line-height: normal;
-  font-weight: 400;
-}
-
-.ui-texto-ejemplo {
-  font-size: 16px;
-  line-height: normal;
-  font-weight: 400;
-  color: var(--texto-secundario);
-}
-
-.texto-secundario {
-  font-size: 16px;
-  line-height: normal;
-  font-weight: 400;
-  color: var(--texto-secundario);
-}
-
-.leyenda {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-  color: var(--texto-secundario);
-}
-
-/* Elevaciones del UI Kit */
-.ch-card {
-  background-color: var(--superficie-secundaria);
-  border: 1px solid var(--borde-tarjeta);
-  border-radius: 8px;
-  box-shadow: 0 4px 10px rgba(37, 46, 78, 0.12);
-}
-
-.ch-shadow-btn {
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.18);
-}
-
-/* Cursor personalizado para controles deshabilitados usando --estado-error-fuerte (#9F4343) */
-.cursor-disabled-ch {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7.8' fill='%23FFFFFF' fill-opacity='0.92' stroke='%239F4343' stroke-width='1.8'/%3E%3Cline x1='5.6' y1='14.4' x2='14.4' y2='5.6' stroke='%239F4343' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") 10 10, default;
+/* Accesibilidad: desactiva animaciones si el usuario configuró movimiento reducido en su SO */
+@media (prefers-reduced-motion: reduce) {
+  .animate-check-draw,
+  .animate-badge-pop,
+  .animate-stagger-in,
+  .animate-view-enter,
+  .animate-step-forward,
+  .animate-step-backward {
+    animation: none !important;
+  }
 }

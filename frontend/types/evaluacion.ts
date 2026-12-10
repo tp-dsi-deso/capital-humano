@@ -66,7 +66,7 @@ export interface PuestoDetalleDTO {
 
 export interface EvaluacionAltaDTO {
   puestoId: number;
-  candidatosIds: number[];
+  candidatosNros: number[];
 }
 
 export interface CuestionarioGeneradoDTO {
@@ -89,8 +89,6 @@ export interface CriteriosBusquedaCandidato {
   nroCandidato: string;
   estados: EstadoDisponibilidadCandidato[];
 }
-
-export type SortDirection = "asc" | "desc";
 
 export interface ConsultorActivo {
   idLdap: string;
