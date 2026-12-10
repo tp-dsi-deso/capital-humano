@@ -19,7 +19,7 @@ import {
 } from "@/components/ui";
 import { emitirAlertaSonoraSuave } from "@/lib/soundAlert";
 import { buscarPuestosOrdenMerito } from "@/services/ordenMeritoService";
-import type { SortDirection } from "@/types/evaluacion";
+import type { SortDirection } from "@/types/common";
 import type {
   CriteriosBusquedaPuestoOM,
   FiltroEvaluacionPuesto,

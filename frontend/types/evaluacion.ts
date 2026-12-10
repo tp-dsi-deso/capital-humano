@@ -90,8 +90,6 @@ export interface CriteriosBusquedaCandidato {
   estados: EstadoDisponibilidadCandidato[];
 }
 
-export type SortDirection = "asc" | "desc";
-
 export interface ConsultorActivo {
   idLdap: string;
   nombreCompleto: string;

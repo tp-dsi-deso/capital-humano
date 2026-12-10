@@ -31,7 +31,7 @@ import {
   eliminarPregunta,
   obtenerDetallePregunta,
 } from "@/services/preguntaService";
-import type { SortDirection } from "@/types/evaluacion";
+import type { SortDirection } from "@/types/common";
 import type {
   CriteriosBusquedaPregunta,
   EstadoUsoPregunta,

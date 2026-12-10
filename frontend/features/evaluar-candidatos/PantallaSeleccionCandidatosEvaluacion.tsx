@@ -21,11 +21,11 @@ import {
   type FeedbackModalVariant,
 } from "@/components/ui";
 import { buscarCandidatos } from "@/services/evaluacionService";
+import type { SortDirection } from "@/types/common";
 import type {
   CandidatoBusquedaDTO,
   CriteriosBusquedaCandidato,
   EstadoDisponibilidadCandidato,
-  SortDirection,
 } from "@/types/evaluacion";
 
 type SortColumn = "id" | "nombre" | "apellido";

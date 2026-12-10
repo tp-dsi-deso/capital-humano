@@ -21,13 +21,13 @@ import {
   buscarPuestos,
   obtenerDetallePuesto,
 } from "@/services/evaluacionService";
+import type { SortDirection } from "@/types/common";
 import type {
   CandidatoBusquedaDTO,
   CompetenciaEvaluacionDTO,
   EstadoCompetenciaEvaluacion,
   PuestoBusquedaDTO,
   PuestoDetalleDTO,
-  SortDirection,
 } from "@/types/evaluacion";
 
 type CompSortColumn = "competencia" | "ponderacion" | "factores" | "estado";

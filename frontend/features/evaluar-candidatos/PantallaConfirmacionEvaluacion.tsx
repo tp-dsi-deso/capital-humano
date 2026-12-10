@@ -18,11 +18,11 @@ import {
   generarEvaluacion,
 } from "@/services/evaluacionService";
 import { descargarBlobEnNavegador } from "@/services/ordenMeritoService";
+import type { SortDirection } from "@/types/common";
 import type {
   CandidatoBusquedaDTO,
   EvaluacionGeneradaDTO,
   PuestoDetalleDTO,
-  SortDirection,
 } from "@/types/evaluacion";
 import type { FormatoExportacion } from "@/types/ordenMerito";
 
