@@ -126,7 +126,7 @@ export function PantallaConfirmacionEvaluacion({
     try {
       const resumen = await generarEvaluacion({
         puestoId: detallePuesto.id,
-        candidatosIds: candidatosAEvaluar.map((c) => c.id),
+        candidatosNros: candidatosAEvaluar.map((c) => c.id),
       });
       setEstadoExportacion(null);
       setResumenGenerado(resumen);

@@ -66,7 +66,7 @@ export interface PuestoDetalleDTO {
 
 export interface EvaluacionAltaDTO {
   puestoId: number;
-  candidatosIds: number[];
+  candidatosNros: number[];
 }
 
 export interface CuestionarioGeneradoDTO {
