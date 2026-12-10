@@ -6,6 +6,7 @@ import com.sorbeterebanado.capital_humano.dto.EvaluacionAltaDTO;
 import com.sorbeterebanado.capital_humano.dto.EvaluacionGeneradaDTO;
 import com.sorbeterebanado.capital_humano.dto.PuestoBusquedaDTO;
 import com.sorbeterebanado.capital_humano.dto.PuestoDetalleDTO;
+import com.sorbeterebanado.capital_humano.dto.UltimaEvaluacionConsultorResponseDTO;
 import com.sorbeterebanado.capital_humano.service.GestorEvaluacionCandidato;
 import com.sorbeterebanado.capital_humano.exportacion.DocumentoExportado;
 import com.sorbeterebanado.capital_humano.exportacion.FormatoExportacion;
@@ -85,5 +86,19 @@ public class EvaluacionController {
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.attachment().filename(documento.nombreArchivo()).build().toString())
                 .body(documento.contenido());
+    }
+
+    /**
+     * Obtiene el resumen de la última evaluación creada por el consultor activo.
+     *
+     * @param usuarioIdLdap identificador LDAP enviado en el header {@code X-Usuario-Ldap}.
+     * @return {@code 200 OK} con el resumen, o {@code 204 No Content} si el consultor aún no creó evaluaciones.
+     */
+    @GetMapping("/ultima")
+    public ResponseEntity<UltimaEvaluacionConsultorResponseDTO> obtenerUltimaEvaluacion(
+            @RequestHeader(value = "X-Usuario-Ldap", required = false) String usuarioIdLdap) {
+        return gestor.obtenerUltimaEvaluacionConsultor(usuarioIdLdap)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 }
