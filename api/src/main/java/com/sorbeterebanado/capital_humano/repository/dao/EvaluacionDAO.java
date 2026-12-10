@@ -108,8 +108,8 @@ public class EvaluacionDAO {
         if (Texto.esVacio(usuarioIdLdap)) {
             return null;
         }
-        String ldapNormalizado = usuarioIdLdap.strip().toUpperCase(Locale.ROOT);
-        List<Long> ids = repository.buscarUltimoIdPorConsultor(ldapNormalizado, Limit.of(1));
+
+        List<Long> ids = repository.buscarUltimoIdPorConsultor(usuarioIdLdap, Limit.of(1));
         if (ids.isEmpty()) {
             return null;
         }
