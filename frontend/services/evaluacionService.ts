@@ -4,7 +4,10 @@ import {
   getConsultorHeaders,
   parseApiError,
 } from "@/lib/apiClient";
-import type { ArchivoExportado } from "@/services/ordenMeritoService";
+import {
+  extraerNombreArchivo,
+  type ArchivoExportado,
+} from "@/lib/fileDownload";
 import type {
   CandidatoBusquedaDTO,
   CriteriosBusquedaCandidato,
@@ -19,7 +22,7 @@ import type { FormatoExportacion } from "@/types/ordenMerito";
  * HTTP GET /evaluaciones/candidatos?apellido=...&nombre=...&nroCandidato=...&estados=...
  */
 export async function buscarCandidatos(
-  criterios: CriteriosBusquedaCandidato
+  criterios: CriteriosBusquedaCandidato,
 ): Promise<CandidatoBusquedaDTO[]> {
   const params = new URLSearchParams();
   if (criterios.apellido.trim()) {
@@ -44,7 +47,7 @@ export async function buscarCandidatos(
   if (!res.ok) {
     throw await parseApiError(
       res,
-      "No fue posible obtener los candidatos. Intente nuevamente."
+      "No fue posible obtener los candidatos. Intente nuevamente.",
     );
   }
   return (await res.json()) as CandidatoBusquedaDTO[];
@@ -67,16 +70,16 @@ export async function buscarPuestos(): Promise<PuestoBusquedaDTO[]> {
  * HTTP GET /evaluaciones/puestos/{puestoId}
  */
 export async function obtenerDetallePuesto(
-  puestoId: number
+  puestoId: number,
 ): Promise<PuestoDetalleDTO> {
   const res = await ejecutarFetch(
     `${API_BASE_URL}/evaluaciones/puestos/${puestoId}`,
-    { cache: "no-store" }
+    { cache: "no-store" },
   );
   if (!res.ok) {
     throw await parseApiError(
       res,
-      "No fue posible obtener las características del puesto."
+      "No fue posible obtener las características del puesto.",
     );
   }
   return (await res.json()) as PuestoDetalleDTO;
@@ -86,7 +89,7 @@ export async function obtenerDetallePuesto(
  * HTTP POST /evaluaciones
  */
 export async function generarEvaluacion(
-  payload: EvaluacionAltaDTO
+  payload: EvaluacionAltaDTO,
 ): Promise<EvaluacionGeneradaDTO> {
   const res = await ejecutarFetch(`${API_BASE_URL}/evaluaciones`, {
     method: "POST",
@@ -96,36 +99,10 @@ export async function generarEvaluacion(
   if (!res.ok) {
     throw await parseApiError(
       res,
-      "Ocurrió un error al generar la evaluación. Por favor, intente nuevamente."
+      "Ocurrió un error al generar la evaluación. Por favor, intente nuevamente.",
     );
   }
   return (await res.json()) as EvaluacionGeneradaDTO;
-}
-
-function extraerNombreArchivoClaves(
-  contentDisposition: string | null,
-  evaluacionId: number,
-  formato: FormatoExportacion
-): string {
-  const ext = formato === "EXCEL" ? "xlsx" : "pdf";
-  const fallback = `claves-evaluacion-${evaluacionId}.${ext}`;
-  if (!contentDisposition) return fallback;
-
-  const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;\n]+)/i);
-  if (utf8Match?.[1]) {
-    try {
-      return decodeURIComponent(utf8Match[1].trim().replace(/^"|"$/g, ""));
-    } catch {
-      return utf8Match[1].trim().replace(/^"|"$/g, "");
-    }
-  }
-
-  const asciiMatch = contentDisposition.match(/filename="?([^";\n]+)"?/i);
-  if (asciiMatch?.[1]) {
-    return asciiMatch[1].trim();
-  }
-
-  return fallback;
 }
 
 /**
@@ -135,7 +112,7 @@ function extraerNombreArchivoClaves(
  */
 export async function exportarClavesEvaluacionArchivo(
   evaluacionId: number,
-  formato: FormatoExportacion
+  formato: FormatoExportacion,
 ): Promise<ArchivoExportado> {
   const query = new URLSearchParams({ formato });
   const res = await ejecutarFetch(
@@ -144,20 +121,20 @@ export async function exportarClavesEvaluacionArchivo(
       method: "GET",
       headers: getConsultorHeaders(),
       cache: "no-store",
-    }
+    },
   );
   if (!res.ok) {
     throw await parseApiError(
       res,
-      `No se pudo exportar el listado de claves en formato ${formato}.`
+      `No se pudo exportar el listado de claves en formato ${formato}.`,
     );
   }
 
   const blob = await res.blob();
-  const nombreArchivo = extraerNombreArchivoClaves(
+  const ext = formato === "EXCEL" ? "xlsx" : "pdf";
+  const nombreArchivo = extraerNombreArchivo(
     res.headers.get("Content-Disposition"),
-    evaluacionId,
-    formato
+    `claves-evaluacion-${evaluacionId}.${ext}`,
   );
   return { blob, nombreArchivo };
 }

@@ -17,7 +17,7 @@ import {
   exportarClavesEvaluacionArchivo,
   generarEvaluacion,
 } from "@/services/evaluacionService";
-import { descargarBlobEnNavegador } from "@/services/ordenMeritoService";
+import { descargarBlobEnNavegador } from "@/lib/fileDownload";
 import type { SortDirection } from "@/types/common";
 import type {
   CandidatoBusquedaDTO,

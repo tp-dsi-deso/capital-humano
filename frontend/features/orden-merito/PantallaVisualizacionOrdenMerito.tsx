@@ -15,8 +15,8 @@ import {
   Tooltip,
   type FeedbackModalVariant,
 } from "@/components/ui";
+import { descargarBlobEnNavegador } from "@/lib/fileDownload";
 import {
-  descargarBlobEnNavegador,
   exportarOrdenMeritoArchivo,
   obtenerDetalleCandidatoOrdenMerito,
 } from "@/services/ordenMeritoService";
