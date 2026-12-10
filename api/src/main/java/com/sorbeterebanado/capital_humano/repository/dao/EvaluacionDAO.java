@@ -11,6 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -94,6 +95,25 @@ public class EvaluacionDAO {
      */
     public Evaluacion buscarPorId(long id) {
         return repository.buscarConCuestionarios(id).orElse(null);
+    }
+
+    /**
+     * Busca la evaluación más reciente creada por un consultor con su puesto,
+     * empresa, cuestionarios, candidatos y configuración asociada.
+     *
+     * @param usuarioIdLdap usuario LDAP del consultor.
+     * @return la última evaluación del consultor, o {@code null} si no posee ninguna.
+     */
+    public Evaluacion buscarUltimaPorConsultor(String usuarioIdLdap) {
+        if (Texto.esVacio(usuarioIdLdap)) {
+            return null;
+        }
+
+        List<Long> ids = repository.buscarUltimoIdPorConsultor(usuarioIdLdap, Limit.of(1));
+        if (ids.isEmpty()) {
+            return null;
+        }
+        return repository.buscarConCuestionariosYConfiguracion(ids.get(0)).orElse(null);
     }
 
     /**

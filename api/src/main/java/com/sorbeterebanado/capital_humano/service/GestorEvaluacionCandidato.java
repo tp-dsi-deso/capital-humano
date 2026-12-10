@@ -36,6 +36,12 @@ import com.sorbeterebanado.capital_humano.exportacion.FactoriaExportador;
 import com.sorbeterebanado.capital_humano.exportacion.FormatoExportacion;
 import com.sorbeterebanado.capital_humano.exportacion.IExportadorFormato;
 import com.sorbeterebanado.capital_humano.exportacion.ReporteClavesEvaluacion;
+import com.sorbeterebanado.capital_humano.domain.EstadoCuestionario;
+import com.sorbeterebanado.capital_humano.dto.CandidatoEstadoEvaluacionResponseDTO;
+import com.sorbeterebanado.capital_humano.dto.UltimaEvaluacionConsultorResponseDTO;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.Optional;
 import java.util.Comparator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,6 +81,7 @@ public class GestorEvaluacionCandidato {
     private final PreguntaDAO preguntaDAO;
     private final ConfiguracionDAO configuracionDAO;
     private final FactoriaExportador factoriaExportador;
+    private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     /**
@@ -90,6 +97,7 @@ public class GestorEvaluacionCandidato {
      *                           sorteo.
      * @param configuracionDAO   consulta de la configuración general vigente.
      * @param factoriaExportador fábrica de exportadores de reportes por formato.
+     * @param clock              reloj del sistema usado para verificar vencimientos de cuestionarios.
      */
     public GestorEvaluacionCandidato(
             CandidatoDAO candidatoDAO,
@@ -99,7 +107,8 @@ public class GestorEvaluacionCandidato {
             CuestionarioDAO cuestionarioDAO,
             PreguntaDAO preguntaDAO,
             ConfiguracionDAO configuracionDAO,
-            FactoriaExportador factoriaExportador) {
+            FactoriaExportador factoriaExportador,
+            Clock clock     ) {
         this.candidatoDAO = candidatoDAO;
         this.puestoDAO = puestoDAO;
         this.consultorDAO = consultorDAO;
@@ -108,6 +117,7 @@ public class GestorEvaluacionCandidato {
         this.preguntaDAO = preguntaDAO;
         this.configuracionDAO = configuracionDAO;
         this.factoriaExportador = factoriaExportador;
+        this.clock = clock;
     }
 
     /**
@@ -364,6 +374,56 @@ public class GestorEvaluacionCandidato {
         return reporte.exportar();
     }
 
+    /**
+     * Obtiene el resumen de la última evaluación creada por el consultor activo
+     * junto con el estado efectivo de cada cuestionario en tiempo real.
+     *
+     * @param usuarioIdLdap usuario LDAP del consultor autenticado.
+     * @return resumen de la última evaluación, o vacío si el consultor aún no creó ninguna.
+     * @throws ValidacionNegocioException si falta identificar al consultor.
+     */
+    @Transactional(readOnly = true)
+    public Optional<UltimaEvaluacionConsultorResponseDTO> obtenerUltimaEvaluacionConsultor(String usuarioIdLdap) {
+        if (usuarioIdLdap == null || usuarioIdLdap.isBlank()) {
+            throw new ValidacionNegocioException("No se pudo identificar al consultor autenticado.");
+        }
+
+        String ldapNormalizado = usuarioIdLdap.trim().toUpperCase(Locale.ROOT);
+        Evaluacion evaluacion = evaluacionDAO.buscarUltimaPorConsultor(ldapNormalizado);
+        if (evaluacion == null) {
+            return Optional.empty();
+        }
+
+        // Ordena candidatos alfabéticamente y arma cada DTO con su estado actual.
+        LocalDateTime ahora = LocalDateTime.now(clock);
+        List<CandidatoEstadoEvaluacionResponseDTO> candidatos = evaluacion.getCuestionarios().stream()
+                .sorted(Comparator
+                        .comparing((Cuestionario c) -> c.getCandidato().getApellido(), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(c -> c.getCandidato().getNombre(), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(c -> c.getCandidato().getNro()))
+                .map(c -> new CandidatoEstadoEvaluacionResponseDTO(
+                        c.getCandidato().getNro(),
+                        c.getCandidato().getNombre(),
+                        c.getCandidato().getApellido(),
+                        calcularEstadoEfectivo(c, ahora)))
+                .toList();
+        
+        // Cuenta cantidad de candidatos con el cuestionario completo.
+        int cantidadCompletos = (int) candidatos.stream()
+                .filter(c -> c.estado() == EstadoCuestionario.COMPLETO)
+                .count();
+
+        return Optional.of(new UltimaEvaluacionConsultorResponseDTO(
+                evaluacion.getId(),
+                evaluacion.getPuesto().getId(),
+                evaluacion.getPuesto().getNombre(),
+                evaluacion.getPuesto().getEmpresa().getNombre(),
+                evaluacion.getFechaCreacion(),
+                cantidadCompletos,
+                candidatos.size(),
+                candidatos));
+    }
+
     // Métodos auxiliares privados
 
     /**
@@ -535,6 +595,46 @@ public class GestorEvaluacionCandidato {
             sb.append(c);
         }
         return sb.toString();
+    }
+
+     /**
+     * Determina el estado visible del cuestionario en tiempo real sin modificar la base de datos:
+     * si un cuestionario ACTIVO o EN_PROCESO superó su plazo vigente, informa el estado vencido correspondiente.
+     *
+     * @param cuestionario cuestionario del candidato con su configuración asociada.
+     * @param ahora        fecha y hora actual según el reloj del sistema.
+     * @return estado efectivo del cuestionario para mostrar en la interfaz.
+     */
+    private EstadoCuestionario calcularEstadoEfectivo(Cuestionario cuestionario, LocalDateTime ahora) {
+        EstadoCuestionario estado = cuestionario.getEstado();
+        ConfiguracionGeneral config = cuestionario.getConfiguracion();
+        if (config == null) {
+            return estado;
+        }
+
+        return switch (estado) {
+            case ACTIVO -> cuestionario.getFechaCreacion() != null
+                    && superaPlazo(cuestionario.getFechaCreacion(), config.getTiempoMaxActivoMinutos(), ahora)
+                            ? EstadoCuestionario.SIN_CONTESTAR
+                            : EstadoCuestionario.ACTIVO;
+            case EN_PROCESO -> cuestionario.getFechaPrimerIngreso() != null
+                    && superaPlazo(cuestionario.getFechaPrimerIngreso(), config.getTiempoMaxEnProcesoMinutos(), ahora)
+                            ? EstadoCuestionario.INCOMPLETO
+                            : EstadoCuestionario.EN_PROCESO;
+            default -> estado;
+        };
+    }
+
+    /**
+     * Verifica si el tiempo transcurrido desde una fecha inicial excede el límite permitido.
+     *
+     * @param desde      instante de inicio a partir del cual corre el plazo.
+     * @param maxMinutos duración máxima permitida en minutos según configuración.
+     * @param ahora      fecha y hora actual de referencia.
+     * @return {@code true} si el plazo fue superado; {@code false} en caso contrario.
+     */
+    private static boolean superaPlazo(LocalDateTime desde, int maxMinutos, LocalDateTime ahora) {
+        return Duration.between(desde, ahora).compareTo(Duration.ofMinutes(maxMinutos)) > 0;
     }
 
     private CandidatoBusquedaDTO aCandidatoBusquedaDTO(Candidato candidato, boolean evaluable) {

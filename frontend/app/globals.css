@@ -441,6 +441,16 @@
     box-shadow: var(--sombra-boton);
   }
 
+  /* Oculta la barra de desplazamiento nativa manteniendo el scroll horizontal por arrastre */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
 }
 
 /* Accesibilidad: desactiva animaciones si el usuario configuró movimiento reducido en su SO */

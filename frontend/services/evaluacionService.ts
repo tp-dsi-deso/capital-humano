@@ -15,6 +15,7 @@ import type {
   EvaluacionGeneradaDTO,
   PuestoBusquedaDTO,
   PuestoDetalleDTO,
+  UltimaEvaluacionConsultorResponseDTO,
 } from "@/types/evaluacion";
 import type { FormatoExportacion } from "@/types/ordenMerito";
 
@@ -137,4 +138,26 @@ export async function exportarClavesEvaluacionArchivo(
     `claves-evaluacion-${evaluacionId}.${ext}`,
   );
   return { blob, nombreArchivo };
+}
+
+/**
+ * HTTP GET /evaluaciones/ultima
+ * Obtiene la última evaluación creada por el consultor activo, o null si aún no creó ninguna (HTTP 204).
+ */
+export async function obtenerUltimaEvaluacionConsultor(): Promise<UltimaEvaluacionConsultorResponseDTO | null> {
+  const res = await ejecutarFetch(`${API_BASE_URL}/evaluaciones/ultima`, {
+    method: "GET",
+    headers: getConsultorHeaders(),
+    cache: "no-store",
+  });
+  if (res.status === 204) {
+    return null;
+  }
+  if (!res.ok) {
+    throw await parseApiError(
+      res,
+      "No se pudo consultar la última evaluación creada.",
+    );
+  }
+  return (await res.json()) as UltimaEvaluacionConsultorResponseDTO;
 }

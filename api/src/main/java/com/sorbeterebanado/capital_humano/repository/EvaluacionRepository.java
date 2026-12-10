@@ -4,6 +4,7 @@ import com.sorbeterebanado.capital_humano.domain.EstadoCuestionario;
 import com.sorbeterebanado.capital_humano.domain.Evaluacion;
 import com.sorbeterebanado.capital_humano.domain.Puesto;
 import com.sorbeterebanado.capital_humano.repository.projection.PuestoConEvaluaciones;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -109,4 +110,33 @@ public interface EvaluacionRepository extends JpaRepository<Evaluacion, Long> {
             order by lower(p.nombre), emp.id
             """)
     List<PuestoConEvaluaciones> resumirPuestosConEvaluaciones(@Param("completo") EstadoCuestionario completo);
+
+     /**
+     * Obtiene el identificador de la evaluación más reciente creada por un consultor.
+     *
+     * @param usuarioIdLdap usuario LDAP del consultor en mayúsculas.
+     * @param limit         cantidad máxima de resultados.
+     * @return lista con el id más reciente, o vacía si el consultor no creó evaluaciones.
+     */
+    @Query("""
+            select e.id from Evaluacion e
+            where upper(e.consultor.usuarioIdLdap) = :usuarioIdLdap
+            order by e.fechaCreacion desc, e.id desc
+            """)
+    List<Long> buscarUltimoIdPorConsultor(@Param("usuarioIdLdap") String usuarioIdLdap, Limit limit);
+
+    /**
+     * Busca una evaluación con puesto, empresa, consultor y cuestionarios con su
+     * candidato y configuración vigente al momento de la creación.
+     *
+     * @param id id de la evaluación.
+     * @return la evaluación con ese detalle, o vacío.
+     */
+    @Query("""
+            select distinct e from Evaluacion e
+            join fetch e.puesto p join fetch p.empresa join fetch e.consultor
+            left join fetch e.cuestionarios c left join fetch c.candidato left join fetch c.configuracion
+            where e.id = :id
+            """)
+    Optional<Evaluacion> buscarConCuestionariosYConfiguracion(@Param("id") Long id);
 }
