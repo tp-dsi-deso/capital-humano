@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
   AlertCircleIcon,
@@ -71,23 +71,40 @@ export function FeedbackModal({
   iconOverride,
   onClose,
 }: FeedbackModalProps) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
 
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignora repeticiones del SO si la tecla quedó presionada desde la acción anterior.
+      if (e.repeat) return;
       if (e.key === "Escape" || e.key === "Enter") {
         e.preventDefault();
+        e.stopPropagation();
         onClose();
       }
     };
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
+    // Difiere foco y listener al siguiente frame para no capturar el Enter que abrió el modal.
+    let listenerActivo = false;
+    const rafId = window.requestAnimationFrame(() => {
+      panelRef.current?.focus();
+      window.addEventListener("keydown", handleKeyDown, true);
+      listenerActivo = true;
+    });
 
     return () => {
+      window.cancelAnimationFrame(rafId);
+      if (listenerActivo) {
+        window.removeEventListener("keydown", handleKeyDown, true);
+      }
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus?.();
     };
   }, [open, onClose]);
 
