@@ -10,7 +10,7 @@ import {
   FileExcelIcon,
   FilePdfIcon,
   Pagination,
-  SortArrowsIcon,
+  SortHeader,
 } from "@/components/ui";
 import { ApiNegocioError } from "@/lib/apiClient";
 import {
@@ -181,29 +181,6 @@ export function PantallaConfirmacionEvaluacion({
     onEvaluacionFinalizada();
   };
 
-  const renderSortHeader = (label: string, col: ConfirmSortColumn) => (
-    <button
-      type="button"
-      onClick={() => handleSort(col)}
-      className="inline-flex items-center gap-1.5 font-medium text-[15px] text-[var(--texto-primario)] hover:text-[var(--brand-primario-fuerte)] cursor-pointer select-none"
-    >
-      <span>{label}</span>
-      <SortArrowsIcon
-        size={15}
-        className={
-          sortCol === col
-            ? "text-[var(--brand-primario-fuerte)]"
-            : "text-[var(--texto-primario)]/70"
-        }
-      />
-      {sortCol === col && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {sortDir === "asc" ? "▲" : "▼"}
-        </span>
-      )}
-    </button>
-  );
-
   return (
     <div className="flex flex-col gap-5">
       {/* Tarjeta 1: Confirmar lista */}
@@ -263,13 +240,41 @@ export function PantallaConfirmacionEvaluacion({
         <div className="overflow-x-auto">
           <div className="min-w-[640px]">
             <div className="grid grid-cols-[90px_1.3fr_1.3fr_0.9fr_1.2fr] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2.5 px-2">
-              <div>{renderSortHeader("N°", "id")}</div>
-              <div>{renderSortHeader("Apellido", "apellido")}</div>
-              <div>{renderSortHeader("Nombre", "nombre")}</div>
+              <div>
+                <SortHeader
+                  label="N°"
+                  active={sortCol === "id"}
+                  direction={sortDir}
+                  onClick={() => handleSort("id")}
+                />
+              </div>
+              <div>
+                <SortHeader
+                  label="Apellido"
+                  active={sortCol === "apellido"}
+                  direction={sortDir}
+                  onClick={() => handleSort("apellido")}
+                />
+              </div>
+              <div>
+                <SortHeader
+                  label="Nombre"
+                  active={sortCol === "nombre"}
+                  direction={sortDir}
+                  onClick={() => handleSort("nombre")}
+                />
+              </div>
               <div className="font-medium text-[15px] text-[var(--texto-primario)]">
                 Tipo
               </div>
-              <div>{renderSortHeader("Documento", "nroDocumento")}</div>
+              <div>
+                <SortHeader
+                  label="Documento"
+                  active={sortCol === "nroDocumento"}
+                  direction={sortDir}
+                  onClick={() => handleSort("nroDocumento")}
+                />
+              </div>
             </div>
 
             <div className="divide-y divide-[var(--borde-medio)]/70">

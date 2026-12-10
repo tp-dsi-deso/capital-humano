@@ -13,7 +13,7 @@ import {
   Pagination,
   RefreshButton,
   SearchIcon,
-  SortArrowsIcon,
+  SortHeader,
   TextInput,
   Tooltip,
 } from "@/components/ui";
@@ -41,7 +41,7 @@ export interface PantallaBusquedaPuestoOrdenMeritoProps {
   estadosAplicados: FiltroEvaluacionPuesto[];
   onBusquedaCompletada: (
     lista: PuestoOrdenMeritoDTO[],
-    estadosAplicados: FiltroEvaluacionPuesto[]
+    estadosAplicados: FiltroEvaluacionPuesto[],
   ) => void;
   onLimpiarResultados: () => void;
   puestoSeleccionado: PuestoOrdenMeritoDTO | null;
@@ -93,7 +93,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
   const limpiarHabilitado = busquedaEjecutada || tieneAlgunCriterio;
 
   const ejecutarBusqueda = async (
-    criteriosObjetivo: CriteriosBusquedaPuestoOM = criterios
+    criteriosObjetivo: CriteriosBusquedaPuestoOM = criterios,
   ) => {
     setBuscando(true);
     setErrorBusqueda(null);
@@ -111,7 +111,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
       setErrorBusqueda(
         err instanceof Error
           ? err.message
-          : "No se pudo consultar la lista de puestos."
+          : "No se pudo consultar la lista de puestos.",
       );
     } finally {
       setBuscando(false);
@@ -150,7 +150,7 @@ export function PantallaBusquedaPuestoOrdenMerito({
     }
     const soloCon = estadosAplicados.includes("CON_EVALUACIONES");
     return puestos.filter((p) =>
-      soloCon ? p.cantidadEvaluaciones > 0 : p.cantidadEvaluaciones === 0
+      soloCon ? p.cantidadEvaluaciones > 0 : p.cantidadEvaluaciones === 0,
     );
   }, [puestos, estadosAplicados]);
 
@@ -204,29 +204,6 @@ export function PantallaBusquedaPuestoOrdenMerito({
       onSeleccionarPuesto(puesto);
     }
   };
-
-  const renderSortHeader = (label: string, col: PuestoSortCol) => (
-    <button
-      type="button"
-      onClick={() => handleSort(col)}
-      className="inline-flex items-center gap-1.5 font-medium text-[15px] text-[var(--texto-primario)] hover:text-[var(--brand-primario-fuerte)] cursor-pointer select-none whitespace-nowrap"
-    >
-      <span>{label}</span>
-      <SortArrowsIcon
-        size={14}
-        className={
-          sortCol === col
-            ? "text-[var(--brand-primario-fuerte)]"
-            : "text-[var(--texto-primario)]/70"
-        }
-      />
-      {sortCol === col && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {sortDir === "asc" ? "▲" : "▼"}
-        </span>
-      )}
-    </button>
-  );
 
   return (
     <>
@@ -362,14 +339,45 @@ export function PantallaBusquedaPuestoOrdenMerito({
           <div className="overflow-x-auto flex-1 flex flex-col">
             <div className="min-w-[740px] flex-1 flex flex-col">
               <div className="grid grid-cols-[90px_1.5fr_1.3fr_120px_165px_36px] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2.5 px-2">
-                <div>{renderSortHeader("Código", "codigo")}</div>
-                <div>{renderSortHeader("Nombre del puesto", "nombre")}</div>
-                <div>{renderSortHeader("Empresa", "empresa")}</div>
+                <div>
+                  <SortHeader
+                    label="Codigo"
+                    active={sortCol === "codigo"}
+                    direction={sortDir}
+                    onClick={() => handleSort("codigo")}
+                  />
+                </div>
+                <div>
+                  <SortHeader
+                    label="Nombre del puesto"
+                    active={sortCol === "nombre"}
+                    direction={sortDir}
+                    onClick={() => handleSort("nombre")}
+                  />
+                </div>
+                <div>
+                  <SortHeader
+                    label="Empresa"
+                    active={sortCol === "empresa"}
+                    direction={sortDir}
+                    onClick={() => handleSort("empresa")}
+                  />
+                </div>
                 <div className="text-center">
-                  {renderSortHeader("Candidatos", "cantidadCandidatos")}
+                  <SortHeader
+                    label="Candidatos"
+                    active={sortCol === "cantidadCandidatos"}
+                    direction={sortDir}
+                    onClick={() => handleSort("cantidadCandidatos")}
+                  />
                 </div>
                 <div className="text-right pr-2">
-                  {renderSortHeader("Evaluaciones", "cantidadEvaluaciones")}
+                  <SortHeader
+                    label="Evaluaciones"
+                    active={sortCol === "cantidadEvaluaciones"}
+                    direction={sortDir}
+                    onClick={() => handleSort("cantidadEvaluaciones")}
+                  />
                 </div>
                 <span aria-hidden="true" />
               </div>

@@ -13,7 +13,7 @@ import {
   Pagination,
   RefreshButton,
   SelectInput,
-  SortArrowsIcon,
+  SortHeader,
   Tooltip,
   TriangleExpandIcon,
 } from "@/components/ui";
@@ -352,29 +352,6 @@ export function PantallaSeleccionPuestoEvaluacion({
     selectedEmpresaCodigo || selectedPuestoNombre || detallePuesto,
   );
 
-  const renderSortHeader = (label: string, col: CompSortColumn) => (
-    <button
-      type="button"
-      onClick={() => handleSort(col)}
-      className="inline-flex items-center gap-1.5 font-medium text-[15px] text-[var(--texto-primario)] hover:text-[var(--brand-primario-fuerte)] cursor-pointer select-none"
-    >
-      <span>{label}</span>
-      <SortArrowsIcon
-        size={15}
-        className={
-          sortCol === col
-            ? "text-[var(--brand-primario-fuerte)]"
-            : "text-[var(--texto-primario)]/70"
-        }
-      />
-      {sortCol === col && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {sortDir === "asc" ? "▲" : "▼"}
-        </span>
-      )}
-    </button>
-  );
-
   return (
     <div className="flex flex-col gap-5">
       {/* Banner superior oscuro de candidatos seleccionados */}
@@ -487,10 +464,38 @@ export function PantallaSeleccionPuestoEvaluacion({
 
         {/* Encabezado tabla de competencias */}
         <div className="grid grid-cols-[2fr_1fr_1fr_1.15fr] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2.5 px-2">
-          <div>{renderSortHeader("Competencia", "competencia")}</div>
-          <div>{renderSortHeader("Ponderación", "ponderacion")}</div>
-          <div>{renderSortHeader("Factores", "factores")}</div>
-          <div>{renderSortHeader("Estado", "estado")}</div>
+          <div>
+            <SortHeader
+              label="Competencia"
+              active={sortCol === "competencia"}
+              direction={sortDir}
+              onClick={() => handleSort("competencia")}
+            />
+          </div>
+          <div>
+            <SortHeader
+              label="Ponderación"
+              active={sortCol === "ponderacion"}
+              direction={sortDir}
+              onClick={() => handleSort("ponderacion")}
+            />
+          </div>
+          <div>
+            <SortHeader
+              label="Factores"
+              active={sortCol === "factores"}
+              direction={sortDir}
+              onClick={() => handleSort("factores")}
+            />
+          </div>
+          <div>
+            <SortHeader
+              label="Estado"
+              active={sortCol === "estado"}
+              direction={sortDir}
+              onClick={() => handleSort("estado")}
+            />
+          </div>
         </div>
 
         {/* Cuerpo de tabla */}

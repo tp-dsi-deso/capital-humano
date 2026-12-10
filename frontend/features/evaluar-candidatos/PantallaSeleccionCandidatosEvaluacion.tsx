@@ -15,7 +15,7 @@ import {
   Pagination,
   PlusIcon,
   SearchIcon,
-  SortArrowsIcon,
+  SortHeader,
   TextInput,
   Tooltip,
   type FeedbackModalVariant,
@@ -364,35 +364,6 @@ export function PantallaSeleccionCandidatosEvaluacion({
     onSiguiente();
   };
 
-  const renderSortButton = (
-    label: string,
-    col: SortColumn,
-    activeCol: SortColumn,
-    activeDir: SortDirection,
-    onSort: (c: SortColumn) => void,
-  ) => (
-    <button
-      type="button"
-      onClick={() => onSort(col)}
-      className="inline-flex items-center gap-1 font-medium text-[14px] min-[1280px]:text-[15px] text-[var(--texto-primario)] hover:text-[var(--brand-primario-fuerte)] cursor-pointer select-none whitespace-nowrap"
-    >
-      <span>{label}</span>
-      <SortArrowsIcon
-        size={14}
-        className={
-          activeCol === col
-            ? "text-[var(--brand-primario-fuerte)]"
-            : "text-[var(--texto-primario)]/70"
-        }
-      />
-      {activeCol === col && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {activeDir === "asc" ? "▲" : "▼"}
-        </span>
-      )}
-    </button>
-  );
-
   const renderContenidoCandidatosAEvaluar = (isOverlay: boolean) => (
     <>
       <div className="flex items-center justify-between gap-2.5 mb-3.5">
@@ -438,31 +409,31 @@ export function PantallaSeleccionCandidatosEvaluacion({
       {/* Encabezado de tabla */}
       <div className="grid grid-cols-[54px_minmax(0,1fr)_minmax(0,1fr)_34px] min-[1280px]:grid-cols-[75px_minmax(0,1fr)_minmax(0,1fr)_40px] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2 px-1.5 min-[1280px]:px-2">
         <div>
-          {renderSortButton(
-            "N°",
-            "id",
-            evalSortCol,
-            evalSortDir,
-            handleSortEval,
-          )}
+          <SortHeader
+            label="N°"
+            active={evalSortCol === "id"}
+            direction={evalSortDir}
+            onClick={() => handleSortEval("id")}
+            className="text-[14px] min-[1280px]:text-[15px]"
+          />
         </div>
         <div>
-          {renderSortButton(
-            "Nombre",
-            "nombre",
-            evalSortCol,
-            evalSortDir,
-            handleSortEval,
-          )}
+          <SortHeader
+            label="Nombre"
+            active={evalSortCol === "nombre"}
+            direction={evalSortDir}
+            onClick={() => handleSortEval("nombre")}
+            className="text-[14px] min-[1280px]:text-[15px]"
+          />
         </div>
         <div>
-          {renderSortButton(
-            "Apellido",
-            "apellido",
-            evalSortCol,
-            evalSortDir,
-            handleSortEval,
-          )}
+          <SortHeader
+            label="Apellido"
+            active={evalSortCol === "apellido"}
+            direction={evalSortDir}
+            onClick={() => handleSortEval("apellido")}
+            className="text-[14px] min-[1280px]:text-[15px]"
+          />
         </div>
         <div className="flex justify-center">
           <Tooltip
@@ -687,31 +658,31 @@ export function PantallaSeleccionCandidatosEvaluacion({
               {/* Encabezado de tabla */}
               <div className="grid grid-cols-[56px_minmax(0,1fr)_minmax(0,1fr)_36px] min-[1280px]:grid-cols-[84px_minmax(0,1fr)_minmax(0,1fr)_44px] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2 px-1.5 min-[1280px]:px-2">
                 <div>
-                  {renderSortButton(
-                    "N°",
-                    "id",
-                    searchSortCol,
-                    searchSortDir,
-                    handleSortSearch,
-                  )}
+                  <SortHeader
+                    label="N°"
+                    active={searchSortCol === "id"}
+                    direction={searchSortDir}
+                    onClick={() => handleSortSearch("id")}
+                    className="text-[14px] min-[1280px]:text-[15px]"
+                  />
                 </div>
                 <div>
-                  {renderSortButton(
-                    "Nombre",
-                    "nombre",
-                    searchSortCol,
-                    searchSortDir,
-                    handleSortSearch,
-                  )}
+                  <SortHeader
+                    label="Nombre"
+                    active={searchSortCol === "nombre"}
+                    direction={searchSortDir}
+                    onClick={() => handleSortSearch("nombre")}
+                    className="text-[14px] min-[1280px]:text-[15px]"
+                  />
                 </div>
                 <div>
-                  {renderSortButton(
-                    "Apellido",
-                    "apellido",
-                    searchSortCol,
-                    searchSortDir,
-                    handleSortSearch,
-                  )}
+                  <SortHeader
+                    label="Apellido"
+                    active={searchSortCol === "apellido"}
+                    direction={searchSortDir}
+                    onClick={() => handleSortSearch("apellido")}
+                    className="text-[14px] min-[1280px]:text-[15px]"
+                  />
                 </div>
                 <div className="flex justify-center">
                   <Tooltip

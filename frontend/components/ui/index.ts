@@ -11,6 +11,7 @@ export * from "./Navbar";
 export * from "./PageHeader";
 export * from "./Pagination";
 export * from "./RefreshButton";
+export * from "./SortHeader";
 export * from "./Stepper";
 export * from "./Tooltip";
 export * from "./UnsavedChangesModal";

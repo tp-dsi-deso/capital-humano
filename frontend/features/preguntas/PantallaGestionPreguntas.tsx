@@ -18,7 +18,7 @@ import {
   Pagination,
   PlusIcon,
   SearchIcon,
-  SortArrowsIcon,
+  SortHeader,
   SpinnerStatusIcon,
   TextInput,
   Tooltip,
@@ -307,29 +307,6 @@ export function PantallaGestionPreguntas() {
     }
   };
 
-  const renderSortHeader = (label: string, col: SortColumn) => (
-    <button
-      type="button"
-      onClick={() => handleSort(col)}
-      className="inline-flex items-center gap-1.5 font-medium text-[15px] text-[var(--texto-primario)] hover:text-[var(--brand-primario-fuerte)] cursor-pointer select-none"
-    >
-      <span>{label}</span>
-      <SortArrowsIcon
-        size={15}
-        className={
-          sortCol === col
-            ? "text-[var(--brand-primario-fuerte)]"
-            : "text-[var(--texto-primario)]/70"
-        }
-      />
-      {sortCol === col && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {sortDir === "asc" ? "▲" : "▼"}
-        </span>
-      )}
-    </button>
-  );
-
   const detalleFooterNote = useMemo(() => {
     if (!detalleModal) return null;
     if (detalleModal.estadoUso === "LIBRE" && detalleModal.editable) {
@@ -578,9 +555,30 @@ export function PantallaGestionPreguntas() {
           <div className="overflow-x-auto flex-1 flex flex-col">
             <div className="min-w-[700px] flex-1 flex flex-col">
               <div className="grid grid-cols-[1.1fr_1.15fr_2fr_76px] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2.5 px-2">
-                <div>{renderSortHeader("Competencia", "competencia")}</div>
-                <div>{renderSortHeader("Factor", "factor")}</div>
-                <div>{renderSortHeader("Pregunta", "pregunta")}</div>
+                <div>
+                  <SortHeader
+                    label="Competencia"
+                    active={sortCol === "competencia"}
+                    direction={sortDir}
+                    onClick={() => handleSort("competencia")}
+                  />
+                </div>
+                <div>
+                  <SortHeader
+                    label="Factor"
+                    active={sortCol === "factor"}
+                    direction={sortDir}
+                    onClick={() => handleSort("factor")}
+                  />
+                </div>
+                <div>
+                  <SortHeader
+                    label="Pregunta"
+                    active={sortCol === "pregunta"}
+                    direction={sortDir}
+                    onClick={() => handleSort("pregunta")}
+                  />
+                </div>
                 <span aria-hidden="true" />
               </div>
 
