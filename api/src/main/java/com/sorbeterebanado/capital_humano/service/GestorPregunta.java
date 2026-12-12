@@ -26,6 +26,15 @@ import com.sorbeterebanado.capital_humano.repository.dao.PreguntaDAO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.sorbeterebanado.capital_humano.domain.Competencia;
+import com.sorbeterebanado.capital_humano.dto.OpcionPonderadaGeneracionIAResponseDTO;
+import com.sorbeterebanado.capital_humano.dto.PreguntaGeneracionIARequestDTO;
+import com.sorbeterebanado.capital_humano.dto.PreguntaGeneracionIAResponseDTO;
+import com.sorbeterebanado.capital_humano.exception.ServicioIAException;
+import com.sorbeterebanado.capital_humano.integration.ia.IGeneradorPreguntasIA;
+
+import jakarta.validation.Validator;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -50,18 +59,25 @@ public class GestorPregunta {
     private final CompetenciaDAO competenciaDAO;
     private final ConsultorDAO consultorDAO;
     private final AuditoriaDAO auditoriaDAO;
+    private final IGeneradorPreguntasIA generadorPreguntasIA;
+    private final Validator validator;
 
     public GestorPregunta(
             PreguntaDAO preguntaDAO,
             FactorDAO factorDAO,
             CompetenciaDAO competenciaDAO,
             ConsultorDAO consultorDAO,
-            AuditoriaDAO auditoriaDAO) {
+            AuditoriaDAO auditoriaDAO,
+            IGeneradorPreguntasIA generadorPreguntasIA,
+            Validator validator) {
+
         this.preguntaDAO = preguntaDAO;
         this.factorDAO = factorDAO;
         this.competenciaDAO = competenciaDAO;
         this.consultorDAO = consultorDAO;
         this.auditoriaDAO = auditoriaDAO;
+        this.generadorPreguntasIA = generadorPreguntasIA;
+        this.validator = validator;
     }
 
     /**
@@ -184,6 +200,86 @@ public class GestorPregunta {
 
         EstadoUsoPregunta estadoUso = preguntaDAO.estadoUso(pregunta.getId());
         return armarPreguntaDetalleDTO(pregunta, estadoUso);
+    }
+
+    /**
+     * Genera una propuesta de pregunta mediante inteligencia artificial
+     * para la competencia y el factor seleccionados, sin persistirla.
+     *
+     * @param datos         datos de la solicitud de generación.
+     * @param usuarioIdLdap identificador LDAP del consultor autenticado.
+     * @return propuesta de pregunta con sus opciones ponderadas.
+     * @throws ValidacionNegocioException   si los datos de entrada son inválidos
+     *                                      o el factor no pertenece a la
+     *                                      competencia seleccionada.
+     * @throws RecursoNoEncontradoException si el consultor, la competencia
+     *                                      o el factor no existen o fueron dados de
+     *                                      baja.
+     * @throws ServicioIAException          si falla la generación o la pregunta
+     *                                      generada incumple las validaciones del
+     *                                      sistema.
+     */
+    public PreguntaGeneracionIAResponseDTO generarPreguntaIA(
+            PreguntaGeneracionIARequestDTO datos,
+            String usuarioIdLdap) {
+
+        validarConsultor(usuarioIdLdap);
+
+        if (datos == null
+                || datos.competenciaId() == null
+                || datos.competenciaId() <= 0
+                || datos.factorId() == null
+                || datos.factorId() <= 0) {
+
+            throw new ValidacionNegocioException(
+                    "Debe seleccionar una competencia y un factor válidos.");
+        }
+
+        Competencia competencia = competenciaDAO.buscarPorId(
+                datos.competenciaId());
+
+        if (competencia == null || competencia.isEliminado()) {
+            throw new RecursoNoEncontradoException(
+                    "No se encontró la competencia seleccionada.");
+        }
+
+        Factor factor = factorDAO.buscarPorId(datos.factorId());
+
+        if (factor == null
+                || factor.isEliminado()
+                || factor.getCompetencia() == null
+                || factor.getCompetencia().isEliminado()) {
+
+            throw new RecursoNoEncontradoException(
+                    "No se encontró el factor seleccionado.");
+        }
+
+        if (!Objects.equals(
+                factor.getCompetencia().getId(),
+                competencia.getId())) {
+
+            throw new ValidacionNegocioException(
+                    "El factor no pertenece a la competencia seleccionada.");
+        }
+
+        PreguntaAltaDTO preguntaGenerada = generadorPreguntasIA.generarPregunta(competencia, factor);
+
+        validarPreguntaGenerada(preguntaGenerada);
+
+        List<OpcionPonderadaGeneracionIAResponseDTO> opciones = preguntaGenerada.opciones().stream()
+                .map(o -> new OpcionPonderadaGeneracionIAResponseDTO(
+                        o.orden(),
+                        o.descripcion(),
+                        o.ponderacion()))
+                .toList();
+
+        return new PreguntaGeneracionIAResponseDTO(
+                competencia.getId(),
+                factor.getId(),
+                preguntaGenerada.nombre(),
+                preguntaGenerada.enunciado(),
+                preguntaGenerada.descripcion(),
+                opciones);
     }
 
     /**
@@ -355,6 +451,39 @@ public class GestorPregunta {
     private void validarIdPregunta(Long id) {
         if (id == null || id <= 0) {
             throw new ValidacionNegocioException("El código de pregunta debe ser mayor a cero.");
+        }
+    }
+
+    /**
+     * Verifica que la pregunta generada mediante inteligencia artificial
+     * cumpla las restricciones de los DTOs y las reglas de negocio del alta.
+     *
+     * @param pregunta datos de la pregunta generada.
+     * @throws ServicioIAException si la pregunta generada es inválida.
+     */
+    private void validarPreguntaGenerada(PreguntaAltaDTO pregunta) {
+
+        if (pregunta == null || !validator.validate(pregunta).isEmpty()) {
+
+            throw new ServicioIAException(
+                    "La pregunta generada por IA no cumple las condiciones requeridas. "
+                            + "Intente generar una nueva pregunta.");
+        }
+
+        try {
+            validarReglasOpciones(pregunta.opciones());
+
+            validarSinDuplicadosEnFactor(
+                    pregunta.factorId(),
+                    pregunta.nombre(),
+                    pregunta.enunciado(),
+                    null);
+
+        } catch (ValidacionNegocioException | ReglaNegocioException ex) {
+
+            throw new ServicioIAException(
+                    "La pregunta generada por IA no es válida. "
+                            + ex.getMessage());
         }
     }
 
