@@ -7,6 +7,8 @@ import com.sorbeterebanado.capital_humano.dto.PreguntaAltaDTO;
 import com.sorbeterebanado.capital_humano.dto.PreguntaBusquedaDTO;
 import com.sorbeterebanado.capital_humano.dto.PreguntaDetalleDTO;
 import com.sorbeterebanado.capital_humano.dto.PreguntaModificacionDTO;
+import com.sorbeterebanado.capital_humano.dto.PreguntaGeneracionIARequestDTO;
+import com.sorbeterebanado.capital_humano.dto.PreguntaGeneracionIAResponseDTO;
 import com.sorbeterebanado.capital_humano.service.GestorPregunta;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -88,6 +90,22 @@ public class PreguntaController {
     @GetMapping("/{id}")
     public ResponseEntity<PreguntaDetalleDTO> obtenerDetalle(@PathVariable Long id) {
         return ResponseEntity.ok(gestor.buscarPorId(id));
+    }
+
+    /**
+     * Genera una propuesta de pregunta mediante inteligencia artificial
+     * para la competencia y el factor seleccionados.
+     *
+     * @param datos         datos de la solicitud de generación.
+     * @param usuarioIdLdap identificador LDAP del consultor autenticado.
+     * @return propuesta de pregunta generada, sin persistir.
+     */
+    @PostMapping("/generar-ia")
+    public ResponseEntity<PreguntaGeneracionIAResponseDTO> generarPreguntaIA(
+            @Valid @RequestBody PreguntaGeneracionIARequestDTO datos,
+            @RequestHeader(value = "X-Usuario-Ldap", required = false) String usuarioIdLdap) {
+
+        return ResponseEntity.ok(gestor.generarPreguntaIA(datos, usuarioIdLdap));
     }
 
     /**
