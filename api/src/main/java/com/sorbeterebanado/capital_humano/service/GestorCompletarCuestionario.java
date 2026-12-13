@@ -17,11 +17,10 @@ import com.sorbeterebanado.capital_humano.exception.BloqueInvalidoException;
 import com.sorbeterebanado.capital_humano.exception.CuestionarioCerradoException;
 import com.sorbeterebanado.capital_humano.exception.CuestionarioNoEncontradoException;
 import com.sorbeterebanado.capital_humano.exception.EstadoCuestionarioInvalidoException;
-import com.sorbeterebanado.capital_humano.repository.ConfiguracionRepository;
-import com.sorbeterebanado.capital_humano.repository.CuestionarioRepository;
-import com.sorbeterebanado.capital_humano.repository.RespuestaRepository;
+import com.sorbeterebanado.capital_humano.repository.dao.ConfiguracionDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.CuestionarioDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.RespuestaDAO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +33,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
  * Servicio encargado de gestionar el ciclo de vida y resolución por bloques de
@@ -50,9 +51,9 @@ public class GestorCompletarCuestionario {
     /** Margen para distinguir cierre por tiempo de cierre por accesos en cuestionarios ya cerrados. */
     private static final long TOLERANCIA_CIERRE_SEGUNDOS = 30;
 
-    private final CuestionarioRepository cuestionarioRepository;
-    private final RespuestaRepository respuestaRepository;
-    private final ConfiguracionRepository configuracionRepository;
+    private final CuestionarioDAO cuestionarioDAO;
+    private final RespuestaDAO respuestaDAO;
+    private final ConfiguracionDAO configuracionDAO;
     private final CalculadorPuntajeCuestionario calculador;
     private final Clock clock;
 
@@ -93,7 +94,7 @@ public class GestorCompletarCuestionario {
         verificarVigencia(c, cfg, ahora);
 
         c.iniciar(ahora);
-        cuestionarioRepository.save(c);
+        cuestionarioDAO.actualizar(c);
         return armarBloqueActualDTO(c, cfg, ahora);
     }
 
@@ -115,7 +116,7 @@ public class GestorCompletarCuestionario {
         });
 
         c.reanudar(ahora);
-        cuestionarioRepository.save(c);
+        cuestionarioDAO.actualizar(c);
         return armarBloqueActualDTO(c, cfg, ahora);
     }
 
@@ -171,11 +172,10 @@ public class GestorCompletarCuestionario {
             throw new BloqueInvalidoException("Debe responder el bloque " + bloque.getNumeroBloque()
                     + " y se recibió el " + nroBloque + " (no hay retroceso ni saltos)");
         }
-        precargarOpciones(c);
         Map<Long, Opcion> opcionPorPregunta = validarRespuestasDelBloque(bloque, respuestasDTO);
 
         c.responder();
-        List<Respuesta> nuevas = new ArrayList<Respuesta>();
+        Set<Respuesta> nuevas = new LinkedHashSet<>();
         for (var pregunta : bloque.getPreguntas()) {
             Respuesta respuesta = new Respuesta();
             respuesta.setPregunta(pregunta);
@@ -184,18 +184,18 @@ public class GestorCompletarCuestionario {
             c.agregarRespuesta(respuesta);
             nuevas.add(respuesta);
         }
-        respuestaRepository.saveAll(nuevas);
+        respuestaDAO.insertarLote(nuevas);
         bloque.setCompletado(true);
 
         Optional<BloquePreguntas> siguiente = primerBloquePendiente(c);
         if (siguiente.isPresent()) {
-            cuestionarioRepository.save(c);
+            cuestionarioDAO.actualizar(c);
             return ResultadoEnvioBloqueDTO.continuar(armarBloquePreguntasDTO(c, siguiente.get(), cfg, ahora));
         }
 
         c.finalizar(ahora);
         calculador.calcularResultados(c);
-        cuestionarioRepository.save(c);
+        cuestionarioDAO.actualizar(c);
         return ResultadoEnvioBloqueDTO.finalizado(armarFinalizadoDTO(c, cfg));
     }
 
@@ -205,24 +205,22 @@ public class GestorCompletarCuestionario {
 
     /** Bloquea la fila y carga candidato, puesto, bloques y preguntas. */
     private Cuestionario cargar(Long id) {
-        cuestionarioRepository.bloquearPorId(id).orElseThrow(() -> new CuestionarioNoEncontradoException(id));
-        Cuestionario c = cuestionarioRepository.buscarConBloques(id)
-                .orElseThrow(() -> new CuestionarioNoEncontradoException(id));
-        cuestionarioRepository.cargarBloquesConPreguntas(id);
+        if (cuestionarioDAO.bloquearPorId(id) == null) {
+            throw new CuestionarioNoEncontradoException(id);
+        }
+        Cuestionario c = cuestionarioDAO.buscarPorId(id);
+        if (c == null) {
+            throw new CuestionarioNoEncontradoException(id);
+        }
         return c;
     }
 
-    /** Inicializa las opciones de todas las preguntas del cuestionario. */
-    private void precargarOpciones(Cuestionario c) {
-        List<Long> ids = c.getBloques().stream().flatMap(b -> b.getPreguntas().stream()).map(Pregunta::getId).toList();
-        if (!ids.isEmpty()) {
-            cuestionarioRepository.cargarPreguntasConOpciones(ids);
-        }
-    }
-
     private ConfiguracionGeneral configuracionVigente(LocalDateTime ahora) {
-        return configuracionRepository.buscarVigentes(ahora, Limit.of(1)).stream().findFirst()
-                .orElseThrow(() -> new IllegalStateException("No hay una ConfiguracionGeneral vigente"));
+        ConfiguracionGeneral cfg = configuracionDAO.buscarConfiguracionVigente(ahora);
+        if (cfg == null) {
+            throw new IllegalStateException("No hay una ConfiguracionGeneral vigente");
+        }
+        return cfg;
     }
 
     private void exigirNoCerrado(Cuestionario c, ConfiguracionGeneral cfg) {
@@ -274,7 +272,7 @@ public class GestorCompletarCuestionario {
     private CuestionarioCerradoDTO caducar(Cuestionario c, MotivoCierre motivo, ConfiguracionGeneral cfg,
             LocalDateTime ahora) {
         c.caducar(ahora);
-        cuestionarioRepository.save(c);
+        cuestionarioDAO.actualizar(c);
         return armarCierre(c, motivo, cfg);
     }
 
@@ -337,7 +335,6 @@ public class GestorCompletarCuestionario {
     }
 
     private BloquePreguntasDTO armarBloqueActualDTO(Cuestionario c, ConfiguracionGeneral cfg, LocalDateTime ahora) {
-        precargarOpciones(c);
         BloquePreguntas bloque = primerBloquePendiente(c)
                 .orElseThrow(() -> new EstadoCuestionarioInvalidoException("El cuestionario no tiene bloques pendientes"));
         return armarBloquePreguntasDTO(c, bloque, cfg, ahora);
