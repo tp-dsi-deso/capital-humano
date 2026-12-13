@@ -169,7 +169,7 @@ public class ClasificadorCandidatos {
         List<Long> ids = bajas.stream().map(o -> o.datos().nroCandidato()).toList();
         Set<Long> bloqueados = new HashSet<>();
         for (List<Long> lote : partir(ids)) {
-            bloqueados.addAll(candidatoDAO.buscarIdsConCuestionarioActivoOEnProceso(lote));
+            bloqueados.addAll(candidatoDAO.buscarNrosConCuestionarioActivoOEnProceso(lote));
         }
         for (Operacion baja : bajas) {
             if (bloqueados.contains(baja.datos().nroCandidato())) {

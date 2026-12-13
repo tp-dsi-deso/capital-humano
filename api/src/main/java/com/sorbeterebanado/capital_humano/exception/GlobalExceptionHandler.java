@@ -17,7 +17,8 @@ import java.util.List;
  * Traduce las excepciones de negocio y de entrada a respuestas HTTP en formato
  * ProblemDetail: 400 para datos inválidos, 403 para cuestionarios cerrados,
  * 404 para recursos inexistentes, 409 para reglas de negocio o estados
- * inválidos y 500 para errores internos inesperados.
+ * inválidos, 500 para errores internos inesperados y 502 para errores
+ * del servicio externo de inteligencia artificial.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -84,6 +85,25 @@ public class GlobalExceptionHandler {
     public ProblemDetail manejarValidacion(ValidacionNegocioException ex) {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problema.setProperty("errores", ex.getErrores());
+        return problema;
+    }
+
+    /**
+     * Gestiona los errores producidos durante la generación de preguntas
+     * mediante inteligencia artificial.
+     *
+     * @param ex excepción producida durante la generación.
+     * @return detalle del error del servicio externo.
+     */
+    @ExceptionHandler(ServicioIAException.class)
+    public ProblemDetail manejarErrorServicioIA(ServicioIAException ex) {
+
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_GATEWAY,
+                ex.getMessage());
+
+        problema.setProperty("codigo", "ERROR_GENERACION_IA");
+
         return problema;
     }
 

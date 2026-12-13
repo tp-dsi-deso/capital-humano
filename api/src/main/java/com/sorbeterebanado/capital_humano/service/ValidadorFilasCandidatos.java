@@ -3,6 +3,7 @@ package com.sorbeterebanado.capital_humano.service;
 import com.sorbeterebanado.capital_humano.service.LectorCsvCandidatos.Columna;
 import com.sorbeterebanado.capital_humano.service.LectorCsvCandidatos.ContenidoCsv;
 import com.sorbeterebanado.capital_humano.service.LectorCsvCandidatos.FilaCsv;
+import com.sorbeterebanado.capital_humano.domain.Candidato;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
