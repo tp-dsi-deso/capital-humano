@@ -1,6 +1,6 @@
  Capital Humano — Gestión de Evaluaciones de Perfiles
 
-Trabajo Práctico Integrador de **Diseño de Sistemas de Información (3DSI)** — UTN Facultad Regional Santa Fe (2026).
+Trabajo Práctico Integrador de **Desarrollo de Software** — UTN Facultad Regional Santa Fe (2026).
 
 **Integrantes:** Acevedo, Salomón, Savini, Privitello.
 
@@ -81,6 +81,32 @@ Si durante las pruebas se modificaron los cuestionarios precargados (por ejemplo
 docker compose down -v
 docker compose up -d
 ```
+
+---
+
+## Ejecución de pruebas unitarias y cobertura de código
+
+El proyecto utiliza **JUnit 5 y Mockito** para la ejecución de pruebas unitarias y **JaCoCo** para medir la cobertura del código.
+
+### 1. Ejecutar las pruebas unitarias y generar el reporte de cobertura
+
+Desde la raíz del proyecto, ejecutar el siguiente comando:
+
+```bash
+mvn clean verify
+```
+
+Este comando limpia los resultados de ejecuciones anteriores, ejecuta todas las pruebas unitarias del proyecto, recopila las métricas de cobertura y genera el reporte correspondiente.
+
+### 2. Consultar el porcentaje de cobertura
+
+Una vez finalizada la ejecución, el reporte HTML estará disponible en `target/site/jacoco/index.html`.
+
+Abrir el archivo `index.html` en un navegador para visualizar los resultados de cobertura.
+
+### 3. Métricas de cobertura
+
+En el reporte de JaCoCo se pueden consultar distintas métricas, entre ellas se encuentra el porcentaje de instrucciones de código ejecutadas `(Instruction Coverage)` durante las pruebas para los distintos paquetes. Clickeando en los paquetes, se accede al resumen de información para cada uno de los archivos .class generados que son propios al paquete seleccionado.
 
 ---
 
