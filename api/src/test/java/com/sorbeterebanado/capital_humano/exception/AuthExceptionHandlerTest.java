@@ -10,7 +10,7 @@ class AuthExceptionHandlerTest {
 
     @Test
     void credencialesInvalidas_respondeUnauthorizedConElMensaje() {
-        ProblemDetail problema = new AuthExceptionHandler()
+        ProblemDetail problema = new GlobalExceptionHandler()
                 .manejarCredencialesInvalidas(new CredencialesInvalidasException("Usuario o contraseña incorrectos."));
 
         assertThat(problema.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED.value());

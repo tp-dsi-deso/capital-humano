@@ -26,7 +26,7 @@ class GestorLoginRealizarCuestionarioTest {
     private GestorLoginRealizarCuestionario gestor;
 
     private Cuestionario cuestionario() {
-        Candidato candidato = Candidato.builder().id(4L).apellido("Fernández").nombre("Lucas")
+        Candidato candidato = Candidato.builder().nro(4L).apellido("Fernández").nombre("Lucas")
                 .tipoDoc("DNI").nroDoc("30123456").build();
         return Cuestionario.builder().id(7L).claveIngreso("NP34QR56").candidato(candidato).build();
     }
