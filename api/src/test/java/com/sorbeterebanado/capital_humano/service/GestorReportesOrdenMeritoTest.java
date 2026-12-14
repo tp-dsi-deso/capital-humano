@@ -388,7 +388,7 @@ class GestorReportesOrdenMeritoTest {
     }
 
     private Candidato candidato(Long id, String apellido, String nombre) {
-        return Candidato.builder().id(id).apellido(apellido).nombre(nombre)
+        return Candidato.builder().nro(id).apellido(apellido).nombre(nombre)
                 .tipoDoc("DNI").nroDoc("3000000" + id).build();
     }
 
