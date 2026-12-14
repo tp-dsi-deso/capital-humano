@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,7 +17,7 @@ import java.util.List;
 /**
  * Traduce las excepciones de negocio y de entrada a respuestas HTTP en formato
  * ProblemDetail: 400 para datos inválidos, 401 para credenciales incorrectas,
- * 403 para cuestionarios cerrados o falta de permisos,
+ * 403 para cuestionarios cerrados,
  * 404 para recursos inexistentes, 409 para reglas de negocio o estados
  * inválidos, 500 para errores internos inesperados y 502 para errores
  * del servicio externo de inteligencia artificial.
@@ -96,12 +95,6 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
-    public ProblemDetail manejarAccesoDenegado(AccessDeniedException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,
-                "No tiene permisos para realizar esta operación.");
-    }
-
     @ExceptionHandler(ConstraintViolationException.class)
     public ProblemDetail manejarViolacionRestricciones(ConstraintViolationException ex) {
         List<String> errores = ex.getConstraintViolations().stream()
@@ -111,6 +104,9 @@ public class GlobalExceptionHandler {
         String detalle = errores.isEmpty() ? "Los datos enviados son inválidos." : errores.getFirst();
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalle);
         problema.setProperty("errores", errores);
+        return problema;
+    }
+
     /**
      * Gestiona los errores producidos durante la generación de preguntas
      * mediante inteligencia artificial.
