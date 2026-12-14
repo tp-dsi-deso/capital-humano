@@ -40,9 +40,62 @@ Esto inicia el contenedor `capital-humano-db` en `localhost:5432` (base `ch_db`,
 
 ### 3. Levantar el backend (Spring Boot — puerto `8080`)
 
-En una terminal, ingresar a la carpeta `api`:
+#### Configuración opcional de inteligencia artificial (CU33)
 
-- **Windows (PowerShell / CMD):**
+Para utilizar la funcionalidad de generación de preguntas mediante
+inteligencia artificial, es necesario disponer de una API Key de
+Google Gemini y contar con una conexión a Internet.
+
+**Obtención de la API Key:**
+
+1. Ingresar a [Google AI Studio](https://aistudio.google.com/apikey).
+2. Iniciar sesión con una cuenta de Google.
+3. Seleccionar la opción `Create API key`.
+4. Seleccionar o crear un proyecto de Google Cloud.
+5. Crear y copiar la API Key obtenida.
+
+Es posible utilizar la modalidad gratuita de Gemini, respetando los
+[límites de utilización](https://aistudio.google.com/rate-limit)
+establecidos por Google.
+
+**Configuración de la API Key:**
+
+Antes de iniciar el backend, configurar la variable de entorno
+`GEMINI_API_KEY` desde la terminal:
+
+- **Windows (PowerShell):**
+  ```powershell
+  $env:GEMINI_API_KEY = "TU_API_KEY"
+  ```
+- **Linux / macOS:**
+  ```bash
+  export GEMINI_API_KEY="TU_API_KEY"
+  ```
+
+Reemplazar `TU_API_KEY` por la clave obtenida anteriormente.
+
+Por defecto, se utiliza el modelo `gemini-3.1-flash-lite`.
+Opcionalmente, se puede seleccionar otro modelo compatible mediante
+la variable de entorno `GEMINI_MODEL`.
+
+**Consideraciones:**
+
+- La API Key debe configurarse en la misma terminal desde la cual
+  se iniciará el backend.
+- Al cerrar la terminal, será necesario volver a configurar
+  la variable de entorno.
+- La API Key es confidencial y no debe incorporarse al código
+  fuente ni subirse al repositorio.
+- Si no se configura una API Key, el sistema podrá ejecutarse,
+  pero no estará disponible la generación de preguntas mediante
+  inteligencia artificial.
+
+#### Iniciar el backend
+
+En una terminal (la misma en la que se configuró la API Key,
+si corresponde), ingresar a la carpeta `api`:
+
+- **Windows (PowerShell):**
   ```powershell
   cd api
   .\mvnw.cmd spring-boot:run
