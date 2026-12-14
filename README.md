@@ -112,16 +112,17 @@ En el reporte de JaCoCo se pueden consultar distintas métricas, entre ellas se 
 
 ## Documentación y diagramas (`/docs`)
 
-- **TP 1 — Mockups de interfaz:** [TP1_MOCKUPS_Acevedo_Salomón_Savini_Privitello.pdf](docs/TP1_MOCKUPS_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
-- **TP 2 y 3 — Diagrama de clases:** [TP2y3_DIAGRAMA-DE-CLASES_Acevedo_Salomón_Savini_Privitello.pdf](docs/TP2y3_DIAGRAMA-DE-CLASES_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
-- **TP 4 — Diagrama Entidad-Relación:** [TP4_DIAGRAMA-ER_Acevedo_Salomón_Savini_Privitello.jpg](docs/TP4_DIAGRAMA-ER_Acevedo_Salom%C3%B3n_Savini_Privitello.jpg)
-- **TP 5 — Diagramas de secuencia:**
-  - CU 20 (Gestionar preguntas): [TP5_CU20-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP5_CU20-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
-  - CU 21 (Dar de alta pregunta): [TP5_CU21-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP5_CU21-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
-  - CU 25 (Evaluar candidatos): [TP5_CU25-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP5_CU25-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
-- **TP 6 — Diagramas de secuencia y despliegue:**
-  - CU 26 (Completar cuestionario): [TP6_CU26-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP6_CU26-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
-  - CU 28 (Emitir orden de mérito): [TP6_CU28-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/TP6_CU28-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
-  - Diagrama de despliegue: [TP6_DIAGRAMA-DESPLIEGUE_Acevedo_Salomón_Savini_Privitello.pdf](docs/TP6_DIAGRAMA-DESPLIEGUE_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
+- **Mockups de interfaz (elaborados para una etapa temprana de diseño):** [MOCKUPS_Acevedo_Salomón_Savini_Privitello.pdf](docs/MOCKUPS_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
+- **Diagrama de clases:** [DIAGRAMA-DE-CLASES_Acevedo_Salomón_Savini_Privitello.pdf](docs/DIAGRAMA-DE-CLASES_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
+- **Diagrama Entidad-Relación:** [DIAGRAMA-ER_Acevedo_Salomón_Savini_Privitello.jpg](docs/DIAGRAMA-ER_Acevedo_Salom%C3%B3n_Savini_Privitello.jpg)
+- **Diagrama de tablas (generado por la herramienta DBeaver a partir de la Base de Datos):** [DIAGRAMA-TABLAS_Acevedo_Salomón_Savini_Privitello.png](docs/DIAGRAMA-TABLAS_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+- **Diagramas de secuencia (requeridos por la cátedra de DSI):**
+  - CU 20 (Gestionar preguntas): [CU20-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/CU20-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+  - CU 21 (Dar de alta pregunta): [CU21-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/CU21-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+  - CU 25 (Evaluar candidatos): [CU25-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/CU25-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+  - CU 26 (Completar cuestionario): [CU26-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/CU26-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+  - CU 28 (Emitir orden de mérito): [CU28-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/CU28-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
+- **Diagrama de despliegue:** [DIAGRAMA-DESPLIEGUE_Acevedo_Salomón_Savini_Privitello.pdf](docs/DIAGRAMA-DESPLIEGUE_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
+
  
   - Luego, los mockups hechos para diseñar el frontend fueron hechos en Figma: https://www.figma.com/design/6U7hZHvkHY53vSULQ1Gn4r/Casos-de-uso?node-id=233-21565&t=CF5UEppum2taArF4-1 
