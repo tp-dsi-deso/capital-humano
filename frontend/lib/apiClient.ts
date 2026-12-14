@@ -71,7 +71,7 @@ export async function ejecutarFetch(
     return await fetch(input, init);
   } catch {
     throw new Error(
-      "No se pudo conectar con el servidor. Verificá que el backend esté en ejecución."
+      "No se pudo conectar con el servidor. Intente nuevamente en unos instantes.",
     );
   }
 }

@@ -136,15 +136,15 @@ public class CuestionarioDAO {
     /**
      * Busca cuestionarios de las evaluaciones y candidatos indicados.
      *
-     * @param candidatoId id de candidato.
+     * @param candidatoNro nro de candidato.
      * @param evaluacionIds ids de evaluaciones.
      * @return cuestionarios de las evaluaciones y candidatos.
      */
-    public Set<Cuestionario> buscarPorCandidatoYEvaluaciones(long candidatoId, Set<Long> evaluacionIds) {
+    public Set<Cuestionario> buscarPorCandidatoYEvaluaciones(long candidatoNro, Set<Long> evaluacionIds) {
         if (evaluacionIds == null || evaluacionIds.isEmpty()) {
             return new LinkedHashSet<>();
         }
-        return new LinkedHashSet<>(repository.buscarPorCandidatoYEvaluaciones(candidatoId, evaluacionIds));
+        return new LinkedHashSet<>(repository.buscarPorCandidatoYEvaluaciones(candidatoNro, evaluacionIds));
     }
 
     /**

@@ -34,7 +34,7 @@ export function Stepper({ steps, currentStep, className = "" }: StepperProps) {
                     ? "border-[var(--estado-exito-fuerte)] text-[var(--estado-exito-fuerte)] bg-white"
                     : isActive
                     ? "border-[var(--brand-primario-fuerte)] text-[var(--brand-primario-fuerte)] bg-white"
-                    : "border-[#A0A3AD] text-[#8E919B] bg-white",
+                    : "border-[var(--stepper-inactivo-borde)] text-[var(--texto-inactivo)] bg-white",
                 ].join(" ")}
               >
                 {isCompleted ? <CheckIcon size={14} /> : step.number}
@@ -46,7 +46,7 @@ export function Stepper({ steps, currentStep, className = "" }: StepperProps) {
                     ? "font-medium text-[var(--brand-primario-fuerte)]"
                     : isCompleted
                     ? "font-normal text-[var(--texto-secundario)]"
-                    : "font-normal text-[#9698A2]",
+                    : "font-normal text-[var(--texto-inactivo)]",
                 ].join(" ")}
               >
                 {step.label}
@@ -61,7 +61,7 @@ export function Stepper({ steps, currentStep, className = "" }: StepperProps) {
                     ? "bg-[var(--estado-exito-fuerte)]/65"
                     : isActive
                     ? "bg-[var(--brand-primario-fuerte)]"
-                    : "bg-[#C2C4CC]",
+                    : "bg-[var(--stepper-inactivo-conector)]",
                 ].join(" ")}
                 aria-hidden="true"
               />

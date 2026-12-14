@@ -50,13 +50,13 @@ export function getBadgeEstadoCuestionario(estado: string): {
       return {
         label: "En proceso",
         className:
-          "bg-[#ECEEF5] text-[var(--brand-primario-fuerte)] border border-[var(--brand-primario-fuerte)]/30",
+          "bg-[var(--superficie-marca-sutil)] text-[var(--brand-primario-fuerte)] border border-[var(--brand-primario-fuerte)]/30",
       };
     case "ACTIVO":
       return {
         label: "Activo",
         className:
-          "bg-[#F1F2F6] text-[var(--texto-secundario)] border border-[#B8BAC4]",
+          "bg-[var(--superficie-sutil)] text-[var(--texto-secundario)] border border-[var(--borde-suave)]",
       };
     case "INCOMPLETO":
       return {
@@ -74,7 +74,7 @@ export function getBadgeEstadoCuestionario(estado: string): {
       return {
         label: estado,
         className:
-          "bg-[var(--superficie-secundaria)] text-[var(--texto-secundario)] border border-[#C9CBD3]",
+          "bg-[var(--superficie-secundaria)] text-[var(--texto-secundario)] border border-[var(--borde-suave)]",
       };
   }
 }

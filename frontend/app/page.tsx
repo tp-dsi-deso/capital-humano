@@ -10,6 +10,7 @@ import {
   ClearXIcon,
   ClipboardCheckIcon,
   InfoBubbleIcon,
+  LoadingState,
   LogoCapitalHumano,
 } from "@/components/ui";
 
@@ -47,7 +48,7 @@ function SelectorPerfilContenido() {
         {mostrarAvisoSesionCerrada && (
           <div
             role="status"
-            className="rounded-[8px] border border-[var(--brand-primario-fuerte)]/40 bg-white px-4 py-3.5 shadow-[0_2px_8px_rgba(37,46,78,0.08)] flex items-start justify-between gap-3"
+            className="rounded-[8px] border border-[var(--brand-primario-fuerte)]/40 bg-white px-4 py-3.5 shadow-[var(--sombra-tarjeta)] flex items-start justify-between gap-3"
           >
             <div className="flex items-start gap-3">
               <InfoBubbleIcon
@@ -97,7 +98,7 @@ function SelectorPerfilContenido() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <Card className="bg-white p-6 flex flex-col justify-between gap-6">
             <div className="space-y-3">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] bg-[#ECEEF3] text-[var(--brand-primario-fuerte)]">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] bg-[var(--superficie-marca-sutil)] text-[var(--brand-primario-fuerte)]">
                 <BriefcaseIcon size={22} />
               </div>
               <div className="space-y-1.5">
@@ -112,7 +113,7 @@ function SelectorPerfilContenido() {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-[#E4E5EA]">
+            <div className="flex justify-end pt-2 border-t border-[var(--borde-suave)]">
               <Button
                 variant="primary"
                 onClick={() => router.push("/consultor")}
@@ -140,7 +141,7 @@ function SelectorPerfilContenido() {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-[#E4E5EA]">
+            <div className="flex justify-end pt-2 border-t border-[var(--borde-suave)]">
               <Button
                 variant="success"
                 onClick={() => router.push("/cuestionario")}
@@ -160,9 +161,10 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-cuestionario-neutral flex items-center justify-center text-[15px] text-[var(--texto-secundario)]">
-          Cargando selector de perfiles...
-        </div>
+        <LoadingState
+          title="Cargando selector de perfiles..."
+          className="bg-cuestionario-neutral"
+        />
       }
     >
       <SelectorPerfilContenido />

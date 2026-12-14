@@ -14,6 +14,7 @@
  */
 
 export type EstadoDisponibilidadCandidato = "DISPONIBLE" | "BLOQUEADO";
+import type { EstadoCuestionario } from "@/types/cuestionario";
 
 export type EstadoCompetenciaEvaluacion =
   | "HABILITADO"
@@ -66,7 +67,7 @@ export interface PuestoDetalleDTO {
 
 export interface EvaluacionAltaDTO {
   puestoId: number;
-  candidatosIds: number[];
+  candidatosNros: number[];
 }
 
 export interface CuestionarioGeneradoDTO {
@@ -90,10 +91,26 @@ export interface CriteriosBusquedaCandidato {
   estados: EstadoDisponibilidadCandidato[];
 }
 
-export type SortDirection = "asc" | "desc";
-
 export interface ConsultorActivo {
   idLdap: string;
   nombreCompleto: string;
   rol: string;
+}
+
+export interface CandidatoEstadoEvaluacionResponseDTO {
+  nroCandidato: number;
+  nombre: string;
+  apellido: string;
+  estado: EstadoCuestionario;
+}
+
+export interface UltimaEvaluacionConsultorResponseDTO {
+  evaluacionId: number;
+  puestoId: number;
+  puestoNombre: string;
+  empresaNombre: string;
+  fechaCreacion: string;
+  cantidadCompletos: number;
+  cantidadTotal: number;
+  candidatos: CandidatoEstadoEvaluacionResponseDTO[];
 }

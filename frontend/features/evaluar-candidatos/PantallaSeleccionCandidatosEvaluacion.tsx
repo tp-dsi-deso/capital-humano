@@ -15,16 +15,17 @@ import {
   Pagination,
   PlusIcon,
   SearchIcon,
-  SortArrowsIcon,
+  SortHeader,
   TextInput,
   Tooltip,
+  type FeedbackModalVariant,
 } from "@/components/ui";
 import { buscarCandidatos } from "@/services/evaluacionService";
+import type { SortDirection } from "@/types/common";
 import type {
   CandidatoBusquedaDTO,
   CriteriosBusquedaCandidato,
   EstadoDisponibilidadCandidato,
-  SortDirection,
 } from "@/types/evaluacion";
 
 type SortColumn = "id" | "nombre" | "apellido";
@@ -83,10 +84,10 @@ export function PantallaSeleccionCandidatosEvaluacion({
 
   // Selecciones con checkbox en grilla izquierda y derecha
   const [selectedSearchIds, setSelectedSearchIds] = useState<Set<number>>(
-    new Set()
+    new Set(),
   );
   const [selectedToRemoveIds, setSelectedToRemoveIds] = useState<Set<number>>(
-    new Set()
+    new Set(),
   );
 
   // Ordenamiento y paginación grilla izquierda (Resultados de búsqueda)
@@ -104,12 +105,13 @@ export function PantallaSeleccionCandidatosEvaluacion({
     EstadoDisponibilidadCandidato[]
   >([]);
 
-  // Modales de error / bloqueo (Flujos alternativos 3.A, 4.A, 5.B)
+  // Modales de error / bloqueo
   const [modalFeedback, setModalFeedback] = useState<{
     open: boolean;
+    variant: FeedbackModalVariant;
     title: string;
     message: string;
-  }>({ open: false, title: "", message: "" });
+  }>({ open: false, variant: "warning", title: "", message: "" });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -136,7 +138,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
 
   const idsYaAgregados = useMemo(
     () => new Set(candidatosAEvaluar.map((c) => c.id)),
-    [candidatosAEvaluar]
+    [candidatosAEvaluar],
   );
 
   const tieneAlgunCriterio =
@@ -153,19 +155,19 @@ export function PantallaSeleccionCandidatosEvaluacion({
       !estadosAplicados.includes("BLOQUEADO");
     if (!soloDisponiblesNoEnLista) return resultadosBusqueda;
     return resultadosBusqueda.filter(
-      (c) => c.evaluable && !idsYaAgregados.has(c.id)
+      (c) => c.evaluable && !idsYaAgregados.has(c.id),
     );
   }, [resultadosBusqueda, estadosAplicados, idsYaAgregados]);
 
   const resultadosOrdenados = useMemo(
     () => ordenarCandidatos(resultadosVisibles, searchSortCol, searchSortDir),
-    [resultadosVisibles, searchSortCol, searchSortDir]
+    [resultadosVisibles, searchSortCol, searchSortDir],
   );
 
   useEffect(() => {
     const totalPages = Math.max(
       1,
-      Math.ceil(resultadosVisibles.length / searchPageSize)
+      Math.ceil(resultadosVisibles.length / searchPageSize),
     );
     if (searchPage > totalPages) {
       setSearchPage(totalPages);
@@ -179,15 +181,15 @@ export function PantallaSeleccionCandidatosEvaluacion({
 
   const candidatosAEvaluarOrdenados = useMemo(
     () => ordenarCandidatos(candidatosAEvaluar, evalSortCol, evalSortDir),
-    [candidatosAEvaluar, evalSortCol, evalSortDir]
+    [candidatosAEvaluar, evalSortCol, evalSortDir],
   );
 
   const seleccionablesEnPagina = useMemo(
     () =>
       resultadosPaginados.filter(
-        (c) => c.evaluable && !idsYaAgregados.has(c.id)
+        (c) => c.evaluable && !idsYaAgregados.has(c.id),
       ),
-    [resultadosPaginados, idsYaAgregados]
+    [resultadosPaginados, idsYaAgregados],
   );
 
   const todosPaginaSeleccionados =
@@ -230,6 +232,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
     } catch (err) {
       setModalFeedback({
         open: true,
+        variant: "error",
         title: "Error de búsqueda",
         message:
           err instanceof Error
@@ -273,10 +276,11 @@ export function PantallaSeleccionCandidatosEvaluacion({
   };
 
   const toggleSelectSearchRow = (candidato: CandidatoBusquedaDTO) => {
-    // Flujo alternativo 3.A: intento de seleccionar candidato bloqueado
+    // Intento de seleccionar candidato bloqueado
     if (!candidato.evaluable) {
       setModalFeedback({
         open: true,
+        variant: "warning",
         title: "Candidato bloqueado",
         message:
           "El candidato posee un cuestionario activo o en proceso y no puede ser evaluado nuevamente.",
@@ -311,22 +315,11 @@ export function PantallaSeleccionCandidatosEvaluacion({
   };
 
   const presionarAgregar = () => {
-    // Flujo alternativo 4.A
-    if (selectedSearchIds.size === 0) {
-      setModalFeedback({
-        open: true,
-        title: "Selección requerida",
-        message:
-          "Debe seleccionar uno o más candidatos para agregar a la lista.",
-      });
-      return;
-    }
+    if (selectedSearchIds.size === 0) return;
 
     const nuevos = resultadosBusqueda.filter(
       (c) =>
-        selectedSearchIds.has(c.id) &&
-        c.evaluable &&
-        !idsYaAgregados.has(c.id)
+        selectedSearchIds.has(c.id) && c.evaluable && !idsYaAgregados.has(c.id),
     );
 
     if (nuevos.length > 0) {
@@ -359,54 +352,17 @@ export function PantallaSeleccionCandidatosEvaluacion({
   const presionarQuitar = () => {
     if (selectedToRemoveIds.size === 0) return;
     const restantes = candidatosAEvaluar.filter(
-      (c) => !selectedToRemoveIds.has(c.id)
+      (c) => !selectedToRemoveIds.has(c.id),
     );
     onCandidatosAEvaluarChange(restantes);
     setSelectedToRemoveIds(new Set());
   };
 
   const presionarSiguiente = () => {
-    // Flujo alternativo 5.B
-    if (candidatosAEvaluar.length === 0) {
-      setModalFeedback({
-        open: true,
-        title: "Lista vacía",
-        message: "Debe agregar al menos un candidato para continuar.",
-      });
-      return;
-    }
+    if (candidatosAEvaluar.length === 0) return;
     setListaDesplegada(false);
     onSiguiente();
   };
-
-  const renderSortButton = (
-    label: string,
-    col: SortColumn,
-    activeCol: SortColumn,
-    activeDir: SortDirection,
-    onSort: (c: SortColumn) => void
-  ) => (
-    <button
-      type="button"
-      onClick={() => onSort(col)}
-      className="inline-flex items-center gap-1 font-medium text-[14px] min-[1280px]:text-[15px] text-[var(--texto-primario)] hover:text-[var(--brand-primario-fuerte)] cursor-pointer select-none whitespace-nowrap"
-    >
-      <span>{label}</span>
-      <SortArrowsIcon
-        size={14}
-        className={
-          activeCol === col
-            ? "text-[var(--brand-primario-fuerte)]"
-            : "text-[var(--texto-primario)]/70"
-        }
-      />
-      {activeCol === col && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {activeDir === "asc" ? "▲" : "▼"}
-        </span>
-      )}
-    </button>
-  );
 
   const renderContenidoCandidatosAEvaluar = (isOverlay: boolean) => (
     <>
@@ -442,7 +398,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
               type="button"
               onClick={() => setListaDesplegada(false)}
               aria-label="Cerrar lista de candidatos a evaluar"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#C5C7CE] bg-white text-[var(--brand-primario-fuerte)] hover:bg-[#EFEFF2] transition-colors cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--borde-suave)] bg-white text-[var(--brand-primario-fuerte)] hover:bg-[var(--superficie-sutil)] transition-colors cursor-pointer"
             >
               <ClearXIcon size={13} />
             </button>
@@ -453,31 +409,31 @@ export function PantallaSeleccionCandidatosEvaluacion({
       {/* Encabezado de tabla */}
       <div className="grid grid-cols-[54px_minmax(0,1fr)_minmax(0,1fr)_34px] min-[1280px]:grid-cols-[75px_minmax(0,1fr)_minmax(0,1fr)_40px] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2 px-1.5 min-[1280px]:px-2">
         <div>
-          {renderSortButton(
-            "N°",
-            "id",
-            evalSortCol,
-            evalSortDir,
-            handleSortEval
-          )}
+          <SortHeader
+            label="N°"
+            active={evalSortCol === "id"}
+            direction={evalSortDir}
+            onClick={() => handleSortEval("id")}
+            className="text-[14px] min-[1280px]:text-[15px]"
+          />
         </div>
         <div>
-          {renderSortButton(
-            "Nombre",
-            "nombre",
-            evalSortCol,
-            evalSortDir,
-            handleSortEval
-          )}
+          <SortHeader
+            label="Nombre"
+            active={evalSortCol === "nombre"}
+            direction={evalSortDir}
+            onClick={() => handleSortEval("nombre")}
+            className="text-[14px] min-[1280px]:text-[15px]"
+          />
         </div>
         <div>
-          {renderSortButton(
-            "Apellido",
-            "apellido",
-            evalSortCol,
-            evalSortDir,
-            handleSortEval
-          )}
+          <SortHeader
+            label="Apellido"
+            active={evalSortCol === "apellido"}
+            direction={evalSortDir}
+            onClick={() => handleSortEval("apellido")}
+            className="text-[14px] min-[1280px]:text-[15px]"
+          />
         </div>
         <div className="flex justify-center">
           <Tooltip
@@ -492,7 +448,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
               className={[
                 "inline-flex items-center justify-center transition-colors",
                 candidatosAEvaluar.length === 0
-                  ? "text-[var(--brand-primario-medio)] cursor-disabled-ch"
+                  ? "text-[var(--brand-primario-disabled)] cursor-not-allowed"
                   : "text-[var(--brand-primario-fuerte)] cursor-pointer hover:opacity-80",
               ].join(" ")}
             >
@@ -522,7 +478,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
             </p>
           </div>
         ) : (
-          <div className="flex flex-col divide-y divide-[#9FA3B0]/70">
+          <div className="flex flex-col divide-y divide-[var(--borde-medio)]/70">
             {candidatosAEvaluarOrdenados.map((c) => {
               const checked = selectedToRemoveIds.has(c.id);
               return (
@@ -569,7 +525,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
           <Card className="@container p-4 min-[1280px]:p-5">
             <form onSubmit={presionarBuscar}>
               <div className="flex items-center gap-2.5 mb-3.5">
-                <SearchIcon size={18} className="text-[#1D1B20]" />
+                <SearchIcon size={18} className="text-[var(--texto-primario)]" />
                 <h2 className="titulo-h3 text-[var(--texto-primario)]">
                   Criterios de búsqueda
                 </h2>
@@ -582,7 +538,10 @@ export function PantallaSeleccionCandidatosEvaluacion({
                     placeholder="Ej: Laura..."
                     value={criterios.nombre}
                     onChange={(e) =>
-                      onCriteriosChange({ ...criterios, nombre: e.target.value })
+                      onCriteriosChange({
+                        ...criterios,
+                        nombre: e.target.value,
+                      })
                     }
                   />
                 </FormField>
@@ -699,31 +658,31 @@ export function PantallaSeleccionCandidatosEvaluacion({
               {/* Encabezado de tabla */}
               <div className="grid grid-cols-[56px_minmax(0,1fr)_minmax(0,1fr)_36px] min-[1280px]:grid-cols-[84px_minmax(0,1fr)_minmax(0,1fr)_44px] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2 px-1.5 min-[1280px]:px-2">
                 <div>
-                  {renderSortButton(
-                    "N°",
-                    "id",
-                    searchSortCol,
-                    searchSortDir,
-                    handleSortSearch
-                  )}
+                  <SortHeader
+                    label="N°"
+                    active={searchSortCol === "id"}
+                    direction={searchSortDir}
+                    onClick={() => handleSortSearch("id")}
+                    className="text-[14px] min-[1280px]:text-[15px]"
+                  />
                 </div>
                 <div>
-                  {renderSortButton(
-                    "Nombre",
-                    "nombre",
-                    searchSortCol,
-                    searchSortDir,
-                    handleSortSearch
-                  )}
+                  <SortHeader
+                    label="Nombre"
+                    active={searchSortCol === "nombre"}
+                    direction={searchSortDir}
+                    onClick={() => handleSortSearch("nombre")}
+                    className="text-[14px] min-[1280px]:text-[15px]"
+                  />
                 </div>
                 <div>
-                  {renderSortButton(
-                    "Apellido",
-                    "apellido",
-                    searchSortCol,
-                    searchSortDir,
-                    handleSortSearch
-                  )}
+                  <SortHeader
+                    label="Apellido"
+                    active={searchSortCol === "apellido"}
+                    direction={searchSortDir}
+                    onClick={() => handleSortSearch("apellido")}
+                    className="text-[14px] min-[1280px]:text-[15px]"
+                  />
                 </div>
                 <div className="flex justify-center">
                   <Tooltip
@@ -738,7 +697,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
                       className={[
                         "inline-flex items-center justify-center transition-colors",
                         seleccionablesEnPagina.length === 0
-                          ? "text-[var(--brand-primario-medio)] cursor-disabled-ch"
+                          ? "text-[var(--brand-primario-disabled)] cursor-not-allowed"
                           : "text-[var(--brand-primario-fuerte)] cursor-pointer hover:opacity-80",
                       ].join(" ")}
                     >
@@ -769,7 +728,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
                     </p>
                   </div>
                 ) : (
-                  <div className="flex flex-col divide-y divide-[#9FA3B0]/70">
+                  <div className="flex flex-col divide-y divide-[var(--borde-medio)]/70">
                     {resultadosPaginados.map((candidato) => {
                       const yaAgregado = idsYaAgregados.has(candidato.id);
                       const seleccionado = selectedSearchIds.has(candidato.id);
@@ -783,12 +742,12 @@ export function PantallaSeleccionCandidatosEvaluacion({
                           className={[
                             "grid grid-cols-[56px_minmax(0,1fr)_minmax(0,1fr)_36px] min-[1280px]:grid-cols-[84px_minmax(0,1fr)_minmax(0,1fr)_44px] items-center px-1.5 min-[1280px]:px-2 py-2.5 text-[14px] transition-colors select-none",
                             bloqueado
-                              ? "bg-[#E2E2E4] text-[var(--texto-secundario)] cursor-pointer hover:bg-[#dadadd]"
+                              ? "bg-[var(--superficie-bloqueada)] text-[var(--texto-secundario)] cursor-pointer"
                               : yaAgregado
-                              ? "bg-[#ECEEF4] text-[var(--texto-secundario)] cursor-default"
-                              : seleccionado
-                              ? "bg-white text-[var(--brand-primario-fuerte)] font-bold outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] cursor-pointer z-10"
-                              : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80 cursor-pointer",
+                                ? "bg-[var(--superficie-marca-sutil)] text-[var(--texto-secundario)] cursor-default"
+                                : seleccionado
+                                  ? "bg-white text-[var(--brand-primario-fuerte)] font-bold outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] cursor-pointer z-10"
+                                  : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80 cursor-pointer",
                           ].join(" ")}
                         >
                           <div className="tabular-nums">{candidato.id}</div>
@@ -814,7 +773,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
                               </Tooltip>
                             ) : yaAgregado ? (
                               <Tooltip content="Ya agregado a Candidatos a evaluar">
-                                <span className="text-[var(--brand-primario-medio)]">
+                                <span className="text-[var(--brand-primario-disabled)]">
                                   <CheckCircleSelectedIcon size={20} />
                                 </span>
                               </Tooltip>
@@ -836,7 +795,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
               </div>
 
               {/* Paginación */}
-              <div className="mt-auto pt-2 border-t border-[var(--borde-neutro)]">
+              <div className="mt-auto pt-2 border-t border-[var(--borde-suave)]">
                 <Pagination
                   pageSize={searchPageSize}
                   onPageSizeChange={(size) => {
@@ -857,7 +816,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
           <Card className="flex flex-col flex-1 min-h-[580px] p-4 min-[1280px]:p-5">
             {renderContenidoCandidatosAEvaluar(false)}
 
-            <div className="mt-auto pt-4 border-t border-[var(--borde-divisor)] flex justify-end">
+            <div className="mt-auto pt-4 border-t border-[var(--borde-medio)] flex justify-end">
               <Tooltip
                 content="Agregue al menos un candidato"
                 enabled={candidatosAEvaluar.length === 0}
@@ -891,13 +850,13 @@ export function PantallaSeleccionCandidatosEvaluacion({
             aria-label="Lista de candidatos a evaluar"
             className="mx-auto w-full max-w-[920px] px-2.5 sm:px-4"
           >
-            <div className="flex flex-col rounded-t-[10px] border-t-2 border-x border-[var(--brand-primario-fuerte)] bg-[var(--superficie-secundaria)] p-4 shadow-[0_-10px_28px_rgba(37,46,78,0.24)]">
+            <div className="flex flex-col rounded-t-[10px] border-t-2 border-x border-[var(--brand-primario-fuerte)] bg-[var(--superficie-secundaria)] p-4 shadow-[var(--sombra-panel-emergente)]">
               {renderContenidoCandidatosAEvaluar(true)}
             </div>
           </div>
         )}
 
-        <div className="w-full border-t-2 border-[var(--brand-primario-fuerte)] bg-[var(--superficie-primaria)] shadow-[0_-4px_16px_rgba(37,46,78,0.16)]">
+        <div className="w-full border-t-2 border-[var(--brand-primario-fuerte)] bg-[var(--superficie-primaria)] shadow-[var(--sombra-barra-inferior)]">
           <div className="mx-auto flex max-w-[920px] flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <span
@@ -956,7 +915,7 @@ export function PantallaSeleccionCandidatosEvaluacion({
 
       <FeedbackModal
         open={modalFeedback.open}
-        variant="error"
+        variant={modalFeedback.variant}
         title={modalFeedback.title}
         message={modalFeedback.message}
         onClose={() => setModalFeedback((prev) => ({ ...prev, open: false }))}

@@ -82,7 +82,7 @@ export default function AccesoCandidatoPage() {
           </button>
         </div>
 
-        <section className="rounded-[8px] border border-[#7C8296] bg-white shadow-[0_4px_12px_rgba(37,46,78,0.10)] overflow-hidden">
+        <section className="rounded-[8px] border border-[var(--borde-tarjeta)] bg-white shadow-[var(--sombra-tarjeta)] overflow-hidden">
           <div className="p-6 flex flex-col gap-5">
             <div className="space-y-1.5">
               <h1 className="titulo-h2 text-[var(--brand-primario-fuerte)]">
@@ -105,7 +105,11 @@ export default function AccesoCandidatoPage() {
               </p>
             </div>
 
-            <form onSubmit={ingresar} className="flex flex-col gap-4" noValidate>
+            <form
+              onSubmit={ingresar}
+              className="flex flex-col gap-4"
+              noValidate
+            >
               <FormField
                 label="ID"
                 htmlFor="input-cuestionario-id"
@@ -134,7 +138,7 @@ export default function AccesoCandidatoPage() {
             </form>
 
             {/* Referencia de IDs precargados en la base de datos */}
-            <div className="pt-4 border-t border-[#E4E5EA] space-y-2">
+            <div className="pt-4 border-t border-[var(--borde-suave)] space-y-2">
               <p className="text-[12.5px] font-semibold uppercase tracking-wide text-[var(--texto-secundario)]">
                 IDs de referencia para pruebas
               </p>

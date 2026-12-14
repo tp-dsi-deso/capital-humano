@@ -27,7 +27,7 @@ export function FilterChip({
         "inline-flex items-center gap-2 rounded-[10px] px-3.5 py-2 text-[14px] font-medium transition-all duration-150 cursor-pointer select-none",
         selected
           ? "bg-[var(--brand-primario-fuerte)] text-white border border-[var(--brand-primario-fuerte)] shadow-sm"
-          : "bg-[#EFEFEF] text-[var(--texto-secundario)] border border-[#B8BAC4] hover:border-[var(--brand-primario-fuerte)]/70 shadow-xs",
+          : "bg-[var(--superficie-sutil)] text-[var(--texto-secundario)] border border-[var(--borde-suave)] hover:border-[var(--brand-primario-fuerte)]/70 shadow-xs",
         className,
       ].join(" ")}
     >

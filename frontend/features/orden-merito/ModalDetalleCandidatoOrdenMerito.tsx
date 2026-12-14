@@ -5,7 +5,7 @@ import {
   AlertCircleIcon,
   Button,
   DetailModal,
-  SpinnerStatusIcon,
+  LoadingState,
 } from "@/components/ui";
 import type { DetalleCandidatoEvaluacionesDTO } from "@/types/ordenMerito";
 import {
@@ -88,13 +88,10 @@ export function ModalDetalleCandidatoOrdenMerito({
       }
     >
       {cargando ? (
-        <div className="py-10 flex flex-col items-center justify-center gap-2.5 text-[var(--texto-secundario)]">
-          <SpinnerStatusIcon
-            size={24}
-            className="text-[var(--brand-primario-fuerte)] animate-spin"
-          />
-          <p className="text-[14px]">Cargando desglose del candidato...</p>
-        </div>
+        <LoadingState
+          variant="inline"
+          title="Cargando desglose del candidato..."
+        />
       ) : error ? (
         <div
           role="alert"
@@ -122,18 +119,15 @@ export function ModalDetalleCandidatoOrdenMerito({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#9FA3B0]/55">
+            <tbody className="divide-y divide-[var(--borde-medio)]/55">
               {detalle.evaluaciones.map((item) => {
                 const esCompleto = item.estadoCuestionario === "COMPLETO";
                 const badge = getBadgeEstadoCuestionario(
-                  item.estadoCuestionario
+                  item.estadoCuestionario,
                 );
 
                 return (
-                  <tr
-                    key={item.codigoEvaluacion}
-                    className="hover:bg-white/70 transition-colors"
-                  >
+                  <tr key={item.codigoEvaluacion}>
                     <td className="py-3 pr-2 font-medium text-[var(--brand-primario-fuerte)]">
                       {item.nombreEvaluacion}
                     </td>
@@ -145,7 +139,9 @@ export function ModalDetalleCandidatoOrdenMerito({
                       </span>
                     </td>
                     <td className="py-3 px-2 text-right font-semibold tabular-nums text-[var(--texto-primario)]">
-                      {esCompleto ? formatearPuntaje(item.puntajeObtenido) : "—"}
+                      {esCompleto
+                        ? formatearPuntaje(item.puntajeObtenido)
+                        : "—"}
                     </td>
                     <td className="py-3 px-2 tabular-nums text-[var(--texto-secundario)]">
                       {formatearFechaHoraOM(item.fechaInicio)}

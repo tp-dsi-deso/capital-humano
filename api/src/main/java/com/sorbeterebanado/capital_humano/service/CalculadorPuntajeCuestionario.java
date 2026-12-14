@@ -3,10 +3,9 @@ package com.sorbeterebanado.capital_humano.service;
 import com.sorbeterebanado.capital_humano.domain.*;
 import com.sorbeterebanado.capital_humano.dto.ResultadoCompetenciaDTO;
 import com.sorbeterebanado.capital_humano.exception.EstadoCuestionarioInvalidoException;
-import com.sorbeterebanado.capital_humano.repository.PuestoCompetenciaRepository;
-import com.sorbeterebanado.capital_humano.repository.RespuestaRepository;
-import com.sorbeterebanado.capital_humano.repository.ResultadoCompetenciaRepository;
-import com.sorbeterebanado.capital_humano.repository.ResultadoFactorRepository;
+import com.sorbeterebanado.capital_humano.repository.dao.PuestoCompetenciaDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.RespuestaDAO;
+import com.sorbeterebanado.capital_humano.repository.dao.ResultadoCompetenciaDAO;
 import com.sorbeterebanado.capital_humano.service.strategy.IEstrategiaCalculoPuntaje;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -24,10 +23,9 @@ import java.util.stream.Collectors;
 public class CalculadorPuntajeCuestionario {
 
     private final IEstrategiaCalculoPuntaje estrategia;
-    private final RespuestaRepository respuestaRepository;
-    private final ResultadoCompetenciaRepository resultadoCompetenciaRepository;
-    private final ResultadoFactorRepository resultadoFactorRepository;
-    private final PuestoCompetenciaRepository puestoCompetenciaRepository;
+    private final RespuestaDAO respuestaDAO;
+    private final ResultadoCompetenciaDAO resultadoCompetenciaDAO;
+    private final PuestoCompetenciaDAO puestoCompetenciaDAO;
 
     /**
      * Calcula y persiste resultados por factor y competencia, y fija {@code cuestionario.puntajeObtenido}.
@@ -41,7 +39,7 @@ public class CalculadorPuntajeCuestionario {
                     "Los resultados del cuestionario " + cuestionario.getId() + " ya fueron calculados");
         }
 
-        List<Respuesta> respuestas = respuestaRepository.buscarDetallePorCuestionario(cuestionario.getId());
+        List<Respuesta> respuestas = List.copyOf(respuestaDAO.buscarPorCuestionario(cuestionario.getId()));
         Map<Long, List<Respuesta>> porCompetencia = respuestas.stream().collect(Collectors.groupingBy(
                 r -> r.getPregunta().getFactor().getCompetencia().getId(), LinkedHashMap::new, Collectors.toList()));
 
@@ -61,12 +59,14 @@ public class CalculadorPuntajeCuestionario {
             resComp.setPuntaje(estrategia.calcularPuntajeCompetencia(resComp.getResultadosFactor()));
 
             cuestionario.agregarResultadoCompetencia(resComp);
-            resultadoCompetenciaRepository.save(resComp); // primero el padre...
-            resultadoFactorRepository.saveAll(resComp.getResultadosFactor()); // ...después los hijos
             resultados.add(resComp);
         }
+        if (!resultados.isEmpty() && !resultadoCompetenciaDAO.insertarLote(new LinkedHashSet<>(resultados))) {
+            throw new IllegalStateException(
+                    "No se pudieron persistir los resultados del cuestionario " + cuestionario.getId());
+        }
 
-        List<PuestoCompetencia> requisitos = puestoCompetenciaRepository.buscarPorPuesto(cuestionario.puestoEvaluado().getId());
+        List<PuestoCompetencia> requisitos = List.copyOf(puestoCompetenciaDAO.buscarPorPuesto(cuestionario.puestoEvaluado().getId()));
         cuestionario.setPuntajeObtenido(estrategia.calcularPuntajeCuestionario(resultados, requisitos));
 
         return resultados.stream()

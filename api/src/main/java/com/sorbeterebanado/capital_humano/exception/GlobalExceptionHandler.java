@@ -20,7 +20,8 @@ import java.util.List;
  * ProblemDetail: 400 para datos inválidos, 401 para credenciales incorrectas,
  * 403 para cuestionarios cerrados o falta de permisos,
  * 404 para recursos inexistentes, 409 para reglas de negocio o estados
- * inválidos y 500 para errores internos inesperados.
+ * inválidos, 500 para errores internos inesperados y 502 para errores
+ * del servicio externo de inteligencia artificial.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -110,6 +111,22 @@ public class GlobalExceptionHandler {
         String detalle = errores.isEmpty() ? "Los datos enviados son inválidos." : errores.getFirst();
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalle);
         problema.setProperty("errores", errores);
+    /**
+     * Gestiona los errores producidos durante la generación de preguntas
+     * mediante inteligencia artificial.
+     *
+     * @param ex excepción producida durante la generación.
+     * @return detalle del error del servicio externo.
+     */
+    @ExceptionHandler(ServicioIAException.class)
+    public ProblemDetail manejarErrorServicioIA(ServicioIAException ex) {
+
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_GATEWAY,
+                ex.getMessage());
+
+        problema.setProperty("codigo", "ERROR_GENERACION_IA");
+
         return problema;
     }
 

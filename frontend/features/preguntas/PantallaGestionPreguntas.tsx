@@ -18,10 +18,12 @@ import {
   Pagination,
   PlusIcon,
   SearchIcon,
-  SortArrowsIcon,
+  SortHeader,
   SpinnerStatusIcon,
   TextInput,
   Tooltip,
+  TrashIcon,
+  type FeedbackModalVariant,
 } from "@/components/ui";
 import { ApiNegocioError } from "@/lib/apiClient";
 import {
@@ -29,7 +31,7 @@ import {
   eliminarPregunta,
   obtenerDetallePregunta,
 } from "@/services/preguntaService";
-import type { SortDirection } from "@/types/evaluacion";
+import type { SortDirection } from "@/types/common";
 import type {
   CriteriosBusquedaPregunta,
   EstadoUsoPregunta,
@@ -64,7 +66,7 @@ export function PantallaGestionPreguntas() {
 
   // Modal de detalle de pregunta
   const [detalleModal, setDetalleModal] = useState<PreguntaDetalleDTO | null>(
-    null
+    null,
   );
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
 
@@ -76,7 +78,7 @@ export function PantallaGestionPreguntas() {
   // Modales de feedback
   const [modalFeedback, setModalFeedback] = useState<{
     open: boolean;
-    variant: "error" | "success" | "info";
+    variant: FeedbackModalVariant;
     title: string;
     message: string;
     detalles?: string[];
@@ -114,13 +116,13 @@ export function PantallaGestionPreguntas() {
         mostrarError(
           "Error de búsqueda",
           err,
-          "No fue posible consultar las preguntas."
+          "No fue posible consultar las preguntas.",
         );
       } finally {
         setBuscando(false);
       }
     },
-    []
+    [],
   );
 
   useEffect(() => {
@@ -144,7 +146,7 @@ export function PantallaGestionPreguntas() {
 
   const preguntaSeleccionada = useMemo(
     () => resultados.find((p) => p.id === selectedId) ?? null,
-    [resultados, selectedId]
+    [resultados, selectedId],
   );
 
   const resultadosOrdenados = useMemo(() => {
@@ -208,7 +210,7 @@ export function PantallaGestionPreguntas() {
       setSelectedId(null);
       setModalFeedback({
         open: true,
-        variant: "error",
+        variant: "warning",
         title: "Pregunta bloqueada",
         message:
           "La pregunta seleccionada se encuentra en uso o posee historial en evaluaciones y no puede ser modificada ni eliminada.",
@@ -221,7 +223,7 @@ export function PantallaGestionPreguntas() {
 
   const handleVerDetalle = async (
     e: React.MouseEvent,
-    codigoPregunta: number
+    codigoPregunta: number,
   ) => {
     e.stopPropagation();
     if (cargandoDetalle) return;
@@ -233,7 +235,7 @@ export function PantallaGestionPreguntas() {
       mostrarError(
         "Error al cargar detalle",
         err,
-        "No se pudo obtener el detalle de la pregunta."
+        "No se pudo obtener el detalle de la pregunta.",
       );
     } finally {
       setCargandoDetalle(false);
@@ -262,7 +264,7 @@ export function PantallaGestionPreguntas() {
       mostrarError(
         "Error al cargar pregunta",
         err,
-        "No se pudo obtener el detalle de la pregunta a eliminar."
+        "No se pudo obtener el detalle de la pregunta a eliminar.",
       );
     } finally {
       setCargandoDetalle(false);
@@ -298,35 +300,12 @@ export function PantallaGestionPreguntas() {
       mostrarError(
         "No se pudo eliminar la pregunta",
         err,
-        "Ocurrió un error al eliminar la pregunta."
+        "Ocurrió un error al eliminar la pregunta.",
       );
     } finally {
       setEliminando(false);
     }
   };
-
-  const renderSortHeader = (label: string, col: SortColumn) => (
-    <button
-      type="button"
-      onClick={() => handleSort(col)}
-      className="inline-flex items-center gap-1.5 font-medium text-[15px] text-[var(--texto-primario)] hover:text-[var(--brand-primario-fuerte)] cursor-pointer select-none"
-    >
-      <span>{label}</span>
-      <SortArrowsIcon
-        size={15}
-        className={
-          sortCol === col
-            ? "text-[var(--brand-primario-fuerte)]"
-            : "text-[var(--texto-primario)]/70"
-        }
-      />
-      {sortCol === col && (
-        <span className="text-[10px] text-[var(--brand-primario-fuerte)]">
-          {sortDir === "asc" ? "▲" : "▼"}
-        </span>
-      )}
-    </button>
-  );
 
   const detalleFooterNote = useMemo(() => {
     if (!detalleModal) return null;
@@ -387,20 +366,11 @@ export function PantallaGestionPreguntas() {
     </div>
   );
 
-  const renderTablaOpcionesDetalle = (
-    detalle: PreguntaDetalleDTO,
-    isDanger = false
-  ) => (
-    <div className="overflow-x-auto">
+  const renderTablaOpcionesDetalle = (detalle: PreguntaDetalleDTO) => (
+    <div className="overflow-x-auto rounded-[4px] bg-[var(--superficie-primaria)] px-3 py-1">
       <table className="w-full min-w-[480px] border-collapse text-left text-[14px]">
-        <thead className="sticky top-0 z-10 bg-[var(--superficie-secundaria)]">
-          <tr
-            className={`border-b-2 ${
-              isDanger
-                ? "border-[var(--estado-error-fuerte)]/60"
-                : "border-[var(--brand-primario-fuerte)]"
-            } text-[var(--texto-primario)]`}
-          >
+        <thead className="sticky top-0 z-10 bg-[var(--superficie-primaria)]">
+          <tr className="border-b-2 border-[var(--brand-primario-fuerte)] text-[var(--texto-primario)]">
             <th className="py-2.5 pr-2 font-semibold w-[48px]">N°</th>
             <th className="py-2.5 px-2 font-semibold">Opción de respuesta</th>
             <th className="py-2.5 pl-2 font-semibold text-right w-[125px]">
@@ -408,12 +378,9 @@ export function PantallaGestionPreguntas() {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[var(--borde-divisor)]/55">
+        <tbody className="divide-y divide-[var(--brand-primario-fuerte)]/60">
           {detalle.opciones.map((op) => (
-            <tr
-              key={op.orden}
-              className="hover:bg-white/70 transition-colors"
-            >
+            <tr key={op.orden}>
               <td className="py-2.5 pr-2 tabular-nums text-[var(--texto-primario)]">
                 {op.orden}
               </td>
@@ -448,7 +415,7 @@ export function PantallaGestionPreguntas() {
         <Card>
           <form onSubmit={presionarBuscar}>
             <div className="flex items-center gap-2.5 mb-4">
-              <SearchIcon size={18} className="text-[#1D1B20]" />
+              <SearchIcon size={18} className="text-[var(--texto-primario)]" />
               <h2 className="titulo-h3 text-[var(--texto-primario)]">
                 Criterios de búsqueda
               </h2>
@@ -588,9 +555,30 @@ export function PantallaGestionPreguntas() {
           <div className="overflow-x-auto flex-1 flex flex-col">
             <div className="min-w-[700px] flex-1 flex flex-col">
               <div className="grid grid-cols-[1.1fr_1.15fr_2fr_76px] items-center border-b-2 border-[var(--brand-primario-fuerte)] pb-2.5 px-2">
-                <div>{renderSortHeader("Competencia", "competencia")}</div>
-                <div>{renderSortHeader("Factor", "factor")}</div>
-                <div>{renderSortHeader("Pregunta", "pregunta")}</div>
+                <div>
+                  <SortHeader
+                    label="Competencia"
+                    active={sortCol === "competencia"}
+                    direction={sortDir}
+                    onClick={() => handleSort("competencia")}
+                  />
+                </div>
+                <div>
+                  <SortHeader
+                    label="Factor"
+                    active={sortCol === "factor"}
+                    direction={sortDir}
+                    onClick={() => handleSort("factor")}
+                  />
+                </div>
+                <div>
+                  <SortHeader
+                    label="Pregunta"
+                    active={sortCol === "pregunta"}
+                    direction={sortDir}
+                    onClick={() => handleSort("pregunta")}
+                  />
+                </div>
                 <span aria-hidden="true" />
               </div>
 
@@ -609,7 +597,7 @@ export function PantallaGestionPreguntas() {
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col divide-y divide-[#9FA3B0]/70">
+                <div className="flex flex-col divide-y divide-[var(--borde-medio)]/70">
                   {resultadosPaginados.map((p) => {
                     const seleccionada = selectedId === p.id;
                     const noEditable = !p.editable;
@@ -622,10 +610,10 @@ export function PantallaGestionPreguntas() {
                         className={[
                           "grid grid-cols-[1.1fr_1.15fr_2fr_76px] items-center px-2 py-3 text-[14px] transition-colors select-none cursor-pointer",
                           noEditable
-                            ? "bg-[#E2E2E4] text-[var(--texto-secundario)] hover:bg-[#dadadd]"
+                            ? "bg-[var(--superficie-bloqueada)] text-[var(--texto-secundario)]"
                             : seleccionada
-                            ? "bg-white text-[var(--brand-primario-fuerte)] outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] z-10"
-                            : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80",
+                              ? "bg-white text-[var(--brand-primario-fuerte)] outline-2 -outline-offset-2 outline-[var(--brand-primario-fuerte)] rounded-[3px] z-10"
+                              : "bg-transparent text-[var(--texto-primario)] hover:bg-white/80",
                         ].join(" ")}
                       >
                         <div
@@ -694,7 +682,7 @@ export function PantallaGestionPreguntas() {
             </div>
           </div>
 
-          <div className="mt-auto pt-2 border-t border-[#D9D9D9]">
+          <div className="mt-auto pt-2 border-t border-[var(--borde-suave)]">
             <Pagination
               pageSize={pageSize}
               pageSizeOptions={[10, 25, 50]}
@@ -713,11 +701,8 @@ export function PantallaGestionPreguntas() {
       {/* Modal: Detalles de pregunta */}
       <DetailModal
         open={Boolean(detalleModal)}
-        title={
-          detalleModal
-            ? `Detalles de pregunta #${detalleModal.id} - ${detalleModal.nombrePregunta}`
-            : ""
-        }
+        titleIcon={<EyeIcon size={22} />}
+        title={detalleModal ? detalleModal.nombrePregunta : ""}
         onClose={() => setDetalleModal(null)}
         headerContent={
           detalleModal && renderCabeceraPreguntaDetalle(detalleModal)
@@ -726,10 +711,7 @@ export function PantallaGestionPreguntas() {
           detalleModal && (
             <span>
               Total ponderación:{" "}
-              {detalleModal.opciones.reduce(
-                (acc, o) => acc + o.ponderacion,
-                0
-              )}{" "}
+              {detalleModal.opciones.reduce((acc, o) => acc + o.ponderacion, 0)}{" "}
               puntos
             </span>
           )
@@ -744,9 +726,10 @@ export function PantallaGestionPreguntas() {
       <DetailModal
         open={Boolean(confirmandoBajaDetalle)}
         variant="danger"
+        titleIcon={<TrashIcon size={22} />}
         title={
           confirmandoBajaDetalle
-            ? `¿Eliminar pregunta? #${confirmandoBajaDetalle.id} - ${confirmandoBajaDetalle.nombrePregunta}`
+            ? `Eliminar ${confirmandoBajaDetalle.nombrePregunta}`
             : ""
         }
         onClose={() => !eliminando && setConfirmandoBajaDetalle(null)}
@@ -761,7 +744,7 @@ export function PantallaGestionPreguntas() {
               Total ponderación:{" "}
               {confirmandoBajaDetalle.opciones.reduce(
                 (acc, o) => acc + o.ponderacion,
-                0
+                0,
               )}{" "}
               puntos
             </span>
@@ -789,7 +772,7 @@ export function PantallaGestionPreguntas() {
         }
       >
         {confirmandoBajaDetalle &&
-          renderTablaOpcionesDetalle(confirmandoBajaDetalle, true)}
+          renderTablaOpcionesDetalle(confirmandoBajaDetalle)}
       </DetailModal>
 
       {/* Modales de feedback */}

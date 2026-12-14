@@ -12,5 +12,5 @@ import java.util.List;
  */
 public record EvaluacionAltaDTO(
                 @NotNull(message = "Debe seleccionar un puesto válido.") @Positive(message = "Debe seleccionar un puesto válido.") Long puestoId,
-                @NotEmpty(message = "Debe seleccionar al menos un candidato para evaluar.") List<@NotNull(message = "Todos los códigos de candidato deben ser mayores a cero.") @Positive(message = "Todos los códigos de candidato deben ser mayores a cero.") Long> candidatosIds) {
+                @NotEmpty(message = "Debe seleccionar al menos un candidato para evaluar.") List<@NotNull(message = "Todos los códigos de candidato deben ser mayores a cero.") @Positive(message = "Todos los códigos de candidato deben ser mayores a cero.") Long> candidatosNros) {
 }

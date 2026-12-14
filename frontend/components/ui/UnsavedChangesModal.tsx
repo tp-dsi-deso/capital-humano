@@ -25,11 +25,11 @@ export function UnsavedChangesModal({
   return (
     <ConfirmModal
       open={open}
+      variant="warning"
       title={title}
       message={message}
       cancelLabel={stayLabel}
       confirmLabel={discardLabel}
-      confirmVariant="danger"
       onCancel={onStay}
       onConfirm={onDiscard}
     />
