@@ -33,8 +33,7 @@ public class Consultor {
     @Column(nullable = false, unique = true, length = 15)
     private String usuarioIdLdap;
 
-    // Largo 20 según el requerimiento de los CU. Si se persiste un hash (ej. BCrypt
-    // = 60 chars), ampliar a más.
-    @Column(nullable = false, length = 20)
+    // Almacena el hash BCrypt (60 caracteres); la contraseña ingresada se valida con máx. 20 en el DTO.
+    @Column(nullable = false, length = 100)
     private String password;
 }
