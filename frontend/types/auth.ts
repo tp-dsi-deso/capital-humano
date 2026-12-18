@@ -1,5 +1,5 @@
 /**
- * DTOs y tipos de sesión para el login de consultor y candidato (Autenticar usuario).
+ * DTOs y tipos de sesión para el login de consultor y candidato (autenticar usuario).
  * Alineados 1:1 con los Java records del backend `capital-humano`:
  * - LoginConsultorRequestDTO.java
  * - LoginCandidatoRequestDTO.java
