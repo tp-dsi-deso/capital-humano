@@ -263,6 +263,75 @@
   }
 }
 
+/* Animaciones de bienvenida, selector y errores del login (CU 01) */
+@keyframes ch-login-geo-reveal {
+  from {
+    opacity: 0;
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    opacity: 1;
+    clip-path: circle(88% at 50% 50%);
+  }
+}
+
+@keyframes ch-login-splash-box {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+    clip-path: inset(0 45% 0 45%);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes ch-login-splash-text {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ch-login-popup {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ch-login-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ch-login-error-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* COMPONENTES Y UTILIDADES */
 @layer components {
   /* FONDOS POR MÓDULO */
@@ -341,6 +410,52 @@
 
   .animate-tooltip-in {
     animation: ch-fade-in 110ms ease-out backwards; /* Aparición rápida de tooltips */
+  }
+
+  .animate-login-geo-reveal {
+    animation: ch-login-geo-reveal 1450ms cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+  }
+
+  .animate-login-splash-box {
+    animation: ch-login-splash-box 850ms cubic-bezier(0.25, 0.1, 0.25, 1) 650ms backwards;
+  }
+
+  .animate-login-splash-text {
+    animation: ch-login-splash-text 680ms cubic-bezier(0.25, 0.1, 0.25, 1) 1150ms backwards;
+  }
+
+  .animate-login-popup {
+    animation: ch-login-popup 760ms cubic-bezier(0.25, 0.1, 0.25, 1) 380ms backwards;
+  }
+
+  .animate-login-card-enter {
+    animation: ch-login-card-enter 620ms cubic-bezier(0.22, 0.61, 0.36, 1) 220ms backwards;
+  }
+
+  .animate-login-switch-enter {
+    animation: ch-fade-in 560ms ease-out 300ms backwards;
+  }
+
+  .animate-login-error-slide {
+    animation: ch-login-error-slide 480ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  }
+
+  .ch-login-panel-transition {
+    transition: width 880ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 600ms ease-in-out;
+  }
+
+  .ch-login-geo-transition {
+    transition: scale 1150ms cubic-bezier(0.4, 0, 0.2, 1),
+      translate 1150ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform 1150ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 1100ms ease-in-out;
+  }
+
+  .ch-login-subtitle-transition {
+    transition: opacity 560ms cubic-bezier(0.4, 0, 0.2, 1),
+      scale 560ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform 560ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   /* TIPOGRAFÍA */
@@ -460,7 +575,20 @@
   .animate-stagger-in,
   .animate-view-enter,
   .animate-step-forward,
-  .animate-step-backward {
+  .animate-step-backward,
+  .animate-login-geo-reveal,
+  .animate-login-splash-box,
+  .animate-login-splash-text,
+  .animate-login-popup,
+  .animate-login-card-enter,
+  .animate-login-switch-enter,
+  .animate-login-error-slide {
     animation: none !important;
+  }
+
+  .ch-login-panel-transition,
+  .ch-login-geo-transition,
+  .ch-login-subtitle-transition {
+    transition: none !important;
   }
 }

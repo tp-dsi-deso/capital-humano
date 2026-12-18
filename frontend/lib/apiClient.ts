@@ -1,4 +1,4 @@
-import type { ConsultorActivo } from "@/types/evaluacion";
+import { obtenerSesionConsultor } from "@/lib/authSession";
 
 /**
  * URL base de la API Spring Boot (`capital-humano`).
@@ -7,19 +7,6 @@ import type { ConsultorActivo } from "@/types/evaluacion";
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"
 ).replace(/\/+$/, "");
-
-/**
- * Consultor activo temporal hasta integrar autenticación real.
- * El backend normaliza `X-Usuario-Ldap` a mayúsculas antes de consultar la BD.
- */
-export const CONSULTOR_ACTIVO: ConsultorActivo = {
-  idLdap: (process.env.NEXT_PUBLIC_CONSULTOR_LDAP || "MGONZALEZ")
-    .trim()
-    .toUpperCase(),
-  nombreCompleto:
-    process.env.NEXT_PUBLIC_CONSULTOR_NOMBRE || "Mariana González",
-  rol: process.env.NEXT_PUBLIC_CONSULTOR_ROL || "Consultor RRHH",
-};
 
 /**
  * Error tipado devuelto por la API de negocio (ProblemDetail RFC 9457 de `GlobalExceptionHandler`).
@@ -48,27 +35,34 @@ export class ApiNegocioError extends Error {
 
 /**
  * Devuelve los headers de identificación del consultor esperados por los controllers
- * (`X-Usuario-Ldap`) combinados con headers adicionales opcionales.
+ * (`X-Usuario-Ldap`) tomando la sesión activa, combinados con headers adicionales opcionales.
  */
 export function getConsultorHeaders(
   extraHeaders?: Record<string, string>
 ): Record<string, string> {
+  const sesion = obtenerSesionConsultor();
+  if (!sesion?.usuarioIdLdap) {
+    return { ...extraHeaders };
+  }
   return {
-    "X-Usuario-Ldap": CONSULTOR_ACTIVO.idLdap,
+    "X-Usuario-Ldap": sesion.usuarioIdLdap,
     ...extraHeaders,
   };
 }
 
 /**
- * Ejecuta una petición HTTP con `fetch` traduciendo fallos de red/conexión a un
- * mensaje legible en español.
+ * Ejecuta una petición HTTP con `fetch` incluyendo cookies de sesión (`JSESSIONID`)
+ * por defecto y traduciendo fallos de red/conexión a un mensaje legible en español.
  */
 export async function ejecutarFetch(
   input: string,
   init?: RequestInit
 ): Promise<Response> {
   try {
-    return await fetch(input, init);
+    return await fetch(input, {
+      ...init,
+      credentials: init?.credentials ?? "include",
+    });
   } catch {
     throw new Error(
       "No se pudo conectar con el servidor. Intente nuevamente en unos instantes.",

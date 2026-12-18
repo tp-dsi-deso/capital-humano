@@ -144,6 +144,31 @@ public interface CuestionarioRepository extends JpaRepository<Cuestionario, Long
                         @Param("clave") String clave, @Param("estados") Collection<EstadoCuestionario> estados);
 
         /**
+         * Login del candidato sin restringir el estado del cuestionario: permite que
+         * cuestionarios cerrados o vencidos accedan al cuestionario a través del login para 
+         * informar el motivo.
+         *
+         * @param tipoDoc tipo de documento.
+         * @param nroDoc  número de documento.
+         * @param clave   clave de ingreso (comparación exacta).
+         * @return el cuestionario con candidato y puesto cargados, o vacío.
+         */
+        @Query("""
+                        select c from Cuestionario c 
+                        join fetch c.candidato ca 
+                        join fetch c.evaluacion e 
+                        join fetch e.puesto
+                        where c.claveIngreso = :clave
+                          and ca.eliminado = false 
+                          and lower(ca.tipoDoc) = lower(:tipoDoc) 
+                          and ca.nroDoc = :nroDoc
+                        """)
+        Optional<Cuestionario> buscarPorCredencialesEnCualquierEstado(
+                        @Param("tipoDoc") String tipoDoc,
+                        @Param("nroDoc") String nroDoc,
+                        @Param("clave") String clave);
+
+        /**
          * Busca Ids de los bloques sin completar de un cuestionario, del menor
          * {@code numeroBloque} al mayor.
          *

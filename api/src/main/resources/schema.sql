@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS public.consultor (
     email           VARCHAR(150),
     rol             VARCHAR(50),
     usuario_id_ldap VARCHAR(15)  NOT NULL,
-    "password"      VARCHAR(20)  NOT NULL,
+    "password"      VARCHAR(100) NOT NULL,
     CONSTRAINT uk_consultor_usuario_id_ldap UNIQUE (usuario_id_ldap)
 );
 

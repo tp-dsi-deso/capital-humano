@@ -5,11 +5,13 @@ import com.sorbeterebanado.capital_humano.dto.LoginConsultorRequestDTO;
 import com.sorbeterebanado.capital_humano.dto.LoginResponseDTO;
 import com.sorbeterebanado.capital_humano.exception.CredencialesInvalidasException;
 import com.sorbeterebanado.capital_humano.repository.dao.ConsultorDAO;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -21,17 +23,22 @@ class GestorLoginConsultorTest {
     @Mock
     private ConsultorDAO consultorDAO;
 
-    @InjectMocks
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private GestorLoginConsultor gestor;
 
-    private Consultor consultor(String rol) {
+    @BeforeEach
+    void setUp() {
+        gestor = new GestorLoginConsultor(consultorDAO, passwordEncoder);
+    }
+
+    private Consultor consultor(String rol, String passwordPlano) {
         return Consultor.builder().id(2L).nombre("Juan").apellido("Pérez")
-                .usuarioIdLdap("JPEREZ").password("Pass5678").rol(rol).build();
+                .usuarioIdLdap("JPEREZ").password(passwordEncoder.encode(passwordPlano)).rol(rol).build();
     }
 
     @Test
-    void autenticar_consultorValido_devuelveSusDatosConPerfilConsultor() {
-        when(consultorDAO.buscarPorCredenciales("JPEREZ", "Pass5678")).thenReturn(consultor("CONSULTOR"));
+    void autenticar_consultorValido_devuelveSusDatosConPerfilConsultorYUsuarioLdap() {
+        when(consultorDAO.buscarPorIdLdap("JPEREZ")).thenReturn(consultor("CONSULTOR", "Pass5678"));
 
         LoginResponseDTO respuesta = gestor.autenticar(new LoginConsultorRequestDTO("JPEREZ", "Pass5678"));
 
@@ -40,44 +47,43 @@ class GestorLoginConsultorTest {
         assertThat(respuesta.nombreCompleto()).isEqualTo("Pérez, Juan");
         assertThat(respuesta.permisos()).isEqualTo("CONSULTOR");
         assertThat(respuesta.cuestionarioId()).isNull();
+        assertThat(respuesta.usuarioIdLdap()).isEqualTo("JPEREZ");
         assertThat(respuesta.mensaje()).contains("Juan");
     }
 
     @Test
     void autenticar_usuarioEnMinusculasYConEspacios_seNormalizaAMayusculas() {
-        when(consultorDAO.buscarPorCredenciales("JPEREZ", " Pass5678")).thenReturn(consultor("CONSULTOR"));
+        when(consultorDAO.buscarPorIdLdap("JPEREZ")).thenReturn(consultor("CONSULTOR", " Pass5678"));
 
         LoginResponseDTO respuesta = gestor.autenticar(new LoginConsultorRequestDTO("  jperez ", " Pass5678"));
 
         assertThat(respuesta.exito()).isTrue();
+        assertThat(respuesta.usuarioIdLdap()).isEqualTo("JPEREZ");
     }
 
     @Test
-    void autenticar_consultorAdmin_tienePerfilAdmin() {
-        Consultor admin = Consultor.builder().id(1L).nombre("Mariana").apellido("González")
-                .usuarioIdLdap("MGONZALEZ").password("Pass1234").rol("ADMIN").build();
-        when(consultorDAO.buscarPorCredenciales("MGONZALEZ", "Pass1234")).thenReturn(admin);
-
-        LoginResponseDTO respuesta = gestor.autenticar(new LoginConsultorRequestDTO("MGONZALEZ", "Pass1234"));
-
-        assertThat(respuesta.permisos()).isEqualTo("ADMIN");
-        assertThat(respuesta.nombreCompleto()).isEqualTo("González, Mariana");
-    }
-
-    @Test
-    void autenticar_consultorSinRol_seTrataComoConsultor() {
-        when(consultorDAO.buscarPorCredenciales("JPEREZ", "Pass5678")).thenReturn(consultor(null));
+    void autenticar_consultorSinRol_devuelvePerfilConsultor() {
+        when(consultorDAO.buscarPorIdLdap("JPEREZ")).thenReturn(consultor(null, "Pass5678"));
 
         assertThat(gestor.autenticar(new LoginConsultorRequestDTO("JPEREZ", "Pass5678")).permisos())
                 .isEqualTo("CONSULTOR");
     }
 
     @Test
-    void autenticar_credencialesIncorrectas_lanzaCredencialesInvalidas() {
-        when(consultorDAO.buscarPorCredenciales("JPEREZ", "mala")).thenReturn(null);
+    void autenticar_usuarioInexistente_lanzaCredencialesInvalidas() {
+        when(consultorDAO.buscarPorIdLdap("NOEXISTE")).thenReturn(null);
 
-        assertThatThrownBy(() -> gestor.autenticar(new LoginConsultorRequestDTO("JPEREZ", "mala")))
+        assertThatThrownBy(() -> gestor.autenticar(new LoginConsultorRequestDTO("NOEXISTE", "Pass5678")))
                 .isInstanceOf(CredencialesInvalidasException.class)
-                .hasMessage("Usuario o contraseña incorrectos.");
+                .hasMessage("No se encontró ningún consultor con dichos datos");
+    }
+
+    @Test
+    void autenticar_passwordIncorrecto_lanzaCredencialesInvalidas() {
+        when(consultorDAO.buscarPorIdLdap("JPEREZ")).thenReturn(consultor("CONSULTOR", "Pass5678"));
+
+        assertThatThrownBy(() -> gestor.autenticar(new LoginConsultorRequestDTO("JPEREZ", "pass5678")))
+                .isInstanceOf(CredencialesInvalidasException.class)
+                .hasMessage("No se encontró ningún consultor con dichos datos");
     }
 }

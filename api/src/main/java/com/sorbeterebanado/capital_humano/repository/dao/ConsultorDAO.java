@@ -101,18 +101,4 @@ public class ConsultorDAO {
     public Consultor buscarPorIdLdap(String idLdap) {
         return idLdap == null ? null : repository.findByUsuarioIdLdap(idLdap).orElse(null);
     }
-
-    /**
-     * Login de consultor: busca por usuario y contraseña exactos.
-     *
-     * @param usuario  usuario LDAP.
-     * @param password contraseña.
-     * @return el consultor, o {@code null} si las credenciales no coinciden.
-     */
-    public Consultor buscarPorCredenciales(String usuario, String password) {
-        if (usuario == null || password == null) {
-            return null;
-        }
-        return repository.findByUsuarioIdLdapAndPassword(usuario, password).orElse(null);
-    }
 }

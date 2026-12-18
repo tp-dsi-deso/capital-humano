@@ -175,25 +175,36 @@ docker exec -i capital-humano-db psql -U ch_user -d ch_db -v ON_ERROR_STOP=1 < a
 
 ---
 
-## Autenticación (CU 01)
+## Autenticación (CU 01) y Spring Security
 
-Consultores y candidatos ingresan con datos distintos y reciben respuestas distintas:
+La API utiliza **Spring Security** con sesiones HTTP (`JSESSIONID`), control de acceso por roles (`CONSULTOR`, `CANDIDATO`) y contraseñas de consultores cifradas con **BCrypt** en `data.sql`.
 
-| Perfil | Endpoint | Datos de ingreso | Respuesta |
+> **Importante tras actualizar a BCrypt:** si ya existía un volumen Docker previo de PostgreSQL con contraseñas en texto plano y `VARCHAR(20)`, recrearlo con `docker compose down -v && docker compose up -d` antes de iniciar sesión.
+
+| Operación | Endpoint | Datos / Acceso | Respuesta |
 | --- | --- | --- | --- |
-| Consultor (`CONSULTOR`, `ADMIN`) | `POST /auth/consultor/login` | `usuario`, `password` | Datos del consultor y su perfil |
-| Candidato (`CANDIDATO`) | `POST /auth/candidato/login` | `tipoDocumento`, `nroDocumento`, `clave` (8 caracteres, la recibida al ser evaluado) | Datos del candidato y el `cuestionarioId` que debe realizar |
+| Login consultor (`CONSULTOR`) | `POST /auth/consultor/login` | `usuario`, `password` (público) | Datos del consultor (`usuarioIdLdap`, `permisos`) + cookie `JSESSIONID` |
+| Login candidato (`CANDIDATO`) | `POST /auth/candidato/login` | `tipoDocumento`, `nroDocumento`, `clave` (8 caracteres, público) | Datos del candidato y `cuestionarioId` (en cualquier estado; CU 26 gestiona cierres/vencimientos) + cookie `JSESSIONID` |
+| Consultar sesión activa | `GET /auth/me` | Requiere sesión (`JSESSIONID`) | Datos de sesión del usuario autenticado (`200`) o `401` |
+| Cerrar sesión | `POST /auth/logout` | Público | Invalida la sesión HTTP (`204 No Content`) |
 
-Ejemplos (datos del seed):
+Reglas de autorización por ruta:
+- `/cuestionarios/**` requiere rol `CANDIDATO`.
+- `/preguntas/**`, `/evaluaciones/**`, `/orden-merito/**`, `/candidatos/**`, `/puestos/**` y `/competencias/**` requieren rol `CONSULTOR`.
+
+Ejemplos con `curl` guardando y reutilizando la cookie de sesión (`-c` / `-b`, datos del seed):
 
 ```bash
-# Consultor
-curl -X POST http://localhost:8080/auth/consultor/login \
+# Consultor (seed: MGONZALEZ/Pass1234, JPEREZ/Pass5678, LRODRIGUEZ/Pass9012)
+curl -c cookies.txt -X POST http://localhost:8080/auth/consultor/login \
   -H "Content-Type: application/json" \
   -d '{"usuario":"JPEREZ","password":"Pass5678"}'
 
+# Consultar sesión activa con la cookie recibida
+curl -b cookies.txt http://localhost:8080/auth/me
+
 # Candidato
-curl -X POST http://localhost:8080/auth/candidato/login \
+curl -c cookies_cand.txt -X POST http://localhost:8080/auth/candidato/login \
   -H "Content-Type: application/json" \
   -d '{"tipoDocumento":"DNI","nroDocumento":"39441208","clave":"NP34QR56"}'
 ```
@@ -201,10 +212,10 @@ curl -X POST http://localhost:8080/auth/candidato/login \
 Respuesta exitosa (`200`):
 
 ```json
-{ "idUsuario": 2, "nombreCompleto": "Pérez, Juan", "permisos": "CONSULTOR", "exito": true, "mensaje": "Bienvenido/a, Juan.", "cuestionarioId": null }
+{ "idUsuario": 2, "nombreCompleto": "Pérez, Juan", "permisos": "CONSULTOR", "exito": true, "mensaje": "Bienvenido/a, Juan.", "cuestionarioId": null, "usuarioIdLdap": "JPEREZ" }
 ```
 
-Códigos de error: `400` datos inválidos (Bean Validation sobre el DTO de entrada) y `401` credenciales incorrectas (también si el cuestionario del candidato ya no está ACTIVO ni EN_PROCESO). El mensaje del `401` es genérico a propósito: no indica si falló el usuario, el documento o la clave.
+Códigos de error (formato RFC 9457 `ProblemDetail`): `400` datos inválidos (Bean Validation), `401` credenciales incorrectas o falta de sesión activa y `403` rol sin permisos sobre la ruta solicitada.
 
 ---
 

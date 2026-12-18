@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -93,6 +94,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CredencialesInvalidasException.class)
     public ProblemDetail manejarCredencialesInvalidas(CredencialesInvalidasException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    /**
+     * Traduce accesos denegados por falta de permisos o rol insuficiente a 403 Forbidden.
+     *
+     * @param ex excepción lanzada por Spring Security al denegar autorización.
+     * @return detalle del error en formato ProblemDetail.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail manejarAccesoDenegado(AccessDeniedException ex) {
+        String detalle = (ex.getMessage() != null && !ex.getMessage().isBlank())
+                ? ex.getMessage()
+                : "No tiene permisos para acceder a este recurso.";
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, detalle);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

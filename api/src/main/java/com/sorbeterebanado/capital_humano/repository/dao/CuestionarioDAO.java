@@ -165,6 +165,26 @@ public class CuestionarioDAO {
     }
 
     /**
+     * Login del candidato en cualquier estado del cuestionario: busca un cuestionario
+     * asociado a esa clave de ingreso y a un candidato activo con ese documento, sin
+     * filtrar por estado. 
+     *
+     * @param tipoDocumento tipo de documento.
+     * @param nroDocumento  número de documento.
+     * @param clave         clave de ingreso.
+     * @return el cuestionario con candidato y puesto, o {@code null} si las credenciales no coinciden.
+     */
+    public Cuestionario buscarPorCredenciales(String tipoDocumento, String nroDocumento, String clave) {
+        if (Texto.esVacio(tipoDocumento) || Texto.esVacio(nroDocumento) || Texto.esVacio(clave)) {
+            return null;
+        }
+        return repository.buscarPorCredencialesEnCualquierEstado(
+                Texto.normalizar(tipoDocumento),
+                Texto.normalizar(nroDocumento),
+                Texto.normalizar(clave)).orElse(null);
+    }
+
+    /**
      * Indica si ya existe un cuestionario con esa clave de ingreso.
      *
      * @param claveIngreso clave a verificar.

@@ -281,10 +281,12 @@ INSERT INTO public.puesto_competencia (puntaje_minimo, competencia_id, puesto_id
     ON CONFLICT DO NOTHING;
 
 -- 8) CONSULTOR (usuario_id_ldap en mayúsculas)
+-- Contraseñas de prueba (almacenadas como hash BCrypt):
+-- MGONZALEZ -> Pass1234 | JPEREZ -> Pass5678 | LRODRIGUEZ -> Pass9012
 INSERT INTO public.consultor (id, apellido, email, nombre, "password", rol, usuario_id_ldap) VALUES
-    (1, 'González', 'mgonzalez@capitalhumano.com', 'Mariana', 'Pass1234', 'ADMIN', 'MGONZALEZ'),
-    (2, 'Pérez', 'jperez@capitalhumano.com', 'Juan', 'Pass5678', 'CONSULTOR', 'JPEREZ'),
-    (3, 'Rodríguez', 'lrodriguez@capitalhumano.com', 'Lucía', 'Pass9012', 'CONSULTOR', 'LRODRIGUEZ')
+    (1, 'González', 'mgonzalez@capitalhumano.com', 'Mariana', '$2a$10$L8ZdQNm0DJ1MTNzfUk2KTeADnQXt5fVXr7p/8iveyUpQyGj1xexYW', 'CONSULTOR', 'MGONZALEZ'),
+    (2, 'Pérez', 'jperez@capitalhumano.com', 'Juan', '$2a$10$v2Az91TVbzcECGB70qKA2eqojcgGkv6o9CP82sDNMfl/ge33pYmeO', 'CONSULTOR', 'JPEREZ'),
+    (3, 'Rodríguez', 'lrodriguez@capitalhumano.com', 'Lucía', '$2a$10$g8I3exA.ZrLr0HS7JAVP/OJ4wHWhpu28thiq..1nd4YqhqRY9nfqa', 'CONSULTOR', 'LRODRIGUEZ')
     ON CONFLICT DO NOTHING;
 
 -- 9) CONFIGURACION_GENERAL (3 accesos, bloques de 2 preguntas, 7 días activo, 60 min en proceso)
