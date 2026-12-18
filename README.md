@@ -1,10 +1,10 @@
- Capital Humano — Gestión de Evaluaciones de Perfiles
+# Capital Humano — Gestión de Evaluaciones de Perfiles
 
 Trabajo Práctico Integrador de **Desarrollo de Software** — UTN Facultad Regional Santa Fe (2026).
 
 **Integrantes:** Acevedo, Salomón, Savini, Privitello.
 
-Sistema web para la administración del banco de preguntas por competencias y factores, generación de evaluaciones para candidatos con claves aleatorias, resolución de cuestionarios por bloques con control de tiempo e ingresos, y emisión y exportación de órdenes de mérito.
+Sistema web (`/api` en Spring Boot y `/frontend` en Next.js) para la autenticación por roles, alta de puestos, competencias y factores, administración del banco de preguntas (incluyendo generación asistida por IA), generación de evaluaciones con claves aleatorias, resolución de cuestionarios por bloques con control de tiempo e ingresos, y emisión y exportación de órdenes de mérito.
 
 ---
 
@@ -20,12 +20,13 @@ Antes de ejecutar el proyecto, asegurarse de tener instalado:
 
 ## Cómo ejecutar el proyecto localmente
 
-### 1. Descargar el repositorio desde release ("Entrega TP - Capital Humano")
+### 1. Obtener el repositorio
 
-Descargar la versión y descomprimir, tal que quedaría un archivo llamado 'capital-humano-1.0.0'. Pararse desde la terminal en el archivo. 
+Clonar el repositorio o descargar y descomprimir el último release desde GitHub, y ubicarse en la carpeta raíz del proyecto:
 
 ```bash
-cd capital-humano-1.0.0
+git clone https://github.com/tp-dsi-deso/capital-humano.git
+cd capital-humano
 ```
 
 ### 2. Levantar la base de datos (PostgreSQL 17)
@@ -124,7 +125,30 @@ Luego abrir en el navegador: **[http://localhost:3000](http://localhost:3000)**
 
 ## Cómo probar los casos de uso en la aplicación
 
-Al abrir `http://localhost:3000`, la pantalla inicial permite ingresar con dos perfiles: perfil consultor y perfil candidato.
+Al abrir `http://localhost:3000`, la pantalla inicial permite ingresar como **Consultor** o **Candidato** (CU 01).
+
+### Credenciales de prueba (precargadas por `data.sql`)
+
+| Perfil | Credenciales | Escenario |
+| --- | --- | --- |
+| Consultor | `MGONZALEZ` / `Pass1234`, `JPEREZ` / `Pass5678`, `LRODRIGUEZ` / `Pass9012` | Acceso a todos los módulos de gestión |
+| Candidato | `DNI 39441208` / clave `NP34QR56` | Cuestionario `#4` (`ACTIVO`, iniciar desde cero) |
+| Candidato | `DNI 41203891` / clave `ST78UV92` | Cuestionario `#5` (`EN_PROCESO`, 1/3 accesos, reanudar) |
+| Candidato | `DNI 38123456` / clave `AB12CD34` | Cuestionario `#1` (`COMPLETO`, ya finalizado) |
+| Candidato | `DNI 37812340` / clave `WX23YZ45` | Cuestionario `#6` (3/3 accesos, cierre por exceso) |
+| Candidato | `DNI 36509112` / clave `BC67DF89` | Cuestionario `#7` (vencido en proceso) |
+| Candidato | `DNI 38904512` / clave `GH34JK56` | Cuestionario `#8` (activo vencido, sin contestar) |
+
+### Pantallas principales del frontend
+
+- `/` — Login de consultor y candidato (CU 01) y `/salir` para cierre de sesión.
+- `/consultor` — Menú principal del consultor.
+- `/puestos` y `/puestos/alta` — Gestor de puestos (búsqueda en desarrollo) y alta de puesto con competencias requeridas (CU 09).
+- `/competencias` y `/competencias/alta` — Gestor de competencias (búsqueda en desarrollo) y alta de competencia con factores ordenados (CU 13 / CU 17).
+- `/preguntas`, `/preguntas/alta` y `/preguntas/[id]/editar` — Gestión del banco de preguntas (CU 20–23) y botón **Generar con IA** en el alta (CU 33).
+- `/evaluar-candidatos` — Generación de evaluaciones y exportación de claves PDF/Excel (CU 25).
+- `/orden-merito` — Cálculo, detalle por candidato y exportación PDF/Excel del orden de mérito (CU 28).
+- `/cuestionario/[id]` — Resolución por bloques del cuestionario del candidato (CU 26).
 
 ---
 
@@ -133,7 +157,7 @@ Al abrir `http://localhost:3000`, la pantalla inicial permite ingresar con dos p
 | Script | Qué hace |
 | --- | --- |
 | `api/src/main/resources/schema.sql` | Crea tablas, secuencias, restricciones e índices. Es idempotente (`IF NOT EXISTS`). |
-| `api/src/main/resources/data.sql` | Carga el seed (empresas, puestos, preguntas, consultores, candidatos, evaluaciones, cuestionarios, resultados). Es idempotente (`ON CONFLICT DO NOTHING`). |
+| `api/src/main/resources/data.sql` | Carga el seed (empresas, competencias, factores, puestos, preguntas, consultores, candidatos, evaluaciones, cuestionarios y resultados). Es idempotente (`ON CONFLICT DO NOTHING`). |
 
 Orden de ejecución: **primero `schema.sql`, después `data.sql`**.
 
@@ -215,49 +239,106 @@ Respuesta exitosa (`200`):
 { "idUsuario": 2, "nombreCompleto": "Pérez, Juan", "permisos": "CONSULTOR", "exito": true, "mensaje": "Bienvenido/a, Juan.", "cuestionarioId": null, "usuarioIdLdap": "JPEREZ" }
 ```
 
-Códigos de error (formato RFC 9457 `ProblemDetail`): `400` datos inválidos (Bean Validation), `401` credenciales incorrectas o falta de sesión activa y `403` rol sin permisos sobre la ruta solicitada.
+Códigos de error (formato RFC 9457 `ProblemDetail`): `400` datos inválidos (Bean Validation), `401` credenciales incorrectas o falta de sesión activa, `403` rol sin permisos o cuestionario cerrado, `404` recurso inexistente, `409` conflicto/regla de negocio (por ejemplo, duplicados) y `502` error del servicio externo de IA.
 
 ---
 
-## Pruebas unitarias
+## Endpoints de la API por caso de uso
 
-Desde la carpeta `api`:
+Todas las rutas (salvo login y logout) requieren la cookie de sesión `JSESSIONID` obtenida en CU 01. Las operaciones de escritura y auditoría del consultor también envían el header `X-Usuario-Ldap` (por ejemplo, `JPEREZ`). Base local: `http://localhost:8080`.
+
+*(Nota: CU 06 — Importar candidatos cuenta con su lógica en `GestorImportacionCandidatos`, pero actualmente no expone un controlador REST ni pantalla en el frontend.)*
+
+| CU | Rol | Método y endpoint | Parámetros / Notas |
+| --- | --- | --- | --- |
+| CU 09 | `CONSULTOR` | `GET /puestos/empresas` | Lista empresas activas (`200`) |
+| CU 09 | `CONSULTOR` | `POST /puestos` | Alta de puesto y competencias (`201`) |
+| CU 13 / 17 | `CONSULTOR` | `POST /competencias` | Alta de competencia y factores ordenados (`201`) |
+| CU 20 | `CONSULTOR` | `GET /preguntas` | Filtros opcionales: `competencia`, `factor`, `nombre`, `estados` (`200`) |
+| CU 20 / 21 | `CONSULTOR` | `GET /preguntas/competencias` | Lista competencias activas (`200`) |
+| CU 20 / 21 | `CONSULTOR` | `GET /preguntas/competencias/{competenciaId}/factores` | Lista factores activos de una competencia (`200`) |
+| CU 20 / 22 | `CONSULTOR` | `GET /preguntas/{id}` | Detalle de pregunta y opciones (`200`) |
+| CU 21 | `CONSULTOR` | `POST /preguntas` | Alta de pregunta con opciones ponderadas (`201`) |
+| CU 22 | `CONSULTOR` | `PUT /preguntas/{id}` | Modificación de pregunta libre (`200`) |
+| CU 23 | `CONSULTOR` | `DELETE /preguntas/{id}` | Baja lógica de pregunta libre (`204`) |
+| CU 33 | `CONSULTOR` | `POST /preguntas/generar-ia` | Genera propuesta con Gemini sin persistir (`200`) |
+| CU 25 | `CONSULTOR` | `GET /evaluaciones/candidatos` | Filtros opcionales: `apellido`, `nombre`, `nroCandidato`, `estados` (`200`) |
+| CU 25 | `CONSULTOR` | `GET /evaluaciones/puestos` | Lista puestos para evaluar (`200`) |
+| CU 25 | `CONSULTOR` | `GET /evaluaciones/puestos/{puestoId}` | Detalle y competencias de un puesto (`200`) |
+| CU 25 | `CONSULTOR` | `POST /evaluaciones` | Genera evaluación y cuestionarios (`201`) |
+| CU 25 | `CONSULTOR` | `GET /evaluaciones/{evaluacionId}/exportar` | Query `formato=PDF\|EXCEL` (default `EXCEL`) |
+| CU 25 | `CONSULTOR` | `GET /evaluaciones/ultima` | Última evaluación del consultor (`200` o `204`) |
+| CU 26 | `CANDIDATO` | `GET /cuestionarios/{id}/estado-sesion` | Estado del cuestionario sin consumir acceso (`200`) |
+| CU 26 | `CANDIDATO` | `POST /cuestionarios/{id}/iniciar` | Inicia cuestionario activo y devuelve primer bloque (`200`) |
+| CU 26 | `CANDIDATO` | `POST /cuestionarios/{id}/reanudar` | Reanuda cuestionario en proceso (`200`) |
+| CU 26 | `CANDIDATO` | `GET /cuestionarios/{id}/bloque-actual` | Bloque pendiente actual sin consumir acceso (`200`) |
+| CU 26 | `CANDIDATO` | `POST /cuestionarios/{id}/bloques/{nroBloque}/respuestas` | Guarda respuestas del bloque (`200`) |
+| CU 26 | `CANDIDATO` | `POST /cuestionarios/{id}/expirar` | Registra cierre por tiempo agotado (`200`) |
+| CU 28 | `CONSULTOR` | `GET /orden-merito/puestos` | Filtros opcionales: `codigo`, `nombre`, `empresa` (`200`) |
+| CU 28 | `CONSULTOR` | `GET /orden-merito/puestos/{id}/evaluaciones` | Evaluaciones disponibles del puesto (`200`) |
+| CU 28 | `CONSULTOR` | `GET /orden-merito/calcular` | Requeridos: `puestoId`, `evaluaciones` (ej. `1,3`) (`200`) |
+| CU 28 | `CONSULTOR` | `GET /orden-merito/candidatos/{id}/detalle` | Requerido: `evaluaciones` (`200`) |
+| CU 28 | `CONSULTOR` | `GET /orden-merito/exportar` | `puestoId`, `evaluaciones`, `formato=PDF\|EXCEL` (default `PDF`) |
+
+### Ejemplos de prueba con `curl`
+
+Reutilizando `cookies.txt` (consultor) y `cookies_cand.txt` (candidato) generados en el paso de CU 01:
 
 ```bash
-# Linux / macOS / Git Bash
+# CU 09 — Listar empresas y crear un puesto
+curl -b cookies.txt http://localhost:8080/puestos/empresas
+curl -b cookies.txt -X POST http://localhost:8080/puestos \
+  -H "Content-Type: application/json" -H "X-Usuario-Ldap: JPEREZ" \
+  -d '{"nombre":"Analista QA","descripcion":"Pruebas funcionales y automatizadas.","empresaId":1,"competencias":[{"competenciaId":1,"puntajeMinimo":7}]}'
+
+# CU 13 / 17 — Crear una competencia con factores
+curl -b cookies.txt -X POST http://localhost:8080/competencias \
+  -H "Content-Type: application/json" -H "X-Usuario-Ldap: JPEREZ" \
+  -d '{"nombre":"Comunicacion efectiva","descripcion":"Claridad oral y escrita.","factores":[{"nombre":"Escucha activa","descripcion":"Atiende y valida los planteos del equipo."}]}'
+
+# CU 20 y CU 33 — Buscar preguntas y generar propuesta con IA (requiere GEMINI_API_KEY)
+curl -b cookies.txt "http://localhost:8080/preguntas?competencia=Liderazgo&estados=LIBRE"
+curl -b cookies.txt -X POST http://localhost:8080/preguntas/generar-ia \
+  -H "Content-Type: application/json" -H "X-Usuario-Ldap: JPEREZ" \
+  -d '{"competenciaId":1,"factorId":1}'
+
+# CU 25 — Generar evaluación para candidatos disponibles del seed
+curl -b cookies.txt -X POST http://localhost:8080/evaluaciones \
+  -H "Content-Type: application/json" -H "X-Usuario-Ldap: JPEREZ" \
+  -d '{"puestoId":1,"candidatosNros":[16,17]}'
+
+# CU 26 — Consultar estado e iniciar el cuestionario #4 (como candidato)
+curl -b cookies_cand.txt http://localhost:8080/cuestionarios/4/estado-sesion
+curl -b cookies_cand.txt -X POST http://localhost:8080/cuestionarios/4/iniciar
+
+# CU 28 — Calcular orden de mérito y exportar PDF
+curl -b cookies.txt -H "X-Usuario-Ldap: JPEREZ" "http://localhost:8080/orden-merito/calcular?puestoId=1&evaluaciones=1,3"
+curl -b cookies.txt -H "X-Usuario-Ldap: JPEREZ" -o orden.pdf "http://localhost:8080/orden-merito/exportar?puestoId=1&evaluaciones=1,3&formato=PDF"
+```
+
+---
+
+## Pruebas unitarias y cobertura de código
+
+El backend utiliza **JUnit 5** y **Mockito** para las pruebas y **JaCoCo** para generar el reporte de cobertura. Ejecutar los comandos siempre **desde la carpeta `api/`** (donde se encuentra `pom.xml`):
+
+```bash
+# Linux / macOS / Git Bash — solo tests
 ./mvnw test
 
-# Windows (PowerShell / CMD)
+# Windows (PowerShell / CMD) — solo tests
 .\mvnw.cmd test
+
+# Una sola clase de test
+.\mvnw.cmd test -Dtest=GestorLoginConsultorTest
+
+# Ejecutar tests y generar reporte de cobertura JaCoCo
+.\mvnw.cmd clean verify   # en Linux/macOS: ./mvnw clean verify
 ```
 
-Una sola clase: `./mvnw test -Dtest=GestorLoginConsultorTest`. Las pruebas usan JUnit 5 y Mockito, y no requieren base de datos.
+> Las pruebas unitarias y `@WebMvcTest` no requieren base de datos; únicamente `CapitalHumanoApplicationTests` levanta el contexto completo contra PostgreSQL.
 
----
-
-## Ejecución de pruebas unitarias y cobertura de código
-
-El proyecto utiliza **JUnit 5 y Mockito** para la ejecución de pruebas unitarias y **JaCoCo** para medir la cobertura del código.
-
-### 1. Ejecutar las pruebas unitarias y generar el reporte de cobertura
-
-Desde la raíz del proyecto, ejecutar el siguiente comando:
-
-```bash
-mvn clean verify
-```
-
-Este comando limpia los resultados de ejecuciones anteriores, ejecuta todas las pruebas unitarias del proyecto, recopila las métricas de cobertura y genera el reporte correspondiente.
-
-### 2. Consultar el porcentaje de cobertura
-
-Una vez finalizada la ejecución, el reporte HTML estará disponible en `target/site/jacoco/index.html`.
-
-Abrir el archivo `index.html` en un navegador para visualizar los resultados de cobertura.
-
-### 3. Métricas de cobertura
-
-En el reporte de JaCoCo se pueden consultar distintas métricas, entre ellas se encuentra el porcentaje de instrucciones de código ejecutadas `(Instruction Coverage)` durante las pruebas para los distintos paquetes. Clickeando en los paquetes, se accede al resumen de información para cada uno de los archivos .class generados que son propios al paquete seleccionado.
+Una vez finalizado `verify`, abrir el reporte HTML en **`api/target/site/jacoco/index.html`**. Allí se visualizan porcentajes de cobertura por paquete (instrucciones, ramas, líneas, métodos y clases) y, al hacer clic en cada clase, el detalle línea por línea.
 
 ---
 
@@ -274,6 +355,4 @@ En el reporte de JaCoCo se pueden consultar distintas métricas, entre ellas se 
   - CU 26 (Completar cuestionario): [CU26-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/CU26-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
   - CU 28 (Emitir orden de mérito): [CU28-DIAGRAMA-SECUENCIA_Acevedo_Salomón_Savini_Privitello.png](docs/CU28-DIAGRAMA-SECUENCIA_Acevedo_Salom%C3%B3n_Savini_Privitello.png)
 - **Diagrama de despliegue:** [DIAGRAMA-DESPLIEGUE_Acevedo_Salomón_Savini_Privitello.pdf](docs/DIAGRAMA-DESPLIEGUE_Acevedo_Salom%C3%B3n_Savini_Privitello.pdf)
-
- 
-  - Luego, los mockups hechos para diseñar el frontend fueron hechos en Figma: https://www.figma.com/design/6U7hZHvkHY53vSULQ1Gn4r/Casos-de-uso?node-id=233-21565&t=CF5UEppum2taArF4-1 
+- **Mockups del frontend (Figma):** [Casos de uso en Figma](https://www.figma.com/design/6U7hZHvkHY53vSULQ1Gn4r/Casos-de-uso?node-id=233-21565&t=CF5UEppum2taArF4-1)
