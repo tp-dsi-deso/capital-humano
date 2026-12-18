@@ -34,13 +34,13 @@ const ACCESOS_GESTION: AccesoGestionItem[] = [
   {
     id: "crear-competencia-factores",
     label: "Crear competencia y factores",
-    pendiente: "Crear competencia y factores",
+    href: "/competencias/alta",
     icono: <CrearCompetenciaFactoresIcon size={56} />,
   },
   {
     id: "crear-puesto",
     label: "Crear puesto",
-    pendiente: "Crear puesto",
+    href: "/puestos/alta",
     icono: <CrearPuestoIcon size={56} />,
   },
   {
