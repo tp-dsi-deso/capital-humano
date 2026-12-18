@@ -9,6 +9,8 @@ import {
   LoadingState,
 } from "@/components/ui";
 import { ApiNegocioError } from "@/lib/apiClient";
+import { limpiarSesionCandidato } from "@/lib/authSession";
+import { cerrarSesion } from "@/services/authService";
 import {
   CuestionarioCerradoApiError,
   evaluarEstadoSesion,
@@ -65,6 +67,21 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const expirandoRef = useRef(false);
+  const cerrandoRef = useRef(false);
+
+  const manejarSesionExpirada = useCallback(
+    (err: unknown): boolean => {
+      if (err instanceof ApiNegocioError && err.status === 401) {
+        limpiarSesionBloqueActiva(cuestionarioId);
+        limpiarSesionCandidato();
+        setMostrarModalSalir(false);
+        router.replace("/?sesionCerrada=expirada");
+        return true;
+      }
+      return false;
+    },
+    [cuestionarioId, router]
+  );
 
   const cargarEstadoInicial = useCallback(async () => {
     setVista({ kind: "cargando" });
@@ -78,6 +95,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
         setVista({ kind: "bloque", datos: bloque });
         return;
       } catch (err) {
+        if (manejarSesionExpirada(err)) return;
         if (err instanceof CuestionarioCerradoApiError) {
           limpiarSesionBloqueActiva(cuestionarioId);
           setVista({ kind: "cerrado", datos: err.cierre });
@@ -104,6 +122,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
         });
       }
     } catch (err) {
+      if (manejarSesionExpirada(err)) return;
       if (err instanceof CuestionarioCerradoApiError) {
         limpiarSesionBloqueActiva(cuestionarioId);
         setVista({ kind: "cerrado", datos: err.cierre });
@@ -125,16 +144,25 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
             : "Ocurrió un error al cargar el cuestionario.",
       });
     }
-  }, [cuestionarioId]);
+  }, [cuestionarioId, manejarSesionExpirada]);
 
   useEffect(() => {
     void cargarEstadoInicial();
   }, [cargarEstadoInicial]);
 
-  const cerrarSesionYVolverAlSelector = useCallback(() => {
+  const cerrarSesionYVolverAlSelector = useCallback(async () => {
+    if (cerrandoRef.current) return;
+    cerrandoRef.current = true;
     limpiarSesionBloqueActiva(cuestionarioId);
+    limpiarSesionCandidato();
     setMostrarModalSalir(false);
-    router.push("/?sesionCerrada=candidato");
+    try {
+      await cerrarSesion();
+    } catch {
+      // Aunque falle la red, limpiamos la sesión local y volvemos al login.
+    } finally {
+      router.replace("/?sesionCerrada=candidato");
+    }
   }, [cuestionarioId, router]);
 
   const handleSolicitarCerrarSesionDesdeNavbar = () => {
@@ -142,7 +170,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
       setMostrarModalSalir(true);
       return;
     }
-    cerrarSesionYVolverAlSelector();
+    void cerrarSesionYVolverAlSelector();
   };
 
   const handleComenzar = async () => {
@@ -153,6 +181,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
       marcarSesionBloqueActiva(cuestionarioId);
       setVista({ kind: "bloque", datos: primerBloque });
     } catch (err) {
+      if (manejarSesionExpirada(err)) return;
       if (err instanceof CuestionarioCerradoApiError) {
         limpiarSesionBloqueActiva(cuestionarioId);
         setVista({ kind: "cerrado", datos: err.cierre });
@@ -176,6 +205,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
       marcarSesionBloqueActiva(cuestionarioId);
       setVista({ kind: "bloque", datos: bloque });
     } catch (err) {
+      if (manejarSesionExpirada(err)) return;
       if (err instanceof CuestionarioCerradoApiError) {
         limpiarSesionBloqueActiva(cuestionarioId);
         setVista({ kind: "cerrado", datos: err.cierre });
@@ -212,6 +242,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
         );
       }
     } catch (err) {
+      if (manejarSesionExpirada(err)) return;
       if (err instanceof CuestionarioCerradoApiError) {
         limpiarSesionBloqueActiva(cuestionarioId);
         setVista({ kind: "cerrado", datos: err.cierre });
@@ -237,6 +268,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
       setMostrarModalSalir(false);
       setVista({ kind: "cerrado", datos: cierre });
     } catch (err) {
+      if (manejarSesionExpirada(err)) return;
       if (err instanceof CuestionarioCerradoApiError) {
         limpiarSesionBloqueActiva(cuestionarioId);
         setMostrarModalSalir(false);
@@ -249,7 +281,7 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
       setProcesando(false);
       expirandoRef.current = false;
     }
-  }, [cuestionarioId, cargarEstadoInicial]);
+  }, [cuestionarioId, cargarEstadoInicial, manejarSesionExpirada]);
 
   // Contexto visible en la barra del candidato
   const headerInfo: CuestionarioHeaderInfo | null = (() => {
@@ -317,9 +349,9 @@ export function CuestionarioFlow({ cuestionarioId }: CuestionarioFlowProps) {
               <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
                 <Button
                   variant="secondary"
-                  onClick={() => router.push("/cuestionario")}
+                  onClick={() => void cerrarSesionYVolverAlSelector()}
                 >
-                  Probar otro ID
+                  Volver al inicio de sesión
                 </Button>
                 {!vista.noEncontrado && (
                   <Button variant="primary" onClick={cargarEstadoInicial}>
