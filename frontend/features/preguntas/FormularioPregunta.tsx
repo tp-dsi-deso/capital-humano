@@ -9,7 +9,6 @@ import {
   DragGripIcon,
   FeedbackModal,
   FormField,
-  FuncionalidadPendienteModal,
   LoadingState,
   Navbar,
   PageHeader,
@@ -25,6 +24,7 @@ import { ApiNegocioError } from "@/lib/apiClient";
 import { emitirAlertaSonoraSuave } from "@/lib/soundAlert";
 import {
   crearPregunta,
+  generarPreguntaIA,
   modificarPregunta,
   obtenerCompetencias,
   obtenerDetallePregunta,
@@ -153,6 +153,8 @@ export function FormularioPregunta({
 
   // Estados de interacción
   const [guardando, setGuardando] = useState(false);
+  const [generandoIA, setGenerandoIA] = useState(false);
+  const [avisoIA, setAvisoIA] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
@@ -184,7 +186,7 @@ export function FormularioPregunta({
   const [modalModifExitosa, setModalModifExitosa] = useState(false);
   const [modalDescartar, setModalDescartar] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
-  const [modalIAPendiente, setModalIAPendiente] = useState(false);
+  const [modalConfirmarIA, setModalConfirmarIA] = useState(false);
   const [modalErrorGeneral, setModalErrorGeneral] = useState<{
     mensaje: string;
     detalles?: string[];
@@ -195,6 +197,14 @@ export function FormularioPregunta({
   const factorRef = useRef<HTMLSelectElement | null>(null);
   const nombreRef = useRef<HTMLInputElement | null>(null);
   const enunciadoRef = useRef<HTMLTextAreaElement | null>(null);
+  const iaRequestIdRef = useRef(0);
+
+  useEffect(() => {
+    const ref = iaRequestIdRef;
+    return () => {
+      ref.current += 1;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -684,6 +694,7 @@ export function FormularioPregunta({
     setOptionRowErrors({});
     setErrorCantidadOpciones(null);
     setErrorPonderaciones(null);
+    setAvisoIA(null);
     setInitialSnapshot(
       serializeFormState({
         competenciaId: "",
@@ -695,6 +706,81 @@ export function FormularioPregunta({
       }),
     );
     setModalAltaExitosa(null);
+  };
+
+  const ejecutarGeneracionIA = async () => {
+    const requestId = iaRequestIdRef.current + 1;
+    iaRequestIdRef.current = requestId;
+    setGenerandoIA(true);
+    setAvisoIA(null);
+    try {
+      const propuesta = await generarPreguntaIA({
+        competenciaId: Number(competenciaId),
+        factorId: Number(factorId),
+      });
+      if (iaRequestIdRef.current !== requestId) return;
+      const rows =
+        propuesta.opciones.length > 0
+          ? [...propuesta.opciones]
+              .sort((a, b) => a.orden - b.orden)
+              .map((o) => createRow(o.descripcion, String(o.ponderacion), false))
+          : [createRow()];
+      setNombre(propuesta.nombre);
+      setEnunciado(propuesta.enunciado);
+      setDescripcion(propuesta.descripcion ?? "");
+      setOpciones(rows);
+      setFieldErrors({});
+      setOptionRowErrors({});
+      setErrorCantidadOpciones(null);
+      setErrorPonderaciones(null);
+      setModalConfirmarIA(false);
+      setAvisoIA("Propuesta generada con IA. Revise los campos antes de guardar.");
+    } catch (err) {
+      if (iaRequestIdRef.current !== requestId) return;
+      setModalConfirmarIA(false);
+      emitirAlertaSonoraSuave();
+      setModalErrorGeneral({
+        mensaje:
+          err instanceof Error
+            ? err.message
+            : "No se pudo generar la pregunta con IA.",
+        detalles:
+          err instanceof ApiNegocioError ? (err.errores ?? err.detalles) : undefined,
+      });
+    } finally {
+      if (iaRequestIdRef.current === requestId) {
+        setGenerandoIA(false);
+      }
+    }
+  };
+
+  const handleSolicitarGenerarIA = () => {
+    if (generandoIA || guardando) return;
+    if (!competenciaId || !factorId) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        competencia: !competenciaId || prev.competencia,
+        factor: !factorId || prev.factor,
+      }));
+      emitirAlertaSonoraSuave();
+      if (!competenciaId) {
+        competenciaRef.current?.focus();
+      } else {
+        factorRef.current?.focus();
+      }
+      return;
+    }
+    const tieneContenido = Boolean(
+      nombre.trim() ||
+        enunciado.trim() ||
+        descripcion.trim() ||
+        opciones.some((o) => o.descripcion.trim() || o.ponderacion.trim()),
+    );
+    if (tieneContenido) {
+      setModalConfirmarIA(true);
+      return;
+    }
+    void ejecutarGeneracionIA();
   };
 
   const navegarConGuardia = (destino: string) => {
@@ -811,6 +897,7 @@ export function FormularioPregunta({
                       <SelectInput
                         selectRef={competenciaRef}
                         id="preg-competencia"
+                        disabled={generandoIA}
                         placeholder="Seleccione competencia"
                         value={competenciaId}
                         hasError={Boolean(fieldErrors.competencia)}
@@ -835,7 +922,7 @@ export function FormularioPregunta({
                       <SelectInput
                         selectRef={factorRef}
                         id="preg-factor"
-                        disabled={!competenciaId}
+                        disabled={!competenciaId || generandoIA}
                         placeholder={
                           competenciaId
                             ? "Seleccione factor"
@@ -955,13 +1042,30 @@ export function FormularioPregunta({
               </div>
 
               {isAlta && (
-                <div className="mt-5 pt-4 border-t border-[var(--brand-primario-fuerte)]/45">
-                  <Button
-                    variant="primary"
-                    onClick={() => setModalIAPendiente(true)}
-                  >
-                    Generar con IA
-                  </Button>
+                <div className="mt-5 pt-4 border-t border-[var(--brand-primario-fuerte)]/45 flex flex-col gap-2">
+                  <div>
+                    <Tooltip
+                      content="Seleccione competencia y factor para generar"
+                      enabled={!competenciaId || !factorId}
+                    >
+                      <Button
+                        variant="primary"
+                        softDisabled={!competenciaId || !factorId}
+                        disabled={generandoIA || guardando}
+                        onClick={handleSolicitarGenerarIA}
+                      >
+                        {generandoIA ? "Generando con IA..." : "Generar con IA"}
+                      </Button>
+                    </Tooltip>
+                  </div>
+                  {avisoIA && (
+                    <p
+                      role="status"
+                      className="leyenda !text-[var(--estado-exito-fuerte)]"
+                    >
+                      {avisoIA}
+                    </p>
+                  )}
                 </div>
               )}
             </Card>
@@ -1141,7 +1245,7 @@ export function FormularioPregunta({
           <div className="mt-6 flex items-center justify-center gap-4">
             <Button
               variant="secondary"
-              disabled={guardando}
+              disabled={guardando || generandoIA}
               onClick={() => navegarConGuardia("/preguntas")}
             >
               Cancelar
@@ -1150,7 +1254,7 @@ export function FormularioPregunta({
               type="submit"
               variant="primary"
               softDisabled={!formularioVisualmenteListo}
-              disabled={guardando}
+              disabled={guardando || generandoIA}
             >
               {guardando
                 ? "Guardando..."
@@ -1202,11 +1306,17 @@ export function FormularioPregunta({
         }}
       />
 
-      {/* Modal: Funcionalidad pendiente (Generar con IA) */}
-      <FuncionalidadPendienteModal
-        open={modalIAPendiente}
-        funcionalidad="Generar pregunta con IA"
-        onClose={() => setModalIAPendiente(false)}
+      {/* Modal: Confirmar reemplazo al generar con IA */}
+      <ConfirmModal
+        open={modalConfirmarIA}
+        variant="warning"
+        title="Reemplazar contenido actual"
+        message="Ya ingresó datos en la pregunta o sus opciones. Al generar una propuesta con IA se reemplazará el contenido actual. ¿Desea continuar?"
+        cancelLabel="Cancelar"
+        confirmLabel="Generar de todos modos"
+        loading={generandoIA}
+        onCancel={() => setModalConfirmarIA(false)}
+        onConfirm={() => void ejecutarGeneracionIA()}
       />
 
       {/* Modal unificado de descarte de cambios sin guardar */}

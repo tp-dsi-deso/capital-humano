@@ -11,6 +11,8 @@ import type {
   PreguntaAltaDTO,
   PreguntaBusquedaDTO,
   PreguntaDetalleDTO,
+  PreguntaGeneracionIARequestDTO,
+  PreguntaGeneracionIAResponseDTO,
   PreguntaModificacionDTO,
 } from "@/types/pregunta";
 
@@ -88,6 +90,23 @@ export async function obtenerDetallePregunta(
     throw await parseApiError(res, "No se encontró la pregunta solicitada.");
   }
   return (await res.json()) as PreguntaDetalleDTO;
+}
+
+/**
+ * HTTP POST /preguntas/generar-ia
+ */
+export async function generarPreguntaIA(
+  dto: PreguntaGeneracionIARequestDTO
+): Promise<PreguntaGeneracionIAResponseDTO> {
+  const res = await ejecutarFetch(`${API_BASE_URL}/preguntas/generar-ia`, {
+    method: "POST",
+    headers: getConsultorHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify(dto),
+  });
+  if (!res.ok) {
+    throw await parseApiError(res, "No se pudo generar la pregunta con IA.");
+  }
+  return (await res.json()) as PreguntaGeneracionIAResponseDTO;
 }
 
 /**

@@ -10,6 +10,9 @@
  * - PreguntaDetalleDTO.java
  * - PreguntaAltaDTO.java
  * - PreguntaModificacionDTO.java
+ * - OpcionPonderadaGeneracionIAResponseDTO.java
+ * - PreguntaGeneracionIARequestDTO.java
+ * - PreguntaGeneracionIAResponseDTO.java
  */
 
 export type EstadoUsoPregunta = "LIBRE" | "EN_CURSO" | "BLOQUEADA";
@@ -80,4 +83,20 @@ export interface CriteriosBusquedaPregunta {
   factor: string;
   nombre: string;
   estados: EstadoUsoPregunta[];
+}
+
+export interface PreguntaGeneracionIARequestDTO {
+  competenciaId: number;
+  factorId: number;
+}
+
+export type OpcionPonderadaGeneracionIAResponseDTO = OpcionPonderadaDTO;
+
+export interface PreguntaGeneracionIAResponseDTO {
+  competenciaId: number;
+  factorId: number;
+  nombre: string;
+  enunciado: string;
+  descripcion: string | null;
+  opciones: OpcionPonderadaGeneracionIAResponseDTO[];
 }
