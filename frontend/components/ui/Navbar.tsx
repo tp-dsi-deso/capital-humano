@@ -126,23 +126,23 @@ export function Navbar({
             aria-label="Navegación principal"
             className="hidden lg:flex flex-1 items-stretch justify-center gap-1 px-4 border-r border-[var(--borde-suave)]"
           >
-            <button
-              type="button"
-              onClick={() => handleFuncionalidadPendiente("Puestos")}
+            <a
+              href="/puestos"
+              onClick={(e) => handleLinkClick(e, "/puestos", "Puestos")}
               className={navItemClass("puestos")}
             >
               Puestos
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() =>
-                handleFuncionalidadPendiente("Gestionar competencias")
+            <a
+              href="/competencias"
+              onClick={(e) =>
+                handleLinkClick(e, "/competencias", "Competencias")
               }
               className={navItemClass("competencias")}
             >
               Competencias
-            </button>
+            </a>
 
             <a
               href="/preguntas"
