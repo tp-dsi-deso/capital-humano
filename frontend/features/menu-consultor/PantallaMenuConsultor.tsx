@@ -3,7 +3,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FuncionalidadPendienteModal, Navbar } from "@/components/ui";
-import { CONSULTOR_ACTIVO } from "@/lib/apiClient";
+import {
+  formatearNombreUsuario,
+  obtenerSesionConsultor,
+} from "@/lib/authSession";
 import { obtenerUltimaEvaluacionConsultor } from "@/services/evaluacionService";
 import type { UltimaEvaluacionConsultorResponseDTO } from "@/types/evaluacion";
 import { SectorBienvenidaUltimaEvaluacion } from "./SectorBienvenidaUltimaEvaluacion";
@@ -54,6 +57,11 @@ export function PantallaMenuConsultor() {
     );
   };
 
+  const sesion = obtenerSesionConsultor();
+  const nombreConsultor = sesion
+    ? formatearNombreUsuario(sesion.nombreCompleto)
+    : "Consultor";
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--superficie-secundaria)]">
       <Navbar
@@ -63,7 +71,7 @@ export function PantallaMenuConsultor() {
 
       <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col gap-9 animate-view-enter">
         <SectorBienvenidaUltimaEvaluacion
-          consultorNombre={CONSULTOR_ACTIVO.nombreCompleto}
+          consultorNombre={nombreConsultor}
           ultimaEvaluacion={ultimaEvaluacion}
           cargando={cargandoEvaluacion}
           error={errorEvaluacion}

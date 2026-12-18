@@ -1,5 +1,4 @@
 import { obtenerSesionConsultor } from "@/lib/authSession";
-import type { ConsultorActivo } from "@/types/evaluacion";
 
 /**
  * URL base de la API Spring Boot (`capital-humano`).
@@ -8,19 +7,6 @@ import type { ConsultorActivo } from "@/types/evaluacion";
 export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"
 ).replace(/\/+$/, "");
-
-/**
- * Consultor activo temporal hasta integrar autenticación real.
- * El backend normaliza `X-Usuario-Ldap` a mayúsculas antes de consultar la BD.
- */
-export const CONSULTOR_ACTIVO: ConsultorActivo = {
-  idLdap: (process.env.NEXT_PUBLIC_CONSULTOR_LDAP || "MGONZALEZ")
-    .trim()
-    .toUpperCase(),
-  nombreCompleto:
-    process.env.NEXT_PUBLIC_CONSULTOR_NOMBRE || "Mariana González",
-  rol: process.env.NEXT_PUBLIC_CONSULTOR_ROL || "Consultor RRHH",
-};
 
 /**
  * Error tipado devuelto por la API de negocio (ProblemDetail RFC 9457 de `GlobalExceptionHandler`).

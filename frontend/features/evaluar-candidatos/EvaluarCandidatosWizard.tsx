@@ -229,7 +229,7 @@ export function EvaluarCandidatosWizard() {
               candidatosAEvaluar={candidatosAEvaluar}
               detallePuesto={detallePuesto}
               onAtras={() => irAFase(2)}
-              onSolicitarCancelar={() => solicitarSalida("/")}
+              onSolicitarCancelar={() => solicitarSalida("/consultor")}
               onEvaluacionFinalizada={handleEvaluacionFinalizada}
             />
           )}

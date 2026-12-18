@@ -178,3 +178,14 @@ export function limpiarSesionCandidato(): void {
     // Ignora restricciones de almacenamiento privado.
   }
 }
+
+/**
+ * Convierte `"Apellido, Nombre"` (formato devuelto por el backend) en `"Nombre Apellido"`.
+ */
+export function formatearNombreUsuario(nombreCompleto: string): string {
+  const partes = nombreCompleto
+    .split(",")
+    .map((parte) => parte.trim())
+    .filter(Boolean);
+  return partes.length === 2 ? `${partes[1]} ${partes[0]}` : nombreCompleto.trim();
+}

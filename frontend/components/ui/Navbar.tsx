@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { CONSULTOR_ACTIVO } from "@/lib/apiClient";
+import {
+  formatearNombreUsuario,
+  obtenerSesionConsultor,
+} from "@/lib/authSession";
 import type { ConsultorActivo } from "@/types/evaluacion";
 import {
   ChevronDownNavIcon,
@@ -33,9 +36,17 @@ export interface NavbarProps {
 
 export function Navbar({
   activeSection = "evaluaciones",
-  consultor = CONSULTOR_ACTIVO,
+  consultor,
   onNavigate,
 }: NavbarProps) {
+  const sesion = consultor ? null : obtenerSesionConsultor();
+  const consultorActual: ConsultorActivo = consultor ?? {
+    idLdap: sesion?.usuarioIdLdap ?? "",
+    nombreCompleto: sesion
+      ? formatearNombreUsuario(sesion.nombreCompleto)
+      : "Consultor",
+    rol: "Consultor",
+  };
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [funcionalidadPendiente, setFuncionalidadPendiente] = useState<
     string | null
@@ -250,10 +261,10 @@ export function Navbar({
                 />
                 <div className="hidden sm:flex flex-col text-left leading-tight">
                   <span className="text-[13px] font-bold text-[var(--texto-primario)]">
-                    {consultor.nombreCompleto}
+                    {consultorActual.nombreCompleto}
                   </span>
                   <span className="text-[11px] text-[var(--texto-secundario)]">
-                    {consultor.rol}
+                    {consultorActual.rol}
                   </span>
                 </div>
                 <ChevronDownNavIcon
@@ -294,11 +305,7 @@ export function Navbar({
                     type="button"
                     role="menuitem"
                     onClick={(e) =>
-                      handleLinkClick(
-                        e,
-                        "/?sesionCerrada=consultor",
-                        "Cerrar sesión"
-                      )
+                      handleLinkClick(e, "/salir", "Cerrar sesión")
                     }
                     className="w-full text-left px-4 py-2 text-[14px] font-medium text-[var(--estado-error-fuerte)] hover:bg-[var(--superficie-error-sutil)] cursor-pointer"
                   >
