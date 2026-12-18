@@ -3,6 +3,7 @@
 import React, { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { LoadingState } from "@/components/ui";
+import { RequiereConsultor } from "@/features/auth/RequiereConsultor";
 import { OrdenMeritoWizard } from "@/features/orden-merito/OrdenMeritoWizard";
 
 // Valida que un parámetro de la URL sea un identificador entero positivo.
@@ -31,15 +32,17 @@ function OrdenMeritoConParametros() {
 // Envuelve el componente en Suspense porque Next.js lo exige al usar useSearchParams.
 export default function OrdenMeritoPage() {
   return (
-    <Suspense
-      fallback={
-        <LoadingState
-          title="Cargando orden de mérito..."
-          className="bg-orden-merito-surface"
-        />
-      }
-    >
-      <OrdenMeritoConParametros />
-    </Suspense>
+    <RequiereConsultor>
+      <Suspense
+        fallback={
+          <LoadingState
+            title="Cargando orden de mérito..."
+            className="bg-orden-merito-surface"
+          />
+        }
+      >
+        <OrdenMeritoConParametros />
+      </Suspense>
+    </RequiereConsultor>
   );
 }
