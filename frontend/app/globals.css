@@ -372,6 +372,23 @@
     background-size: 22px 22px;
   }
 
+  /* Gestor de puestos: trama geométrica diagonal sutil de rombos sobre blanco */
+  .bg-puestos-surface {
+    background-color: var(--superficie-primaria);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M48 0L96 48L48 96L0 48Z' fill='none' stroke='%23252E4E' stroke-opacity='0.06' stroke-width='1'/%3E%3Cpath d='M48 39L57 48L48 57L39 48Z' fill='none' stroke='%23252E4E' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 96px 96px;
+  }
+
+  /* Gestor de competencias: trama halftone fija en color de marca */
+  .bg-competencias-surface {
+    background-color: var(--superficie-primaria);
+    background-image: url("/bg-competencias.svg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+  }
+
   /* CLASES DE ANIMACIÓN */
 
   .animate-check-draw {
