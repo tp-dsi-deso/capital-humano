@@ -16,13 +16,4 @@ public interface ConsultorRepository extends JpaRepository<Consultor, Long> {
      * @return el consultor, o vacío si no existe.
      */
     Optional<Consultor> findByUsuarioIdLdap(String usuarioIdLdap);
-
-    /**
-     * Busca un consultor por usuario y contraseña (comparación exacta).
-     *
-     * @param usuarioIdLdap usuario LDAP exacto.
-     * @param password      contraseña exacta.
-     * @return el consultor, o vacío si las credenciales no coinciden.
-     */
-    Optional<Consultor> findByUsuarioIdLdapAndPassword(String usuarioIdLdap, String password);
 }
