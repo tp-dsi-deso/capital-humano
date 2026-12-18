@@ -76,7 +76,7 @@ public class SecurityConfig {
                                 "/candidatos/**",
                                 "/puestos/**",
                                 "/competencias/**")
-                        .hasAnyRole("CONSULTOR", "ADMIN")
+                        .hasRole("CONSULTOR")
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((req, res, authEx) -> escribirError(
