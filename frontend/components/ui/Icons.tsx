@@ -570,6 +570,32 @@ export function EyeIcon({ size = 20, className = "", ...props }: IconProps) {
   );
 }
 
+/**
+ * Ícono de ojo tachado para ocultar contraseñas o claves de acceso.
+ */
+export function EyeOffIcon({ size = 20, className = "", ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M3 3L21 21M10.58 10.58A2.999 2.999 0 0 0 13.42 13.42M9.88 5.09A9.77 9.77 0 0 1 12 4.75C16.5 4.75 20.25 7.5 21.75 12A12.56 12.56 0 0 1 17.94 17.07M6.53 6.53A12.46 12.46 0 0 0 2.25 12C3.75 16.5 7.5 19.25 12 19.25A9.9 9.9 0 0 0 15.84 18.48"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function SpinnerStatusIcon({
   size = 16,
   className = "",
