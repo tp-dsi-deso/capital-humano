@@ -1,3 +1,4 @@
+import { obtenerSesionConsultor } from "@/lib/authSession";
 import type { ConsultorActivo } from "@/types/evaluacion";
 
 /**
@@ -48,27 +49,34 @@ export class ApiNegocioError extends Error {
 
 /**
  * Devuelve los headers de identificación del consultor esperados por los controllers
- * (`X-Usuario-Ldap`) combinados con headers adicionales opcionales.
+ * (`X-Usuario-Ldap`) tomando la sesión activa, combinados con headers adicionales opcionales.
  */
 export function getConsultorHeaders(
   extraHeaders?: Record<string, string>
 ): Record<string, string> {
+  const sesion = obtenerSesionConsultor();
+  if (!sesion?.usuarioIdLdap) {
+    return { ...extraHeaders };
+  }
   return {
-    "X-Usuario-Ldap": CONSULTOR_ACTIVO.idLdap,
+    "X-Usuario-Ldap": sesion.usuarioIdLdap,
     ...extraHeaders,
   };
 }
 
 /**
- * Ejecuta una petición HTTP con `fetch` traduciendo fallos de red/conexión a un
- * mensaje legible en español.
+ * Ejecuta una petición HTTP con `fetch` incluyendo cookies de sesión (`JSESSIONID`)
+ * por defecto y traduciendo fallos de red/conexión a un mensaje legible en español.
  */
 export async function ejecutarFetch(
   input: string,
   init?: RequestInit
 ): Promise<Response> {
   try {
-    return await fetch(input, init);
+    return await fetch(input, {
+      ...init,
+      credentials: init?.credentials ?? "include",
+    });
   } catch {
     throw new Error(
       "No se pudo conectar con el servidor. Intente nuevamente en unos instantes.",
